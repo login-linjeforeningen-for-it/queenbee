@@ -1,6 +1,5 @@
 'use client'
 
-/* eslint-disable @typescript-eslint/no-unused-expressions */
 import Image from 'next/image'
 import { useEffect, useState } from 'react'
 import { Markdown } from './markdown'
