@@ -4,6 +4,6 @@ export default function setExample(setFormValues: (_: any) => void) {
         title: 'Welcome to Nucleus 🚀',
         description: 'This is a test push notification',
         topic: 'example',
-        screen: 'home',
+        screen: 'home'
     })
 }

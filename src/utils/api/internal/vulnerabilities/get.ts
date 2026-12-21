@@ -76,7 +76,7 @@ export default async function getVulnerabilities(): Promise<GetVulnerabilities |
         path: 'vulnerabilities',
         service: 'beekeeper',
         options: {
-            cache: 'no-store',
+            cache: 'no-store'
         }
     })
 }

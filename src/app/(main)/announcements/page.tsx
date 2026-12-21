@@ -6,18 +6,7 @@ import getChannels from '@utils/api/bot/announcements/getChannels'
 import ListPage from '@components/table/listPage'
 import { RoleRenderer } from '@components/preview/discordRole'
 
-const announcementList = [
-    'id',
-    'title',
-    'channel',
-    'roles',
-    'interval',
-    'date',
-    'time',
-    'sent',
-    'last_sent',
-    'active'
-]
+const announcementList = ['id', 'title', 'channel', 'roles', 'interval', 'date', 'time', 'sent', 'last_sent', 'active']
 
 async function deleteAction(id: string) {
     'use server'
@@ -27,24 +16,18 @@ async function deleteAction(id: string) {
 export default async function Page({ searchParams }: { searchParams: Promise<{ [key: string]: string | undefined }> }) {
     const filters = await searchParams
     const search = typeof filters.q === 'string' ? filters.q : ''
-    const offset = typeof filters.page === 'string' ? Number(filters.page)-1 : 0
+    const offset = typeof filters.page === 'string' ? Number(filters.page) - 1 : 0
     const limit = 14
     const orderBy = typeof filters.column === 'string' ? filters.column : 'id'
-    const sort = typeof filters.order === 'string' && (filters.order === 'asc' || filters.order === 'desc')
-        ? filters.order
-        : 'asc'
+    const sort = typeof filters.order === 'string' && (filters.order === 'asc' || filters.order === 'desc') ? filters.order : 'asc'
 
     const [list, rolesResponse, channelsResponse] = await Promise.all([
         getAnnouncements({ search, offset, limit, orderBy, sort }),
         getRoles(),
-        getChannels(),
+        getChannels()
     ])
-    const channels = Array.isArray(channelsResponse)
-        ? channelsResponse.map((channel) => ({ label: channel.name, value: channel.id }))
-        : []
-    const roles = Array.isArray(rolesResponse)
-        ? rolesResponse.map((role) => ({ label: role.name, value: role.id, color: role.color }))
-        : []
+    const channels = Array.isArray(channelsResponse) ? channelsResponse.map((channel) => ({ label: channel.name, value: channel.id })) : []
+    const roles = Array.isArray(rolesResponse) ? rolesResponse.map((role) => ({ label: role.name, value: role.id, color: role.color })) : []
 
     return (
         <ListPage title='Announcements' createText='New announcement' createPath='announcements/create'>
@@ -53,10 +36,15 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ [
     )
 }
 
-function Sort({ tempSort, channels, roles, limit }: {
-    tempSort: Announcement[] | { announcements: Announcement[], total_count: number } | string,
-    channels: Channel[],
-    roles: Role[],
+function Sort({
+    tempSort,
+    channels,
+    roles,
+    limit
+}: {
+    tempSort: Announcement[] | { announcements: Announcement[]; total_count: number } | string
+    channels: Channel[]
+    roles: Role[]
     limit: number
 }) {
     let announcements: Announcement[] = []
@@ -71,28 +59,28 @@ function Sort({ tempSort, channels, roles, limit }: {
     }
 
     announcements.forEach((announcement) => {
-        (announcement.sent as unknown as string) = announcement.sent ? 'true' : 'false'
+        ;(announcement.sent as unknown as string) = announcement.sent ? 'true' : 'false'
         announcement.channel = channels?.find((c) => c.value === announcement.channel)?.label
     })
 
-    const processedAnnouncements = announcements.map(a => ({
+    const processedAnnouncements = announcements.map((a) => ({
         ...a,
-        roles: roles.length
-            ? (
-                <div className='flex flex-wrap gap-1'>
-                    {((a.roles ?? []) as unknown as string[]).map((roleId, idx) => (
-                        <RoleRenderer key={idx} roleId={roleId} roles={roles} />
-                    ))}
-                </div>
-            )
-            : a.roles
+        roles: roles.length ? (
+            <div className='flex flex-wrap gap-1'>
+                {((a.roles ?? []) as unknown as string[]).map((roleId, idx) => (
+                    <RoleRenderer key={idx} roleId={roleId} roles={roles} />
+                ))}
+            </div>
+        ) : (
+            a.roles
+        )
     }))
 
     return (
         <div className='flex-1 flex flex-col overflow-hidden'>
             <ManagedTable
                 data={processedAnnouncements as unknown as Record<string, unknown>[]}
-                columns={announcementList.map(key => key === 'title' ? { key, truncate: true, width: '20rem' } : { key })}
+                columns={announcementList.map((key) => (key === 'title' ? { key, truncate: true, width: '20rem' } : { key }))}
                 rawKeys={['roles']}
                 deleteAction={deleteAction}
                 error={typeof tempSort === 'string' ? tempSort : undefined}

@@ -6,10 +6,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ [
     const params = await searchParams
 
     const selectedDomain = typeof params.domain === 'string' ? params.domain : undefined
-    const [domains, metrics] = await Promise.all([
-        getTrafficDomains(),
-        getTrafficMetrics(selectedDomain ? { domain: selectedDomain } : {}),
-    ])
+    const [domains, metrics] = await Promise.all([getTrafficDomains(), getTrafficMetrics(selectedDomain ? { domain: selectedDomain } : {})])
 
     const domainOptions = typeof domains === 'object' && 'domains' in domains ? domains.domains : []
 
@@ -18,11 +15,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ [
             <div className='flex flex-row justify-between flex-none'>
                 <h1 className='font-semibold text-lg text-login-50'>Traffic Metrics</h1>
             </div>
-            <TrafficDashboard
-                metrics={metrics}
-                selectedDomain={selectedDomain}
-                domainOptions={domainOptions}
-            />
+            <TrafficDashboard metrics={metrics} selectedDomain={selectedDomain} domainOptions={domainOptions} />
         </div>
     )
 }

@@ -8,15 +8,16 @@ import SummaryGrid from './summaryGrid'
 import ScanToolbar from './scanToolbar'
 import ImageCard from './imageCard'
 
-type Props = Pick<PageClientProps, 'runScanAction'> & Pick<VulnerabilityPageState, 'data' | 'error'> & {
-    isRefreshing: boolean
-    notice: ReturnType<typeof useScanNotice>
-    refresh: () => Promise<void>
-    scanStatus: GetVulnerabilities['scanStatus']
-    setPageState: React.Dispatch<React.SetStateAction<VulnerabilityPageState>>
-    sorting: ReturnType<typeof useSortedImages>
-    expansion: ReturnType<typeof useExpandedImages>
-}
+type Props = Pick<PageClientProps, 'runScanAction'> &
+    Pick<VulnerabilityPageState, 'data' | 'error'> & {
+        isRefreshing: boolean
+        notice: ReturnType<typeof useScanNotice>
+        refresh: () => Promise<void>
+        scanStatus: GetVulnerabilities['scanStatus']
+        setPageState: React.Dispatch<React.SetStateAction<VulnerabilityPageState>>
+        sorting: ReturnType<typeof useSortedImages>
+        expansion: ReturnType<typeof useExpandedImages>
+    }
 
 export default function VulnerabilityView(props: Props) {
     const { scanNotice, now } = props.notice

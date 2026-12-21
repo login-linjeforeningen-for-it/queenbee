@@ -4,8 +4,7 @@ import getAlbum from '@utils/api/workerbee/albums/getAlbum'
 import { createAlbum, updateAlbum } from '@components/form/actions/albums'
 import { notFound } from 'next/navigation'
 
-export default async function Page({ params }: { params: Promise<{ slug: string; id?: string[] }>
-}) {
+export default async function Page({ params }: { params: Promise<{ slug: string; id?: string[] }> }) {
     const { id, slug } = await params
 
     if (id) {
@@ -13,25 +12,13 @@ export default async function Page({ params }: { params: Promise<{ slug: string;
         if (typeof album === 'object' && Object.keys(album).length > 0) {
             if (slug === 'create') {
                 return (
-                    <FormWrapper
-                        name='album'
-                        path='albums'
-                        type='create'
-                        formAction={createAlbum}
-                        customRedirect='images'
-                    >
+                    <FormWrapper name='album' path='albums' type='create' formAction={createAlbum} customRedirect='images'>
                         <AlbumForm type='update' defaultValues={album} />
                     </FormWrapper>
                 )
             } else if (slug === 'update') {
                 return (
-                    <FormWrapper
-                        name='album'
-                        path='albums'
-                        type='update'
-                        id={id[0]}
-                        formAction={updateAlbum}
-                    >
+                    <FormWrapper name='album' path='albums' type='update' id={id[0]} formAction={updateAlbum}>
                         <AlbumForm type='update' defaultValues={album} />
                     </FormWrapper>
                 )
@@ -39,13 +26,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string;
         }
     } else if (slug === 'create') {
         return (
-            <FormWrapper
-                name='album'
-                path='albums'
-                type='create'
-                formAction={createAlbum}
-                customRedirect='images'
-            >
+            <FormWrapper name='album' path='albums' type='create' formAction={createAlbum} customRedirect='images'>
                 <AlbumForm type='create' />
             </FormWrapper>
         )

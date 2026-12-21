@@ -49,8 +49,7 @@ export default function DiscordPreview({ channels, roles, event, eventId }: Disc
         window.addEventListener('customStorageChange', handleStorageChange)
 
         return () => {
-            window.removeEventListener('customStorageChange',
-                handleStorageChange)
+            window.removeEventListener('customStorageChange', handleStorageChange)
         }
     }, [])
 
@@ -75,7 +74,10 @@ export default function DiscordPreview({ channels, roles, event, eventId }: Disc
         )
     }
 
-    const roleNames = selectedRoles.map((role) => roles?.find((r) => r.value === role)?.label).filter(Boolean).map(name => `@${name}`)
+    const roleNames = selectedRoles
+        .map((role) => roles?.find((r) => r.value === role)?.label)
+        .filter(Boolean)
+        .map((name) => `@${name}`)
     const ping = roleNames.length > 0
 
     return (
@@ -103,34 +105,33 @@ export default function DiscordPreview({ channels, roles, event, eventId }: Disc
                 </div>
                 <div className='flex flex-col'>
                     <div className='flex gap-2'>
-                        <span className='font-semibold text-blue-400 text-sm'>
-                            TekKom
-                        </span>
-                        <span className={
-                            'font-semibold text-foreground text-sm '
-                            + 'bg-[#5865F2] rounded-md px-2'
-                        }>
-                            APP
-                        </span>
-                        <span className='text-[#5f5f5f] text-sm'>
-                            Yesterday at 15:13
-                        </span>
+                        <span className='font-semibold text-blue-400 text-sm'>TekKom</span>
+                        <span className={'font-semibold text-foreground text-sm ' + 'bg-[#5865F2] rounded-md px-2'}>APP</span>
+                        <span className='text-[#5f5f5f] text-sm'>Yesterday at 15:13</span>
                     </div>
                     <div className='grid'>
                         {ping && <span className='text-[#c9cdfb]'>{roleNames.join(' ')}</span>}
-                        {titleNo && <span className='font-semibold text-foreground'>
-                            <Markdown markdown={format(titleNo, roles)} />
-                        </span>}
-                        {descriptionNo && <span className='text-[#dcddde] max-w-100 wrap-break-word overflow-hidden'>
-                            <Markdown markdown={format(descriptionNo, roles)} />
-                        </span>}
+                        {titleNo && (
+                            <span className='font-semibold text-foreground'>
+                                <Markdown markdown={format(titleNo, roles)} />
+                            </span>
+                        )}
+                        {descriptionNo && (
+                            <span className='text-[#dcddde] max-w-100 wrap-break-word overflow-hidden'>
+                                <Markdown markdown={format(descriptionNo, roles)} />
+                            </span>
+                        )}
                         {(titleNo || descriptionNo) && (titleEn || descriptionEn) && <div className='h-4' />}
-                        {titleEn && <span className='font-semibold text-foreground'>
-                            <Markdown markdown={format(titleEn, roles)} />
-                        </span>}
-                        {descriptionEn && <span className='text-[#dcddde] max-w-100 wrap-break-word overflow-hidden'>
-                            <Markdown markdown={format(descriptionEn, roles)} />
-                        </span>}
+                        {titleEn && (
+                            <span className='font-semibold text-foreground'>
+                                <Markdown markdown={format(titleEn, roles)} />
+                            </span>
+                        )}
+                        {descriptionEn && (
+                            <span className='text-[#dcddde] max-w-100 wrap-break-word overflow-hidden'>
+                                <Markdown markdown={format(descriptionEn, roles)} />
+                            </span>
+                        )}
                     </div>
                 </div>
             </div>

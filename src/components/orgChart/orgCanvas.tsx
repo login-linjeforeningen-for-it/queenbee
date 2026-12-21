@@ -26,18 +26,20 @@ type Node = {
     h: number
 }
 
-type Edge = { from: string, to: string }
+type Edge = { from: string; to: string }
 
 const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n))
 const clampScale = (s: number) => clamp(s, 0.2, 2.4)
 
 function initials(name: string) {
-    return name
-        .split(' ')
-        .filter(Boolean)
-        .slice(0, 2)
-        .map(part => part[0]?.toUpperCase())
-        .join('') || '?'
+    return (
+        name
+            .split(' ')
+            .filter(Boolean)
+            .slice(0, 2)
+            .map((part) => part[0]?.toUpperCase())
+            .join('') || '?'
+    )
 }
 
 function cardHeight(unit: OrgUnit) {
@@ -68,10 +70,10 @@ function useLayout(chart: OrgChart) {
             edges.push({ from: boardNode.key, to: node.key })
         })
 
-        const minX = Math.min(...nodes.map(n => n.x))
-        const minY = Math.min(...nodes.map(n => n.y))
-        const maxX = Math.max(...nodes.map(n => n.x + n.w))
-        const maxY = Math.max(...nodes.map(n => n.y + n.h))
+        const minX = Math.min(...nodes.map((n) => n.x))
+        const minY = Math.min(...nodes.map((n) => n.y))
+        const maxX = Math.max(...nodes.map((n) => n.x + n.w))
+        const maxY = Math.max(...nodes.map((n) => n.y + n.h))
 
         const ox = -minX + PAD
         const oy = -minY + PAD
@@ -82,14 +84,11 @@ function useLayout(chart: OrgChart) {
     }, [chart])
 }
 
-type View = { scale: number, x: number, y: number }
+type View = { scale: number; x: number; y: number }
 
-export default function OrgCanvas({ chart, className = '' }: {
-    chart: OrgChart
-    className?: string
-}) {
+export default function OrgCanvas({ chart, className = '' }: { chart: OrgChart; className?: string }) {
     const { nodes, edges, bounds, ox, oy, worldW, worldH } = useLayout(chart)
-    const nodeByKey = useMemo(() => new Map(nodes.map(node => [node.key, node])), [nodes])
+    const nodeByKey = useMemo(() => new Map(nodes.map((node) => [node.key, node])), [nodes])
     const viewportRef = useRef<HTMLDivElement>(null)
     const drag = useRef({ active: false, moved: false, sx: 0, sy: 0, vx: 0, vy: 0 })
     const [view, setView] = useState<View>({ scale: 1, x: 0, y: 0 })
@@ -108,7 +107,9 @@ export default function OrgCanvas({ chart, className = '' }: {
         setView({ scale, x: vw / 2 - cx * scale, y: vh / 2 - cy * scale })
     }, [bounds, ox, oy])
 
-    useLayoutEffect(() => { fit() }, [fit])
+    useLayoutEffect(() => {
+        fit()
+    }, [fit])
 
     useEffect(() => {
         const vp = viewportRef.current
@@ -126,7 +127,7 @@ export default function OrgCanvas({ chart, className = '' }: {
             const rect = vp.getBoundingClientRect()
             const px = event.clientX - rect.left
             const py = event.clientY - rect.top
-            setView(current => {
+            setView((current) => {
                 const scale = clampScale(current.scale * Math.exp(-event.deltaY * 0.0015))
                 const ratio = scale / current.scale
                 return { scale, x: px - (px - current.x) * ratio, y: py - (py - current.y) * ratio }
@@ -141,7 +142,7 @@ export default function OrgCanvas({ chart, className = '' }: {
         if (!vp) return
         const px = vp.clientWidth / 2
         const py = vp.clientHeight / 2
-        setView(current => {
+        setView((current) => {
             const scale = clampScale(current.scale * factor)
             const ratio = scale / current.scale
             return { scale, x: px - (px - current.x) * ratio, y: py - (py - current.y) * ratio }
@@ -159,12 +160,14 @@ export default function OrgCanvas({ chart, className = '' }: {
         const dx = event.clientX - drag.current.sx
         const dy = event.clientY - drag.current.sy
         if (Math.abs(dx) > 3 || Math.abs(dy) > 3) drag.current.moved = true
-        setView(current => ({ ...current, x: drag.current.vx + dx, y: drag.current.vy + dy }))
+        setView((current) => ({ ...current, x: drag.current.vx + dx, y: drag.current.vy + dy }))
     }
 
-    const onPointerUp = () => { drag.current.active = false }
+    const onPointerUp = () => {
+        drag.current.active = false
+    }
 
-    const selectedNode = selected ? nodeByKey.get(selected) ?? null : null
+    const selectedNode = selected ? (nodeByKey.get(selected) ?? null) : null
 
     return (
         <div className={`relative overflow-hidden rounded-xl border border-login-500/30 bg-login-950 ${className}`}>
@@ -176,7 +179,9 @@ export default function OrgCanvas({ chart, className = '' }: {
                 onPointerMove={onPointerMove}
                 onPointerUp={onPointerUp}
                 onPointerLeave={onPointerUp}
-                onClick={() => { if (!drag.current.moved) setSelected(null) }}
+                onClick={() => {
+                    if (!drag.current.moved) setSelected(null)
+                }}
             >
                 <div
                     className='absolute left-0 top-0 origin-top-left'
@@ -185,11 +190,11 @@ export default function OrgCanvas({ chart, className = '' }: {
                         height: worldH,
                         transform: `translate(${view.x}px, ${view.y}px) scale(${view.scale})`,
                         backgroundImage: 'radial-gradient(circle, rgba(255,255,255,0.05) 1px, transparent 1px)',
-                        backgroundSize: '30px 30px',
+                        backgroundSize: '30px 30px'
                     }}
                 >
                     <Edges edges={edges} nodeByKey={nodeByKey} ox={ox} oy={oy} worldW={worldW} worldH={worldH} selected={selected} />
-                    {nodes.map(node => (
+                    {nodes.map((node) => (
                         <NodeCard
                             key={node.key}
                             node={node}
@@ -197,42 +202,50 @@ export default function OrgCanvas({ chart, className = '' }: {
                             top={node.y + oy}
                             selected={selected === node.key}
                             crownSet={new Set(node.unit.leaderPks)}
-                            onSelect={() => { if (!drag.current.moved) setSelected(node.key) }}
+                            onSelect={() => {
+                                if (!drag.current.moved) setSelected(node.key)
+                            }}
                         />
                     ))}
                 </div>
             </div>
 
-            <div className={`
+            <div
+                className={`
                 pointer-events-none absolute left-3 top-3 rounded-md border border-login-500/30
                 bg-login-950/70 px-2.5 py-1 text-xs text-login-200 backdrop-blur
-            `}>
+            `}
+            >
                 Drag to pan, scroll to zoom
             </div>
 
-            <div className={`
+            <div
+                className={`
                 absolute bottom-3 right-3 flex flex-col overflow-hidden
                 rounded-lg border border-login-500/30 bg-login-900/90 backdrop-blur
-            `}>
-                <ControlButton label='Zoom in' onClick={() => zoomBy(1.2)}><Plus className='h-4 w-4' /></ControlButton>
+            `}
+            >
+                <ControlButton label='Zoom in' onClick={() => zoomBy(1.2)}>
+                    <Plus className='h-4 w-4' />
+                </ControlButton>
                 <div className='px-2 py-1 text-center text-[10px] tabular-nums text-login-200'>{Math.round(view.scale * 100)}%</div>
-                <ControlButton label='Zoom out' onClick={() => zoomBy(1 / 1.2)}><Minus className='h-4 w-4' /></ControlButton>
+                <ControlButton label='Zoom out' onClick={() => zoomBy(1 / 1.2)}>
+                    <Minus className='h-4 w-4' />
+                </ControlButton>
                 <div className='h-px bg-white/5' />
-                <ControlButton label='Fit to screen' onClick={fit}><Maximize className='h-4 w-4' /></ControlButton>
+                <ControlButton label='Fit to screen' onClick={fit}>
+                    <Maximize className='h-4 w-4' />
+                </ControlButton>
             </div>
 
             {selectedNode && (
-                <MemberPanel
-                    node={selectedNode}
-                    crownSet={new Set(selectedNode.unit.leaderPks)}
-                    onClose={() => setSelected(null)}
-                />
+                <MemberPanel node={selectedNode} crownSet={new Set(selectedNode.unit.leaderPks)} onClose={() => setSelected(null)} />
             )}
         </div>
     )
 }
 
-function ControlButton({ label, onClick, children }: { label: string, onClick: () => void, children: React.ReactNode }) {
+function ControlButton({ label, onClick, children }: { label: string; onClick: () => void; children: React.ReactNode }) {
     return (
         <button
             type='button'
@@ -264,13 +277,18 @@ function Edges({ edges, nodeByKey, ox, oy, worldW, worldH, selected }: EdgesProp
                     <path d='M 0 0 L 10 5 L 0 10 z' fill='#5e5e5e' />
                 </marker>
                 <marker
-                    id='arrow-active' viewBox='0 0 10 10' refX='8' refY='5'
-                    markerWidth='6' markerHeight='6' orient='auto-start-reverse'
+                    id='arrow-active'
+                    viewBox='0 0 10 10'
+                    refX='8'
+                    refY='5'
+                    markerWidth='6'
+                    markerHeight='6'
+                    orient='auto-start-reverse'
                 >
                     <path d='M 0 0 L 10 5 L 0 10 z' fill='#fd8738' />
                 </marker>
             </defs>
-            {edges.map(edge => {
+            {edges.map((edge) => {
                 const source = nodeByKey.get(edge.from)
                 const target = nodeByKey.get(edge.to)
                 if (!source || !target) return null
@@ -302,18 +320,25 @@ const TIER_LABEL: Record<Tier, string> = {
     board: 'Board',
     committee: 'Committee',
     fondet: 'Fund',
-    hr: 'HR',
+    hr: 'HR'
 }
 
 const NAME_TRANSLATIONS: Record<string, string> = {
     Styret: 'Board',
     Leder: 'Leader',
-    Nestleder: 'Deputy',
+    Nestleder: 'Deputy'
 }
 
 const displayName = (name: string) => NAME_TRANSLATIONS[name] ?? name
 
-function NodeCard({ node, left, top, selected, crownSet, onSelect }: {
+function NodeCard({
+    node,
+    left,
+    top,
+    selected,
+    crownSet,
+    onSelect
+}: {
     node: Node
     left: number
     top: number
@@ -326,18 +351,19 @@ function NodeCard({ node, left, top, selected, crownSet, onSelect }: {
     const title = displayName(unit.name)
     const label = TIER_LABEL[tier]
 
-    const border = selected
-        ? 'border-login ring-2 ring-login/60'
-        : tier === 'committee'
-            ? 'border-login-500/30'
-            : 'border-login/30'
+    const border = selected ? 'border-login ring-2 ring-login/60' : tier === 'committee' ? 'border-login-500/30' : 'border-login/30'
 
     return (
         <div
             role='button'
             tabIndex={0}
-            onClick={event => { event.stopPropagation(); onSelect() }}
-            onKeyDown={event => { if (event.key === 'Enter') onSelect() }}
+            onClick={(event) => {
+                event.stopPropagation()
+                onSelect()
+            }}
+            onKeyDown={(event) => {
+                if (event.key === 'Enter') onSelect()
+            }}
             className={`
                 absolute flex flex-col gap-2 overflow-hidden rounded-xl border p-3 text-left
                 shadow-lg shadow-black/20 transition-colors
@@ -348,9 +374,7 @@ function NodeCard({ node, left, top, selected, crownSet, onSelect }: {
         >
             <div className='flex items-start justify-between gap-2'>
                 <div className='flex flex-col'>
-                    {label !== title && (
-                        <span className='text-[10px] font-semibold uppercase tracking-wider text-login'>{label}</span>
-                    )}
+                    {label !== title && <span className='text-[10px] font-semibold uppercase tracking-wider text-login'>{label}</span>}
                     <span className={`font-semibold leading-tight text-login-50 ${isBoard ? 'text-base' : ''}`}>{title}</span>
                 </div>
                 <Badge text={String(unit.members.length)} variant='orange' />
@@ -360,7 +384,7 @@ function NodeCard({ node, left, top, selected, crownSet, onSelect }: {
                 <span className='text-xs text-login-200'>No active members</span>
             ) : (
                 <div className='flex flex-col'>
-                    {unit.members.map(member => (
+                    {unit.members.map((member) => (
                         <MemberRow key={member.pk} member={member} crowned={crownSet.has(member.pk)} />
                     ))}
                 </div>
@@ -369,39 +393,39 @@ function NodeCard({ node, left, top, selected, crownSet, onSelect }: {
     )
 }
 
-function MemberRow({ member, crowned }: { member: OrgMember, crowned: boolean }) {
+function MemberRow({ member, crowned }: { member: OrgMember; crowned: boolean }) {
     return (
         <div className='flex items-center gap-2' style={{ height: ROW_H }}>
-            <span className={`
+            <span
+                className={`
                 flex h-6 w-6 min-w-6 items-center justify-center rounded-full text-[9px] font-medium
                 ${crowned ? 'bg-login/20 text-login' : 'bg-login-600 text-login-100'}
-            `}>
+            `}
+            >
                 {initials(member.name)}
             </span>
-            <span className='truncate text-sm text-login-50' title={member.email || member.username}>{member.name}</span>
+            <span className='truncate text-sm text-login-50' title={member.email || member.username}>
+                {member.name}
+            </span>
             {crowned && <Crown className='ml-auto h-3.5 w-3.5 shrink-0 text-login' fill='currentColor' />}
         </div>
     )
 }
 
-function MemberPanel({ node, crownSet, onClose }: {
-    node: Node
-    crownSet: Set<number>
-    onClose: () => void
-}) {
+function MemberPanel({ node, crownSet, onClose }: { node: Node; crownSet: Set<number>; onClose: () => void }) {
     const members = node.unit.members
     const title = displayName(node.unit.name)
     const label = TIER_LABEL[node.tier]
     return (
-        <div className={`
+        <div
+            className={`
             absolute bottom-3 right-14 top-3 flex w-72 flex-col
             rounded-xl border border-login-500/30 bg-login-900/95 backdrop-blur
-        `}>
+        `}
+        >
             <div className='flex items-start justify-between gap-2 border-b border-white/5 p-3'>
                 <div className='flex flex-col'>
-                    {label !== title && (
-                        <span className='text-[10px] font-semibold uppercase tracking-wider text-login'>{label}</span>
-                    )}
+                    {label !== title && <span className='text-[10px] font-semibold uppercase tracking-wider text-login'>{label}</span>}
                     <span className='font-semibold text-login-50'>{title}</span>
                     <span className='text-xs text-login-200'>{node.unit.members.length} active members</span>
                 </div>
@@ -416,16 +440,18 @@ function MemberPanel({ node, crownSet, onClose }: {
             </div>
             <div className='flex flex-col gap-1 overflow-y-auto p-2'>
                 {members.length === 0 && <span className='p-2 text-sm text-login-200'>No active members.</span>}
-                {members.map(member => (
+                {members.map((member) => (
                     <Link
                         key={member.pk}
                         href={`/org/member/${member.pk}`}
                         className='group flex items-center gap-2.5 rounded-lg p-1.5 transition-colors hover:bg-login-500'
                     >
-                        <span className={`
+                        <span
+                            className={`
                             flex h-7 w-7 min-w-7 items-center justify-center rounded-full text-[10px] font-medium
                             ${crownSet.has(member.pk) ? 'bg-login/20 text-login' : 'bg-login-600 text-login-100'}
-                        `}>
+                        `}
+                        >
                             {initials(member.name)}
                         </span>
                         <div className='flex min-w-0 flex-col'>

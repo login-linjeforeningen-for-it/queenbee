@@ -8,22 +8,15 @@ async function deleteAction(id: string) {
     return await deleteAlert(Number(id))
 }
 
-const columns = [
-    { key: 'id' },
-    { key: 'title_en' },
-    { key: 'service' },
-    { key: 'page' },
-]
+const columns = [{ key: 'id' }, { key: 'title_en' }, { key: 'service' }, { key: 'page' }]
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ [key: string]: string | undefined }> }) {
     const filters = await searchParams
     const search = typeof filters.q === 'string' ? filters.q : ''
-    const offset = typeof filters.page === 'string' ? Number(filters.page)-1 : 0
+    const offset = typeof filters.page === 'string' ? Number(filters.page) - 1 : 0
     const limit = 14
     const orderBy = typeof filters.column === 'string' ? filters.column : 'id'
-    const sort = typeof filters.order === 'string' && (filters.order === 'asc' || filters.order === 'desc')
-        ? filters.order
-        : 'asc'
+    const sort = typeof filters.order === 'string' && (filters.order === 'asc' || filters.order === 'desc') ? filters.order : 'asc'
 
     const alerts = await getAlerts({
         search,
@@ -36,19 +29,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ [
     const { data, totalRows, error } = listResult(alerts, 'alerts')
 
     return (
-        <ListPage
-            title='Alerts'
-            createText='New alert'
-            createPath='alerts/create'
-        >
-            <ManagedTable
-                error={error}
-                data={data}
-                columns={columns}
-                deleteAction={deleteAction}
-                totalRows={totalRows}
-                pageSize={limit}
-            />
+        <ListPage title='Alerts' createText='New alert' createPath='alerts/create'>
+            <ManagedTable error={error} data={data} columns={columns} deleteAction={deleteAction} totalRows={totalRows} pageSize={limit} />
         </ListPage>
     )
 }

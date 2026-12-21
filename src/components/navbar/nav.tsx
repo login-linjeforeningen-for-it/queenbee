@@ -21,10 +21,7 @@ export default function Nav() {
             `}
         >
             <div className='flex gap-4 h-full items-center'>
-                <Link
-                    href='/dashboard'
-                    className='relative h-10 w-10 aspect-square hover:opacity-80 transition-opacity'
-                >
+                <Link href='/dashboard' className='relative h-10 w-10 aspect-square hover:opacity-80 transition-opacity'>
                     <Image
                         alt='QueenBee dashboard'
                         src='/images/queenbee-logo.png'
@@ -35,14 +32,12 @@ export default function Nav() {
                         className='object-contain'
                     />
                 </Link>
-                <span className='font-bold text-lg tracking-wide text-login-50'>
-                    QueenBee
-                </span>
+                <span className='font-bold text-lg tracking-wide text-login-50'>QueenBee</span>
             </div>
 
             <div className='flex gap-1 items-center'>
                 <div className='absolute z-100 w-full left-0 top-(--h-navbar)'>
-                    {open && (<Sidebar mobile={true} initialHasToken={true} />)}
+                    {open && <Sidebar mobile={true} initialHasToken={true} />}
                 </div>
                 <Button
                     variant='secondary'

@@ -35,16 +35,14 @@ export default function ClusterCard({ cluster }: { cluster: DatabaseOverviewClus
             subtitle={subtitle}
             pulse={{
                 variant: cluster.status.toLowerCase().includes('up') ? 'online' : 'offline',
-                label: cluster.status,
+                label: cluster.status
             }}
             isExpanded={expanded}
-            onToggle={() => setExpanded(prev => !prev)}
+            onToggle={() => setExpanded((prev) => !prev)}
         >
             <div className='flex flex-col gap-6'>
                 {cluster.error && (
-                    <div className='rounded-lg border border-red-500/20 bg-red-500/8 p-3 text-sm text-red-300'>
-                        {cluster.error}
-                    </div>
+                    <div className='rounded-lg border border-red-500/20 bg-red-500/8 p-3 text-sm text-red-300'>{cluster.error}</div>
                 )}
 
                 {solo ? (
@@ -61,8 +59,10 @@ export default function ClusterCard({ cluster }: { cluster: DatabaseOverviewClus
 
                         {cluster.longestQuery && (
                             <div>
-                                <div className='mb-2 flex items-center gap-1.5 text-xs
-                                    font-semibold uppercase tracking-wider text-login-300'>
+                                <div
+                                    className='mb-2 flex items-center gap-1.5 text-xs
+                                    font-semibold uppercase tracking-wider text-login-300'
+                                >
                                     <SearchCode className='h-3.5 w-3.5' />
                                     Longest running query
                                 </div>
@@ -74,16 +74,22 @@ export default function ClusterCard({ cluster }: { cluster: DatabaseOverviewClus
                             <div>
                                 <button
                                     type='button'
-                                    onClick={() => setShowTables(prev => !prev)}
+                                    onClick={() => setShowTables((prev) => !prev)}
                                     className='flex w-full items-center gap-3 rounded-md bg-login-500 px-3 py-2
                                         text-sm font-medium text-login-50 transition-all duration-150 hover:bg-login-400'
                                 >
                                     <Table2 className='h-4 w-4 shrink-0 text-login-200' />
                                     <span className='flex-1 text-left'>Table breakdown</span>
-                                    <ChevronRight className={`h-4 w-4 shrink-0 text-login-200
-                                        transition-transform duration-150 ${showTables ? 'rotate-90' : ''}`} />
+                                    <ChevronRight
+                                        className={`h-4 w-4 shrink-0 text-login-200
+                                        transition-transform duration-150 ${showTables ? 'rotate-90' : ''}`}
+                                    />
                                 </button>
-                                {showTables && <div className='mt-2'><TableList database={solo} /></div>}
+                                {showTables && (
+                                    <div className='mt-2'>
+                                        <TableList database={solo} />
+                                    </div>
+                                )}
                             </div>
                         )}
                     </>
@@ -98,8 +104,10 @@ export default function ClusterCard({ cluster }: { cluster: DatabaseOverviewClus
 
                         {cluster.longestQuery && (
                             <div>
-                                <div className='mb-2 flex items-center gap-1.5 text-xs
-                                    font-semibold uppercase tracking-wider text-login-300'>
+                                <div
+                                    className='mb-2 flex items-center gap-1.5 text-xs
+                                    font-semibold uppercase tracking-wider text-login-300'
+                                >
                                     <SearchCode className='h-3.5 w-3.5' />
                                     Longest running query
                                 </div>
@@ -109,10 +117,7 @@ export default function ClusterCard({ cluster }: { cluster: DatabaseOverviewClus
 
                         <div className='flex flex-col divide-y divide-white/5'>
                             {cluster.databases.map((database) => (
-                                <DatabaseCard
-                                    key={`${cluster.id}-${database.name}`}
-                                    database={database}
-                                />
+                                <DatabaseCard key={`${cluster.id}-${database.name}`} database={database} />
                             ))}
                         </div>
                     </>

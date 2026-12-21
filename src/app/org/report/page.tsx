@@ -2,7 +2,7 @@ import getMemberReport from '@utils/api/authentik/getMemberReport'
 import Report from '@components/report/report'
 
 export const metadata = {
-    title: 'Member Report · QueenBee',
+    title: 'Member Report · QueenBee'
 }
 
 export default async function Page() {

@@ -14,11 +14,7 @@ type Finding = {
     showLastLogin?: boolean
 }
 
-const columns = [
-    { key: 'name' },
-    { key: 'email' },
-    { key: 'units', label: 'Groups' },
-]
+const columns = [{ key: 'name' }, { key: 'email' }, { key: 'units', label: 'Groups' }]
 
 function fmtDate(iso: string | null) {
     if (!iso) return 'never'
@@ -26,12 +22,12 @@ function fmtDate(iso: string | null) {
 }
 
 function FindingSection({ finding }: { finding: Finding }) {
-    const rows = finding.members.map(member => ({
+    const rows = finding.members.map((member) => ({
         pk: member.pk,
         name: member.name,
         email: member.email || member.username,
         units: <UnitBadges units={member.units} />,
-        last_login: member.lastLogin,
+        last_login: member.lastLogin
     }))
 
     return (
@@ -58,7 +54,7 @@ function FindingSection({ finding }: { finding: Finding }) {
     )
 }
 
-function StructureList({ label, names, emptyLabel }: { label: string, names: string[], emptyLabel: string }) {
+function StructureList({ label, names, emptyLabel }: { label: string; names: string[]; emptyLabel: string }) {
     return (
         <div className='flex flex-col gap-2'>
             <span className='text-sm font-medium text-login-50'>{label}</span>
@@ -66,7 +62,9 @@ function StructureList({ label, names, emptyLabel }: { label: string, names: str
                 <span className='text-sm text-login-200'>{emptyLabel}</span>
             ) : (
                 <div className='flex flex-wrap gap-1.5'>
-                    {names.map(name => <Badge key={name} text={name} variant='default' />)}
+                    {names.map((name) => (
+                        <Badge key={name} text={name} variant='default' />
+                    ))}
                 </div>
             )}
         </div>
@@ -79,27 +77,27 @@ export default function Report({ report }: { report: MemberReport }) {
             key: 'notInAktiv',
             title: 'In a unit but not in Aktiv',
             description: 'Members of a committee or the board that are missing from the Aktiv group.',
-            members: report.notInAktiv,
+            members: report.notInAktiv
         },
         {
             key: 'unplacedActive',
             title: 'In Aktiv but no committee',
             description: 'Marked active but not placed in any committee or on the board.',
-            members: report.unplacedActive,
+            members: report.unplacedActive
         },
         {
             key: 'dormant',
             title: `Dormant (${report.dormantMonths}+ months no login)`,
             description: 'Active members who have not logged in recently, candidates for offboarding.',
             members: report.dormant,
-            showLastLogin: true,
+            showLastLogin: true
         },
         {
             key: 'inactiveAccounts',
             title: 'Deactivated accounts still in a group',
             description: 'Accounts marked inactive that still hold membership in an org group.',
-            members: report.inactiveAccounts,
-        },
+            members: report.inactiveAccounts
+        }
     ]
 
     const totalFlags = findings.reduce((sum, finding) => sum + finding.members.length, 0)
@@ -113,17 +111,14 @@ export default function Report({ report }: { report: MemberReport }) {
                 </div>
                 <div className='grid grid-cols-2 gap-4 lg:max-w-1/2'>
                     <StatCard label='Active members' value={String(report.activeCount)} icon={Users} />
-                    <StatCard
-                        label='Flags'
-                        value={String(totalFlags)}
-                        icon={TriangleAlert}
-                        tone={totalFlags === 0 ? 'emerald' : 'amber'}
-                    />
+                    <StatCard label='Flags' value={String(totalFlags)} icon={TriangleAlert} tone={totalFlags === 0 ? 'emerald' : 'amber'} />
                 </div>
             </div>
 
             <div className='grid grid-cols-1 items-start gap-8 xl:grid-cols-2'>
-                {findings.map(finding => <FindingSection key={finding.key} finding={finding} />)}
+                {findings.map((finding) => (
+                    <FindingSection key={finding.key} finding={finding} />
+                ))}
             </div>
 
             <section className='flex flex-col gap-3'>
@@ -134,11 +129,7 @@ export default function Report({ report }: { report: MemberReport }) {
                         names={report.committeesWithoutLeader}
                         emptyLabel='All committees have a board leader.'
                     />
-                    <StructureList
-                        label='Empty groups'
-                        names={report.emptyUnits}
-                        emptyLabel='No empty org groups.'
-                    />
+                    <StructureList label='Empty groups' names={report.emptyUnits} emptyLabel='No empty org groups.' />
                 </div>
             </section>
         </div>

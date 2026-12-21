@@ -9,10 +9,7 @@ type HistoricalSwitchProps = {
     label: string
 }
 
-export default function HistoricalSwitch({
-    name,
-    label,
-}: HistoricalSwitchProps) {
+export default function HistoricalSwitch({ name, label }: HistoricalSwitchProps) {
     const router = useRouter()
     const pathname = usePathname()
     const searchParams = useSearchParams()

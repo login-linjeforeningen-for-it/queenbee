@@ -15,65 +15,60 @@ function normalizeScreenPayload(screen: string) {
     if (lower.startsWith('event:')) {
         return {
             target: 'event',
-            id: value.split(':')[1] || '',
+            id: value.split(':')[1] || ''
         }
     }
 
     if (lower.startsWith('ad:')) {
         return {
             target: 'ad',
-            id: value.split(':')[1] || '',
+            id: value.split(':')[1] || ''
         }
     }
 
     if (lower.startsWith('menu:')) {
         return {
             target: 'menu',
-            screen: value.split(':')[1] || 'NotificationScreen',
+            screen: value.split(':')[1] || 'NotificationScreen'
         }
     }
 
     if (lower === 'notifications' || lower === 'notification') {
         return {
             target: 'menu',
-            screen: 'NotificationScreen',
+            screen: 'NotificationScreen'
         }
     }
 
     if (lower === 'ai') {
         return {
             target: 'menu',
-            screen: 'AiScreen',
+            screen: 'AiScreen'
         }
     }
 
     if (lower === 'admin') {
         return {
             target: 'menu',
-            screen: 'AdminScreen',
+            screen: 'AdminScreen'
         }
     }
 
     if (lower === 'login') {
         return {
             target: 'menu',
-            screen: 'LoginScreen',
+            screen: 'LoginScreen'
         }
     }
 
     return {
         target: 'menu',
         screen: 'NotificationScreen',
-        id: value,
+        id: value
     }
 }
 
-export default async function sendNotificationClient({
-    title,
-    description,
-    screen,
-    topic,
-}: HandleSendProps): Promise<SendResponseClient> {
+export default async function sendNotificationClient({ title, description, screen, topic }: HandleSendProps): Promise<SendResponseClient> {
     try {
         const res = await fetch(`${window.location.origin}/api/notification`, {
             method: 'POST',
@@ -82,25 +77,25 @@ export default async function sendNotificationClient({
                 title,
                 description,
                 screen: normalizeScreenPayload(screen),
-                topic,
-            }),
+                topic
+            })
         })
         const data = await res.json()
         if (data.success) {
             return {
                 status: 200,
-                message: 'Notification sent!',
+                message: 'Notification sent!'
             }
         } else {
             return {
                 status: 500,
-                message: `Error sending notification: ${JSON.stringify(data.error)}`,
+                message: `Error sending notification: ${JSON.stringify(data.error)}`
             }
         }
     } catch (err) {
         return {
             status: 500,
-            message: `Request failed: ${JSON.stringify(err)}`,
+            message: `Request failed: ${JSON.stringify(err)}`
         }
     }
 }

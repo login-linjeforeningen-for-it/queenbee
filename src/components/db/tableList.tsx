@@ -27,12 +27,12 @@ export default function TableList({ database }: { database: DatabaseOverviewItem
             return 0
         })
 
-        return sorted.map(t => ({
+        return sorted.map((t) => ({
             table: `${t.schema}.${t.name}`,
             rows: t.estimatedRows.toLocaleString('nb-NO'),
             tableBytes: formatBytes(t.tableBytes),
             indexBytes: formatBytes(t.indexBytes),
-            totalBytes: formatBytes(t.totalBytes),
+            totalBytes: formatBytes(t.totalBytes)
         }))
     }, [database.tables, sort])
 
@@ -49,15 +49,25 @@ export default function TableList({ database }: { database: DatabaseOverviewItem
             data={rows}
             idKey='table'
             columns={[
-                { key: 'table', label: 'Table', sortable: true, render: (v) => {
-                    const full = v as string
-                    const dot = full.lastIndexOf('.')
-                    return <><span className='text-login-400'>{full.substring(0, dot)}.</span>{full.substring(dot + 1)}</>
-                }},
+                {
+                    key: 'table',
+                    label: 'Table',
+                    sortable: true,
+                    render: (v) => {
+                        const full = v as string
+                        const dot = full.lastIndexOf('.')
+                        return (
+                            <>
+                                <span className='text-login-400'>{full.substring(0, dot)}.</span>
+                                {full.substring(dot + 1)}
+                            </>
+                        )
+                    }
+                },
                 { key: 'rows', label: 'Rows', sortable: true },
                 { key: 'tableBytes', label: 'Table data', sortable: true },
                 { key: 'indexBytes', label: 'Indexes', sortable: true },
-                { key: 'totalBytes', label: 'Total', sortable: true },
+                { key: 'totalBytes', label: 'Total', sortable: true }
             ]}
             sort={sort}
             onSort={setSort}

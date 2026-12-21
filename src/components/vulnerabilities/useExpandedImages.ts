@@ -9,15 +9,15 @@ export default function useExpandedImages(images: ImageList) {
     )
 
     useEffect(() => {
-        setExpandedImages(prev => prev.filter(name => images.some(image => image.image === name)))
+        setExpandedImages((prev) => prev.filter((name) => images.some((image) => image.image === name)))
     }, [images])
 
     function toggleImage(imageName: string) {
-        setExpandedImages(prev => prev.includes(imageName) ? prev.filter(name => name !== imageName) : [...prev, imageName])
+        setExpandedImages((prev) => (prev.includes(imageName) ? prev.filter((name) => name !== imageName) : [...prev, imageName]))
     }
 
     function toggleExpandAll() {
-        setExpandedImages(prev => prev.length === images.length ? [] : images.map(image => image.image))
+        setExpandedImages((prev) => (prev.length === images.length ? [] : images.map((image) => image.image)))
     }
 
     return { expandedImages, areAllExpanded, toggleImage, toggleExpandAll }

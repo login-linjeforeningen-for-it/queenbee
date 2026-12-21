@@ -9,7 +9,7 @@ import setExample from '@components/nucleus/example'
 
 const SENDS_TO_TOPIC = 'This pushes to every phone subscribed to the topic.'
 
-type PendingConfirm = { header: string, description: string, confirmText: string, run: () => Promise<void> }
+type PendingConfirm = { header: string; description: string; confirmText: string; run: () => Promise<void> }
 
 export default function page() {
     const formRef = useRef<HTMLFormElement>(null)
@@ -26,7 +26,7 @@ export default function page() {
         description: '' as string,
         topic: '' as string | number,
         screen: '' as string | number,
-        scheduledAt: '' as string,
+        scheduledAt: '' as string
     })
 
     async function handleSend(formData: FormData) {
@@ -44,7 +44,7 @@ export default function page() {
             title,
             description,
             screen,
-            topic,
+            topic
         })
 
         if (response) {
@@ -124,8 +124,8 @@ export default function page() {
                 body: description,
                 topic,
                 data: normalizeScreenPayload(screen),
-                scheduledAt: parsedDate.toISOString(),
-            }),
+                scheduledAt: parsedDate.toISOString()
+            })
         })
 
         if (!response.ok) {
@@ -171,7 +171,7 @@ export default function page() {
     const listPanelClass = [
         'flex flex-col overflow-hidden',
         'xl:h-full xl:max-h-[calc(100vh-7rem)] xl:min-h-0',
-        'rounded-2xl border border-white/5 bg-login-50/5 p-4',
+        'rounded-2xl border border-white/5 bg-login-50/5 p-4'
     ].join(' ')
 
     function RecentNotifications() {
@@ -197,10 +197,7 @@ export default function page() {
                         <p className='text-sm text-login-200'>{loadingHistory ? 'Loading…' : 'No notifications sent yet.'}</p>
                     )}
                     {history.map((item) => (
-                        <div
-                            key={item.id}
-                            className='rounded-xl border border-white/5 bg-login-50/5 p-3'
-                        >
+                        <div key={item.id} className='rounded-xl border border-white/5 bg-login-50/5 p-3'>
                             <div className='flex items-start justify-between gap-3'>
                                 <div>
                                     <div className='text-sm font-semibold text-login-50'>{item.title}</div>
@@ -211,12 +208,14 @@ export default function page() {
                                 </div>
                                 <button
                                     type='button'
-                                    onClick={() => setPendingConfirm({
-                                        header: `Resend '${item.title}' to ${item.topic}?`,
-                                        description: SENDS_TO_TOPIC,
-                                        confirmText: 'Resend',
-                                        run: () => handleResend(item.id),
-                                    })}
+                                    onClick={() =>
+                                        setPendingConfirm({
+                                            header: `Resend '${item.title}' to ${item.topic}?`,
+                                            description: SENDS_TO_TOPIC,
+                                            confirmText: 'Resend',
+                                            run: () => handleResend(item.id)
+                                        })
+                                    }
                                     disabled={resendingId === item.id}
                                     className='flex shrink-0 cursor-pointer items-center gap-1 text-xs
                                         text-login transition-colors hover:text-login-200'
@@ -265,19 +264,19 @@ export default function page() {
                                     <div className='mt-2 text-xs text-login-200'>
                                         {item.topic} · {item.status} · {new Date(item.scheduledAt).toLocaleString()}
                                     </div>
-                                    {item.lastError && (
-                                        <div className='mt-2 text-xs text-red-300'>{item.lastError}</div>
-                                    )}
+                                    {item.lastError && <div className='mt-2 text-xs text-red-300'>{item.lastError}</div>}
                                 </div>
                                 <div className='flex shrink-0 items-center gap-3'>
                                     <button
                                         type='button'
-                                        onClick={() => setPendingConfirm({
-                                            header: `Send '${item.title}' to ${item.topic} now?`,
-                                            description: SENDS_TO_TOPIC,
-                                            confirmText: 'Send now',
-                                            run: () => handleSendScheduledNow(item.id),
-                                        })}
+                                        onClick={() =>
+                                            setPendingConfirm({
+                                                header: `Send '${item.title}' to ${item.topic} now?`,
+                                                description: SENDS_TO_TOPIC,
+                                                confirmText: 'Send now',
+                                                run: () => handleSendScheduledNow(item.id)
+                                            })
+                                        }
                                         disabled={sendingScheduledId === item.id}
                                         className='flex cursor-pointer items-center gap-1 text-xs
                                             text-login transition-colors hover:text-login-200'
@@ -288,12 +287,14 @@ export default function page() {
                                     {item.status !== 'cancelled' && item.status !== 'sent' && (
                                         <button
                                             type='button'
-                                            onClick={() => setPendingConfirm({
-                                                header: `Cancel '${item.title}'?`,
-                                                description: 'It will not be sent.',
-                                                confirmText: 'Cancel notification',
-                                                run: () => handleDeleteScheduled(item.id),
-                                            })}
+                                            onClick={() =>
+                                                setPendingConfirm({
+                                                    header: `Cancel '${item.title}'?`,
+                                                    description: 'It will not be sent.',
+                                                    confirmText: 'Cancel notification',
+                                                    run: () => handleDeleteScheduled(item.id)
+                                                })
+                                            }
                                             disabled={deletingScheduledId === item.id}
                                             className='flex cursor-pointer items-center gap-1 text-xs
                                                 text-red-400 transition-colors hover:text-red-300'
@@ -336,7 +337,7 @@ export default function page() {
                         onChange={(e) =>
                             setFormValues({
                                 ...formValues,
-                                title: e.target.value,
+                                title: e.target.value
                             })
                         }
                         value={formValues.title || ''}
@@ -350,7 +351,7 @@ export default function page() {
                         onChange={(e) =>
                             setFormValues({
                                 ...formValues,
-                                description: e.target.value,
+                                description: e.target.value
                             })
                         }
                         value={formValues.description || ''}
@@ -361,9 +362,7 @@ export default function page() {
                         label='Topic'
                         required
                         className=''
-                        onChange={(e) =>
-                            setFormValues({ ...formValues, topic: e.target.value })
-                        }
+                        onChange={(e) => setFormValues({ ...formValues, topic: e.target.value })}
                         value={formValues.topic || ''}
                     />
                     <Input
@@ -372,9 +371,7 @@ export default function page() {
                         label='Screen'
                         description='Use event:123, ad:456, ai, admin, login or notifications.'
                         className=''
-                        onChange={(e) =>
-                            setFormValues({ ...formValues, screen: e.target.value })
-                        }
+                        onChange={(e) => setFormValues({ ...formValues, screen: e.target.value })}
                         value={formValues.screen || ''}
                     />
                     <Input
@@ -382,9 +379,7 @@ export default function page() {
                         type='datetime-local'
                         label='Schedule for'
                         className=''
-                        onChange={(e) =>
-                            setFormValues({ ...formValues, scheduledAt: e.target.value })
-                        }
+                        onChange={(e) => setFormValues({ ...formValues, scheduledAt: e.target.value })}
                         value={formValues.scheduledAt || ''}
                     />
                     <div className='mb-4'>
@@ -392,12 +387,7 @@ export default function page() {
                     </div>
                     <div className='flex flex-wrap items-center justify-between gap-2'>
                         <div className='flex justify-between gap-2'>
-                            <Button
-                                variant='secondary'
-                                text='Example'
-                                icon='+'
-                                onClick={() => setExample(setFormValues)}
-                            />
+                            <Button variant='secondary' text='Example' icon='+' onClick={() => setExample(setFormValues)} />
                             <Button
                                 variant='secondary'
                                 icon={<File className='w-5' />}
@@ -422,12 +412,8 @@ export default function page() {
                     </div>
                 </form>
             </div>
-            <div className='min-w-0 xl:min-h-0'>
-                {ScheduledNotifications()}
-            </div>
-            <div className='min-w-0 xl:min-h-0'>
-                {RecentNotifications()}
-            </div>
+            <div className='min-w-0 xl:min-h-0'>{ScheduledNotifications()}</div>
+            <div className='min-w-0 xl:min-h-0'>{RecentNotifications()}</div>
             <ConfirmPopup
                 isOpen={pendingConfirm !== null}
                 header={pendingConfirm?.header ?? ''}

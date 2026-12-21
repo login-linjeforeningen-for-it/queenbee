@@ -7,7 +7,7 @@ export default async function getDatabaseOverview(): Promise<GetDatabaseOverview
         path: 'db',
         service: 'beekeeper',
         options: {
-            cache: 'no-store',
+            cache: 'no-store'
         }
     })
 }

@@ -18,7 +18,7 @@ async function anthias(path: string, init?: RequestInit) {
         ...init,
         headers: { Authorization: `Basic ${auth}`, 'Content-Type': 'application/json' },
         cache: 'no-store',
-        signal: AbortSignal.timeout(5000),
+        signal: AbortSignal.timeout(5000)
     })
     if (!res.ok) throw new Error(`Anthias responded ${res.status}`)
     return res.json()
@@ -28,11 +28,15 @@ async function show(formData: FormData) {
     'use server'
     const id = formData.get('id')
     const assets: Asset[] = await anthias('')
-    if (!assets.some(asset => asset.asset_id === id)) throw new Error('Unknown asset')
-    await Promise.all(assets.map(asset => anthias(`/${asset.asset_id}`, {
-        method: 'PATCH',
-        body: JSON.stringify({ is_enabled: asset.asset_id === id }),
-    })))
+    if (!assets.some((asset) => asset.asset_id === id)) throw new Error('Unknown asset')
+    await Promise.all(
+        assets.map((asset) =>
+            anthias(`/${asset.asset_id}`, {
+                method: 'PATCH',
+                body: JSON.stringify({ is_enabled: asset.asset_id === id })
+            })
+        )
+    )
     revalidatePath('/tv')
 }
 
@@ -40,7 +44,7 @@ async function edit(formData: FormData) {
     'use server'
     const id = formData.get('id')
     const assets: Asset[] = await anthias('')
-    const asset = assets.find(asset => asset.asset_id === id)
+    const asset = assets.find((asset) => asset.asset_id === id)
     if (!asset) throw new Error('Unknown asset')
     const name = String(formData.get('name')).trim()
     if (!name) throw new Error('Name is required')
@@ -69,7 +73,9 @@ export default async function Page() {
             <h1 className='flex min-h-9 items-center font-semibold text-lg'>TV</h1>
             {error && <Alert>Could not reach the TV. {error}</Alert>}
             <div className='flex flex-col gap-2 max-w-2xl'>
-                {assets.map(asset => <AssetCard key={asset.asset_id} asset={asset} show={show} edit={edit} />)}
+                {assets.map((asset) => (
+                    <AssetCard key={asset.asset_id} asset={asset} show={show} edit={edit} />
+                ))}
             </div>
         </div>
     )

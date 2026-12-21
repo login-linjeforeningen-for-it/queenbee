@@ -39,26 +39,28 @@ export default function AssetCard({ asset, show, edit }: Props) {
             icon={icons[asset.mimetype as keyof typeof icons] ?? Tv}
             title={asset.name}
             subtitle={asset.mimetype === 'webpage' ? asset.uri : asset.mimetype}
-            pulse={asset.is_active
-                ? { variant: 'online', label: 'Live' }
-                : asset.is_enabled
-                    ? { variant: 'warning', label: 'Outside schedule' }
-                    : { variant: 'offline', label: 'Off' }}
-            trailing={!asset.is_enabled && (
-                <form action={show}>
-                    <input type='hidden' name='id' value={asset.asset_id} />
-                    <Button type='submit' text='Show' variant='secondary' icon={<Tv className='h-4 w-4' />} />
-                </form>
-            )}
+            pulse={
+                asset.is_active
+                    ? { variant: 'online', label: 'Live' }
+                    : asset.is_enabled
+                      ? { variant: 'warning', label: 'Outside schedule' }
+                      : { variant: 'offline', label: 'Off' }
+            }
+            trailing={
+                !asset.is_enabled && (
+                    <form action={show}>
+                        <input type='hidden' name='id' value={asset.asset_id} />
+                        <Button type='submit' text='Show' variant='secondary' icon={<Tv className='h-4 w-4' />} />
+                    </form>
+                )
+            }
             isExpanded={expanded}
-            onToggle={() => setExpanded(prev => !prev)}
+            onToggle={() => setExpanded((prev) => !prev)}
         >
             <form action={save} className='flex flex-col gap-3'>
                 <input type='hidden' name='id' value={asset.asset_id} />
                 <Input name='name' label='Name' defaultValue={asset.name} required />
-                {asset.mimetype === 'webpage' && (
-                    <Input name='uri' label='URL' type='url' defaultValue={asset.uri} required />
-                )}
+                {asset.mimetype === 'webpage' && <Input name='uri' label='URL' type='url' defaultValue={asset.uri} required />}
                 <Button type='submit' text='Save' className='self-end' />
             </form>
         </ExpandableCard>

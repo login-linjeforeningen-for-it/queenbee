@@ -9,7 +9,7 @@ type MarkdownProps = {
 }
 
 export function Markdown({ markdown, className }: MarkdownProps) {
-    const processedMarkdown = markdown.replace(/^(\s*)$/mg, '\u00A0')
+    const processedMarkdown = markdown.replace(/^(\s*)$/gm, '\u00A0')
 
     return (
         <MarkdownRender
@@ -26,11 +26,12 @@ export function Markdown({ markdown, className }: MarkdownProps) {
                             title={title ?? undefined}
                             target='_blank'
                             rel='noopener noreferrer'
-                            className='text-blue-500 underline'>
+                            className='text-blue-500 underline'
+                        >
                             {children}
                         </a>
                     )
-                },
+                }
             }}
         />
     )

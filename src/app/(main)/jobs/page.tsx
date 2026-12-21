@@ -4,13 +4,7 @@ import HistoricalSwitch from '@components/inputs/historical'
 import deleteJob from '@utils/api/workerbee/jobs/deleteJob'
 import getJobs from '@utils/api/workerbee/jobs/getJobs'
 
-const columns = [
-    { key: 'id' },
-    { key: 'title_no' },
-    { key: 'title_en' },
-    { key: 'time_publish' },
-    { key: 'updated_at' },
-]
+const columns = [{ key: 'id' }, { key: 'title_no' }, { key: 'title_en' }, { key: 'time_publish' }, { key: 'updated_at' }]
 
 async function deleteAction(id: string) {
     'use server'
@@ -23,9 +17,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ [
     const offset = typeof filters.page === 'string' ? Number(filters.page) - 1 : 0
     const limit = 14
     const orderBy = typeof filters.column === 'string' ? filters.column : 'id'
-    const sort = typeof filters.order === 'string' && (filters.order === 'asc' || filters.order === 'desc')
-        ? filters.order
-        : 'asc'
+    const sort = typeof filters.order === 'string' && (filters.order === 'asc' || filters.order === 'desc') ? filters.order : 'asc'
     const historical = filters.historical === 'true'
 
     const jobs = await getJobs({

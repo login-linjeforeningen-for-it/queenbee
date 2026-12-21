@@ -23,23 +23,32 @@ type Props = {
 function languageLabel(key: string) {
     const match = key.match(/^(.+)_(no|en)$/)
     if (!match) return undefined
-    const words = match[1].split('_').map(word => word[0].toUpperCase() + word.slice(1))
+    const words = match[1].split('_').map((word) => word[0].toUpperCase() + word.slice(1))
     return `${words.join(' ')} (${match[2].toUpperCase()})`
 }
 
 export default function ManagedTable({
-    data, columns, totalRows, pageSize, idKey,
-    deleteAction, redirectPath, expandKey, rawKeys,
-    onRowClick, hidePagination, error,
+    data,
+    columns,
+    totalRows,
+    pageSize,
+    idKey,
+    deleteAction,
+    redirectPath,
+    expandKey,
+    rawKeys,
+    onRowClick,
+    hidePagination,
+    error
 }: Props) {
     const router = useRouter()
     const pathname = usePathname()
     const [pendingDelete, setPendingDelete] = useState<string | null>(null)
 
-    const processedColumns: Column<Record<string, unknown>>[] = columns.map(col => ({
+    const processedColumns: Column<Record<string, unknown>>[] = columns.map((col) => ({
         ...col,
         label: col.label ?? languageLabel(col.key),
-        ...(rawKeys?.includes(col.key) && { render: (v: unknown) => v as React.ReactNode }),
+        ...(rawKeys?.includes(col.key) && { render: (v: unknown) => v as React.ReactNode })
     }))
 
     async function confirmDelete() {
@@ -58,16 +67,12 @@ export default function ManagedTable({
 
     const menuItems = deleteAction
         ? (_: Record<string, unknown>, id: string) => (
-            <>
-                <MenuButton icon={<Edit />} text='Edit' onClick={() => router.push(`${pathname}/update/${id}`)} />
-                <MenuButton icon={<BoxesIcon />} text='Duplicate' onClick={() => router.push(`${pathname}/create/${id}`)} />
-                <MenuButton
-                    icon={<X />} text='Delete'
-                    onClick={() => setPendingDelete(id)}
-                    className='text-red-400'
-                />
-            </>
-        )
+              <>
+                  <MenuButton icon={<Edit />} text='Edit' onClick={() => router.push(`${pathname}/update/${id}`)} />
+                  <MenuButton icon={<BoxesIcon />} text='Duplicate' onClick={() => router.push(`${pathname}/create/${id}`)} />
+                  <MenuButton icon={<X />} text='Delete' onClick={() => setPendingDelete(id)} className='text-red-400' />
+              </>
+          )
         : undefined
 
     return (

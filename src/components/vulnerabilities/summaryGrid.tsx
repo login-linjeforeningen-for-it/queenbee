@@ -8,7 +8,7 @@ export default function SummaryGrid({
     data,
     scanStatus,
     notice,
-    now,
+    now
 }: {
     data: GetVulnerabilities | null
     scanStatus: GetVulnerabilities['scanStatus']
@@ -16,13 +16,9 @@ export default function SummaryGrid({
     now: number
 }) {
     const isScanning = scanStatus.isRunning
-    const statusTone = isScanning
-        ? 'amber'
-        : (notice?.tone === 'error' ? 'rose' : 'emerald')
-    const statusIcon = isScanning
-        ? LoaderCircle
-        : (notice?.tone === 'error' ? CircleAlert : ShieldCheck)
-    const statusValue = isScanning ? 'Scanning' : (notice ? notice.title : 'Idle')
+    const statusTone = isScanning ? 'amber' : notice?.tone === 'error' ? 'rose' : 'emerald'
+    const statusIcon = isScanning ? LoaderCircle : notice?.tone === 'error' ? CircleAlert : ShieldCheck
+    const statusValue = isScanning ? 'Scanning' : notice ? notice.title : 'Idle'
 
     return (
         <div className='flex-none'>
@@ -43,8 +39,8 @@ export default function SummaryGrid({
                         <div className='mt-2 space-y-1.5'>
                             <div className='flex justify-between items-end gap-2'>
                                 <div className='text-xs text-login-200 truncate'>
-                                    {scanStatus.currentImage || 'Queued image'} (
-                                    {scanStatus.completedImages}/{scanStatus.totalImages ?? '?'})
+                                    {scanStatus.currentImage || 'Queued image'} ({scanStatus.completedImages}/
+                                    {scanStatus.totalImages ?? '?'})
                                 </div>
                                 <div className='text-[10px] text-login-200/60 shrink-0 tabular-nums'>
                                     {formatEta(scanStatus.estimatedCompletionAt, now)}
@@ -54,9 +50,11 @@ export default function SummaryGrid({
                                 <div
                                     className='h-full bg-amber-500 transition-[width] duration-500'
                                     style={{
-                                        width: `${scanStatus.totalImages
-                                            ? (scanStatus.completedImages / Math.max(scanStatus.totalImages, 1)) * 100
-                                            : 0}%`
+                                        width: `${
+                                            scanStatus.totalImages
+                                                ? (scanStatus.completedImages / Math.max(scanStatus.totalImages, 1)) * 100
+                                                : 0
+                                        }%`
                                     }}
                                 />
                             </div>
@@ -70,9 +68,7 @@ export default function SummaryGrid({
                 </div>
                 <StatCard
                     label='Last scan'
-                    value={scanStatus.finishedAt
-                        ? new Date(scanStatus.finishedAt).toLocaleString('nb-NO')
-                        : 'No completed scan'}
+                    value={scanStatus.finishedAt ? new Date(scanStatus.finishedAt).toLocaleString('nb-NO') : 'No completed scan'}
                     icon={Layers3}
                     tone='violet'
                 />

@@ -130,5 +130,9 @@ button:not(:disabled) {
     }
 }
 
-.dark { color-scheme: dark; }
-.light { color-scheme: light; }
+.dark {
+    color-scheme: dark;
+}
+.light {
+    color-scheme: light;
+}

@@ -8,12 +8,7 @@ async function deleteAction(id: string) {
     return await deleteNotification(Number(id))
 }
 
-const columns = [
-    { key: 'id' },
-    { key: 'name' },
-    { key: 'message' },
-    { key: 'webhook' },
-]
+const columns = [{ key: 'id' }, { key: 'name' }, { key: 'message' }, { key: 'webhook' }]
 
 export default async function Page() {
     const result = await getNotifications()

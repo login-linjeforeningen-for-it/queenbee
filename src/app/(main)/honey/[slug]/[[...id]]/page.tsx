@@ -12,24 +12,13 @@ export default async function Page({ params }: { params: Promise<{ slug: string;
         if (typeof honey === 'object' && Object.keys(honey).length > 0) {
             if (slug === 'create') {
                 return (
-                    <FormWrapper
-                        name='honey'
-                        path='honey'
-                        type='create'
-                        formAction={createHoney}
-                    >
+                    <FormWrapper name='honey' path='honey' type='create' formAction={createHoney}>
                         <HoneyForm defaultValues={honey} />
                     </FormWrapper>
                 )
             } else if (slug === 'update') {
                 return (
-                    <FormWrapper
-                        name='honey'
-                        path='honey'
-                        type='update'
-                        id={id[0]}
-                        formAction={updateHoney}
-                    >
+                    <FormWrapper name='honey' path='honey' type='update' id={id[0]} formAction={updateHoney}>
                         <HoneyForm defaultValues={honey} />
                     </FormWrapper>
                 )
@@ -37,12 +26,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string;
         }
     } else if (slug === 'create') {
         return (
-            <FormWrapper
-                name='honey'
-                path='honey'
-                type='create'
-                formAction={createHoney}
-            >
+            <FormWrapper name='honey' path='honey' type='create' formAction={createHoney}>
                 <HoneyForm />
             </FormWrapper>
         )

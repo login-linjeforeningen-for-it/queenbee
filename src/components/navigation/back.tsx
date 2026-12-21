@@ -12,7 +12,7 @@ export default function BackButton({ pushURL, onClick }: { pushURL?: string; onC
             icon={<ArrowLeft className='size-4.5' />}
             text='Back'
             variant='secondary'
-            onClick={onClick ?? (() => pushURL ? router.push(pushURL) : router.back())}
+            onClick={onClick ?? (() => (pushURL ? router.push(pushURL) : router.back()))}
         />
     )
 }

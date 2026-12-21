@@ -17,7 +17,7 @@ const refreshOptions = [
     { label: '10s', value: 10000 },
     { label: '30s', value: 30000 },
     { label: '1m', value: 60000 },
-    { label: '5m', value: 300000 },
+    { label: '5m', value: 300000 }
 ]
 
 export default function SystemStats({ initialDashboard }: SystemStatsProps) {
@@ -45,7 +45,7 @@ export default function SystemStats({ initialDashboard }: SystemStatsProps) {
     }, [autoRefresh])
 
     function handleAutoRefresh(e: React.ChangeEvent<HTMLSelectElement>) {
-        const selectedOption = refreshOptions.find(opt => opt.label === e.target.value)
+        const selectedOption = refreshOptions.find((opt) => opt.label === e.target.value)
         if (selectedOption) {
             setAutoRefresh(selectedOption.value)
         }
@@ -59,10 +59,10 @@ export default function SystemStats({ initialDashboard }: SystemStatsProps) {
                     <span className='px-2 text-xs font-medium text-login-200 uppercase'>Auto-refresh</span>
                     <select
                         className='bg-transparent text-sm font-medium outline-none cursor-pointer text-login-50'
-                        value={refreshOptions.find(opt => opt.value === autoRefresh)?.label || '10s'}
+                        value={refreshOptions.find((opt) => opt.value === autoRefresh)?.label || '10s'}
                         onChange={handleAutoRefresh}
                     >
-                        {refreshOptions.map(option => (
+                        {refreshOptions.map((option) => (
                             <option key={option.label} value={option.label} className='bg-login-900'>
                                 {option.label}
                             </option>
@@ -134,20 +134,20 @@ export default function SystemStats({ initialDashboard }: SystemStatsProps) {
                         <div className='text-xs uppercase tracking-wider text-login-200 mb-2 font-semibold'>IPv4 Addresses</div>
                         <div className='bg-login-900/60 rounded-lg p-3 font-mono text-sm text-indigo-300'>
                             {metrics?.system?.ipv4?.length ? (
-                                metrics.system.ipv4.map((ip, i) => (
-                                    <div key={i}>{ip}</div>
-                                ))
-                            ) : <span className='text-login-200'>No IPv4 addresses found</span>}
+                                metrics.system.ipv4.map((ip, i) => <div key={i}>{ip}</div>)
+                            ) : (
+                                <span className='text-login-200'>No IPv4 addresses found</span>
+                            )}
                         </div>
                     </div>
                     <div>
                         <div className='text-xs uppercase tracking-wider text-login-200 mb-2 font-semibold'>IPv6 Addresses</div>
                         <div className='bg-login-900/60 rounded-lg p-3 font-mono text-xs text-indigo-300 break-all'>
                             {metrics?.system?.ipv6?.length ? (
-                                metrics.system.ipv6.map((ip, i) => (
-                                    <div key={i}>{ip}</div>
-                                ))
-                            ) : <span className='text-login-200'>No IPv6 addresses found</span>}
+                                metrics.system.ipv6.map((ip, i) => <div key={i}>{ip}</div>)
+                            ) : (
+                                <span className='text-login-200'>No IPv6 addresses found</span>
+                            )}
                         </div>
                     </div>
                 </div>

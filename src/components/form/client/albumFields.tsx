@@ -9,7 +9,7 @@ export default function AlbumFields({
     type,
     eventsOptions
 }: {
-    defaultValues?: GetAlbumProps,
+    defaultValues?: GetAlbumProps
     type: 'create' | 'update'
     eventsOptions: Option[]
 }) {
@@ -20,7 +20,7 @@ export default function AlbumFields({
         description_en: defaultValues?.description_en ?? '',
         year: defaultValues?.year ?? new Date().getFullYear(),
         event_id: defaultValues?.event?.id ?? null,
-        images: [] as File[],
+        images: [] as File[]
     })
 
     function example() {
@@ -30,12 +30,7 @@ export default function AlbumFields({
     return (
         <div className='grid lg:grid-cols-2 gap-x-8'>
             <div className='absolute top-0 right-0'>
-                <Button
-                    variant='secondary'
-                    text='Example'
-                    icon='+'
-                    onClick={example}
-                />
+                <Button variant='secondary' text='Example' icon='+' onClick={example} />
             </div>
             <Input
                 name='name_no'
@@ -46,7 +41,7 @@ export default function AlbumFields({
                 onChange={(e) =>
                     setFormValues({
                         ...formValues,
-                        name_no: e.target.value,
+                        name_no: e.target.value
                     })
                 }
             />
@@ -59,7 +54,7 @@ export default function AlbumFields({
                 onChange={(e) =>
                     setFormValues({
                         ...formValues,
-                        name_en: e.target.value,
+                        name_en: e.target.value
                     })
                 }
             />
@@ -71,7 +66,7 @@ export default function AlbumFields({
                 onChange={(e) =>
                     setFormValues({
                         ...formValues,
-                        description_no: e.target.value,
+                        description_no: e.target.value
                     })
                 }
             />
@@ -83,7 +78,7 @@ export default function AlbumFields({
                 onChange={(e) =>
                     setFormValues({
                         ...formValues,
-                        description_en: e.target.value,
+                        description_en: e.target.value
                     })
                 }
             />
@@ -96,7 +91,7 @@ export default function AlbumFields({
                 onChange={(e) => {
                     setFormValues({
                         ...formValues,
-                        year: Number(e.target.value),
+                        year: Number(e.target.value)
                     })
                 }}
             />
@@ -108,7 +103,7 @@ export default function AlbumFields({
                 onChange={(value) => {
                     setFormValues({
                         ...formValues,
-                        event_id: Number(value),
+                        event_id: Number(value)
                     })
                 }}
             />
@@ -128,5 +123,5 @@ const sampleAlbum = {
     description_en: 'Tekkom participated in Future Tech 2025, where we showcased our latest projects and technologies.',
     year: 2025,
     event_id: 1,
-    images: [],
+    images: []
 }

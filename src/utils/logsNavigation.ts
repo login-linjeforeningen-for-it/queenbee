@@ -19,6 +19,6 @@ export function parseLogsHash(hash: string): LogsHashTarget | null {
 
     return {
         sourceId,
-        entryFingerprint: entryFingerprint ? decodeURIComponent(entryFingerprint) : null,
+        entryFingerprint: entryFingerprint ? decodeURIComponent(entryFingerprint) : null
     }
 }

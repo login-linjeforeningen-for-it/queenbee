@@ -41,8 +41,8 @@ type AuthentikGroup = {
 }
 
 async function fetchJoinDates(token: string): Promise<Map<number, string>> {
-    const users = await fetchAllPages('/core/users/?page_size=100', token) as AuthentikUser[]
-    return new Map(users.filter(user => user?.pk != null).map(user => [user.pk, user.date_joined ?? '']))
+    const users = (await fetchAllPages('/core/users/?page_size=100', token)) as AuthentikUser[]
+    return new Map(users.filter((user) => user?.pk != null).map((user) => [user.pk, user.date_joined ?? '']))
 }
 
 export default async function getOrgChart(): Promise<OrgChart> {
@@ -50,35 +50,27 @@ export default async function getOrgChart(): Promise<OrgChart> {
 
     const [data, joinDates] = await Promise.all([
         authentikApiWrapper({ path: '/core/groups/?page_size=200', token }),
-        fetchJoinDates(token),
+        fetchJoinDates(token)
     ])
 
     const groups: AuthentikGroup[] = data?.results ?? []
-    const byName = new Map(groups.map(group => [group.name, group]))
+    const byName = new Map(groups.map((group) => [group.name, group]))
 
-    const activeIds = new Set(
-        (byName.get(AKTIV_GROUP)?.users_obj ?? [])
-            .filter(user => user.is_active)
-            .map(user => user.pk)
-    )
+    const activeIds = new Set((byName.get(AKTIV_GROUP)?.users_obj ?? []).filter((user) => user.is_active).map((user) => user.pk))
 
     const memberPks = (name: string): number[] => [
-        ...new Set(
-            (byName.get(name)?.users_obj ?? [])
-                .filter(user => activeIds.has(user.pk))
-                .map(user => user.pk)
-        ),
+        ...new Set((byName.get(name)?.users_obj ?? []).filter((user) => activeIds.has(user.pk)).map((user) => user.pk))
     ]
 
     const buildMembers = (name: string): OrgMember[] =>
         (byName.get(name)?.users_obj ?? [])
-            .filter(user => activeIds.has(user.pk))
-            .map(user => ({
+            .filter((user) => activeIds.has(user.pk))
+            .map((user) => ({
                 pk: user.pk,
                 name: user.name || user.username,
                 username: user.username,
                 email: user.email,
-                joined: joinDates.get(user.pk) ?? '',
+                joined: joinDates.get(user.pk) ?? ''
             }))
             .sort((a, b) => (a.joined || '9999').localeCompare(b.joined || '9999') || a.name.localeCompare(b.name))
 
@@ -90,22 +82,22 @@ export default async function getOrgChart(): Promise<OrgChart> {
     const boardPks = new Set(memberPks(BOARD_GROUP))
     const orgLeaderPks = new Set(LEADER_GROUPS.flatMap(memberPks))
 
-    const boardLeaderPks = memberPks(BOARD_GROUP).filter(pk => orgLeaderPks.has(pk))
+    const boardLeaderPks = memberPks(BOARD_GROUP).filter((pk) => orgLeaderPks.has(pk))
     const board: OrgUnit = {
         name: BOARD_GROUP,
         members: leadersFirst(buildMembers(BOARD_GROUP), boardLeaderPks),
-        leaderPks: boardLeaderPks,
+        leaderPks: boardLeaderPks
     }
 
-    const committees: OrgUnit[] = COMMITTEE_GROUPS.map(name => {
+    const committees: OrgUnit[] = COMMITTEE_GROUPS.map((name) => {
         const members = buildMembers(name)
-        const boardInCommittee = members.map(m => m.pk).filter(pk => boardPks.has(pk))
-        const withoutOrgLeaders = boardInCommittee.filter(pk => !orgLeaderPks.has(pk))
+        const boardInCommittee = members.map((m) => m.pk).filter((pk) => boardPks.has(pk))
+        const withoutOrgLeaders = boardInCommittee.filter((pk) => !orgLeaderPks.has(pk))
         const leaderPks = withoutOrgLeaders.length > 0 ? withoutOrgLeaders : boardInCommittee
         return {
             name,
             members: leadersFirst(members, leaderPks),
-            leaderPks,
+            leaderPks
         }
     })
 
@@ -114,6 +106,6 @@ export default async function getOrgChart(): Promise<OrgChart> {
         board,
         fondet: { name: FONDET_GROUP, members: buildMembers(FONDET_GROUP), leaderPks: [] },
         hr: { name: HR_GROUP, members: buildMembers(HR_GROUP), leaderPks: [] },
-        committees,
+        committees
     }
 }

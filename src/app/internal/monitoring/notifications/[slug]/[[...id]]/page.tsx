@@ -17,7 +17,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string;
 
     if (slug === 'update' && id?.[0]) {
         const all = await getNotifications()
-        const notification = Array.isArray(all) ? all.find(n => String(n.id) === id[0]) : null
+        const notification = Array.isArray(all) ? all.find((n) => String(n.id) === id[0]) : null
         if (!notification) notFound()
 
         return (

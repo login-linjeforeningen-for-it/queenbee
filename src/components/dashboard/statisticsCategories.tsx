@@ -14,7 +14,7 @@ export default function StatisticsCategories({ categories }: { categories: GetSt
     const isSingle = categories.length === 1
 
     let angle = -90
-    const slices = categories.map(cat => {
+    const slices = categories.map((cat) => {
         const sliceAngle = (cat.event_count / total) * 360
         const startAngle = angle
         const endAngle = angle + sliceAngle
@@ -77,7 +77,9 @@ export default function StatisticsCategories({ categories }: { categories: GetSt
                         {slices.map((slice, i) => (
                             <div key={i} className='flex items-center mr-4 mb-2'>
                                 <div className='w-4 h-4 rounded ring-1 ring-white/20' style={{ backgroundColor: slice.color }}></div>
-                                <span className='ml-2 text-sm text-white'>{slice.label} ({slice.count})</span>
+                                <span className='ml-2 text-sm text-white'>
+                                    {slice.label} ({slice.count})
+                                </span>
                             </div>
                         ))}
                     </div>

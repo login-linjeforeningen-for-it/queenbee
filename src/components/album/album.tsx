@@ -12,7 +12,7 @@ type AlbumProps = {
     album: GetAlbumProps
     pageSize: number
     deleteAction: (id: string, name: string) => Promise<DeleteParamsProps | string>
-    coverAction?: (id: string, name: string) => Promise<{message: string} | string>
+    coverAction?: (id: string, name: string) => Promise<{ message: string } | string>
 }
 
 export default function Album({ album, deleteAction, pageSize, coverAction }: AlbumProps) {
@@ -24,9 +24,7 @@ export default function Album({ album, deleteAction, pageSize, coverAction }: Al
 
     const [images, setImages] = useState(album.images)
 
-    const filteredImages = images.filter((image: string) =>
-        image.toLowerCase().includes(search.toLowerCase())
-    )
+    const filteredImages = images.filter((image: string) => image.toLowerCase().includes(search.toLowerCase()))
 
     const offset = (currentPage - 1) * itemsPerPage
     const limit = itemsPerPage
@@ -49,11 +47,11 @@ export default function Album({ album, deleteAction, pageSize, coverAction }: Al
             if (typeof response === 'string') {
                 toast.error(`Failed to delete image: ${response}`)
             } else {
-                setImages(prev => prev.filter(img => img !== imageName))
+                setImages((prev) => prev.filter((img) => img !== imageName))
                 toast.success(response.message || 'Image deleted successfully')
             }
         } catch (error) {
-            toast.error(`Failed to delete image: ${(error instanceof Error ? error.message : 'Unknown error')}`)
+            toast.error(`Failed to delete image: ${error instanceof Error ? error.message : 'Unknown error'}`)
         }
     }
 
@@ -66,9 +64,9 @@ export default function Album({ album, deleteAction, pageSize, coverAction }: Al
                 toast.error(`Failed to set cover image: ${response}`)
             } else {
                 toast.success(response.message || 'Cover image set successfully')
-                setImages(prev => {
+                setImages((prev) => {
                     const normalizedImageName = imageName.replace(/^coverimg_/, 'img_')
-                    const processed = prev.map(img => img.replace(/^coverimg_/, 'img_'))
+                    const processed = prev.map((img) => img.replace(/^coverimg_/, 'img_'))
                     const targetIndex = processed.indexOf(normalizedImageName)
                     if (targetIndex === -1) return prev
 
@@ -78,7 +76,7 @@ export default function Album({ album, deleteAction, pageSize, coverAction }: Al
                 })
             }
         } catch (error) {
-            toast.error(`Failed to set cover image: ${(error instanceof Error ? error.message : 'Unknown error')}`)
+            toast.error(`Failed to set cover image: ${error instanceof Error ? error.message : 'Unknown error'}`)
         }
     }
 
@@ -94,13 +92,17 @@ export default function Album({ album, deleteAction, pageSize, coverAction }: Al
                             alt={`Album Image ${image}`}
                             className='w-full h-full object-cover'
                         />
-                        <div className='absolute bottom-0 left-0 right-0 bg-linear-to-t
-                            from-login-600/90 via-login-600/70 to-transparent text-white text-xs p-1 truncate flex items-center gap-1'>
+                        <div
+                            className='absolute bottom-0 left-0 right-0 bg-linear-to-t
+                            from-login-600/90 via-login-600/70 to-transparent text-white text-xs p-1 truncate flex items-center gap-1'
+                        >
                             {image.startsWith('coverimg_') && <Star size={12} className='text-yellow-400 shrink-0' />}
                             <span className='truncate'>{getDisplayName(image)}</span>
                         </div>
-                        <div className='absolute inset-0 bg-login-950/90 bg-opacity-0 group-hover:bg-opacity-50
-                            transition-all duration-200 flex items-center justify-center opacity-0 group-hover:opacity-100'>
+                        <div
+                            className='absolute inset-0 bg-login-950/90 bg-opacity-0 group-hover:bg-opacity-50
+                            transition-all duration-200 flex items-center justify-center opacity-0 group-hover:opacity-100'
+                        >
                             <div className='flex gap-2'>
                                 {coverAction && (
                                     <Button
@@ -110,11 +112,7 @@ export default function Album({ album, deleteAction, pageSize, coverAction }: Al
                                         disabled={image.startsWith('coverimg_')}
                                     />
                                 )}
-                                <Button
-                                    icon={<Trash2 size={20} />}
-                                    text='Delete'
-                                    onClick={() => handleDeleteImage(image)}
-                                />
+                                <Button icon={<Trash2 size={20} />} text='Delete' onClick={() => handleDeleteImage(image)} />
                             </div>
                         </div>
                     </div>

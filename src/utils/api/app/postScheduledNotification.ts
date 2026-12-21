@@ -16,19 +16,17 @@ export default async function postScheduledNotification(body: PostScheduledNotif
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
-                ...(process.env.APP_API_ADMIN_TOKEN
-                    ? { Authorization: `Bearer ${process.env.APP_API_ADMIN_TOKEN}` }
-                    : {}),
+                ...(process.env.APP_API_ADMIN_TOKEN ? { Authorization: `Bearer ${process.env.APP_API_ADMIN_TOKEN}` } : {})
             },
             body: JSON.stringify(body),
-            cache: 'no-store',
+            cache: 'no-store'
         })
 
         if (!response.ok) {
             throw new Error(await response.text())
         }
 
-        return await response.json() as ScheduledAppNotificationEntry
+        return (await response.json()) as ScheduledAppNotificationEntry
     } catch (error) {
         return `Error: ${error instanceof Error ? error.message : 'Unknown error'}`
     }

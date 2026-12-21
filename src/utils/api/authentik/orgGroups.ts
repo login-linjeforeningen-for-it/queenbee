@@ -14,12 +14,7 @@ export const STANDALONE_GROUPS = [FONDET_GROUP, HR_GROUP]
 // selected, nothing cascades.
 export const ROLE_GROUPS = [QUEENBEE_GROUP]
 
-export const ORG_UNIT_GROUPS = [
-    BOARD_GROUP,
-    ...LEADER_GROUPS,
-    ...COMMITTEE_GROUPS,
-    ...STANDALONE_GROUPS,
-]
+export const ORG_UNIT_GROUPS = [BOARD_GROUP, ...LEADER_GROUPS, ...COMMITTEE_GROUPS, ...STANDALONE_GROUPS]
 
 // Groups the AUTHENTIK_API_TOKEN role may ADD a member to (onboard).
 export const ADDABLE_GROUPS = [AKTIV_GROUP, ...COMMITTEE_GROUPS, ...ROLE_GROUPS]
@@ -80,17 +75,17 @@ export function expandRemoval(current: string[], removing: string[]): string[] {
     // committee is actually being removed. Removing a standalone role (Styret,
     // Nestleder, Queenbee) must never touch Aktiv.
     if ([...toRemove].some(isCommittee)) {
-        const remainingCommittees = [...currentSet].filter(name => isCommittee(name) && !toRemove.has(name))
+        const remainingCommittees = [...currentSet].filter((name) => isCommittee(name) && !toRemove.has(name))
         if (remainingCommittees.length === 0) {
             toRemove.add(AKTIV_GROUP)
         }
     }
 
-    return [...toRemove].filter(name => currentSet.has(name) && isRemovable(name))
+    return [...toRemove].filter((name) => currentSet.has(name) && isRemovable(name))
 }
 
 const ORG_UNIT_SET = new Set(ORG_UNIT_GROUPS)
 
 export function orgUnitsOf(groupNames: string[]): string[] {
-    return groupNames.filter(name => ORG_UNIT_SET.has(name)).sort()
+    return groupNames.filter((name) => ORG_UNIT_SET.has(name)).sort()
 }

@@ -50,10 +50,16 @@ function getSection(pathname: string): Section {
 const SECTION_LABEL: Record<Section, string> = {
     content: 'Content',
     internal: 'Internal',
-    org: 'Org Management',
+    org: 'Org Management'
 }
 
-function BottomLink({ href, icon: Icon, label, expanded, active }: {
+function BottomLink({
+    href,
+    icon: Icon,
+    label,
+    expanded,
+    active
+}: {
     href: string
     icon: LucideIcon
     label: string
@@ -70,16 +76,20 @@ function BottomLink({ href, icon: Icon, label, expanded, active }: {
             `}
             title={!expanded ? label : ''}
         >
-            <div className={`
+            <div
+                className={`
                 min-w-6 w-6 flex items-center justify-center transition-all duration-300
                 ${expanded ? '' : 'translate-x-1'}
-            `}>
+            `}
+            >
                 <Icon className='w-6 min-w-6' />
             </div>
-            <span className={`
+            <span
+                className={`
                 whitespace-nowrap overflow-hidden transition-all duration-300
                 ${expanded ? 'opacity-100 max-w-48 ml-3' : 'opacity-0 max-w-0 ml-0'}
-            `}>
+            `}
+            >
                 {label}
             </span>
         </Link>
@@ -114,32 +124,32 @@ export default function Sidebar({ mobile, initialExpanded = true, initialHasToke
         {
             name: 'Dashboard',
             path: '/dashboard',
-            icon: LayoutDashboard,
+            icon: LayoutDashboard
         },
         {
             name: 'Announcements',
             path: '/announcements',
-            icon: Megaphone,
+            icon: Megaphone
         },
         {
             name: 'Albums',
             path: '/albums',
-            icon: Images,
+            icon: Images
         },
         {
             name: 'Events',
             path: '/events',
-            icon: Calendar,
+            icon: Calendar
         },
         {
             name: 'Honey',
             path: '/honey',
-            icon: Hexagons7,
+            icon: Hexagons7
         },
         {
             name: 'Jobs',
             path: '/jobs',
-            icon: BriefcaseBusiness,
+            icon: BriefcaseBusiness
         },
         {
             name: 'Locations',
@@ -149,24 +159,24 @@ export default function Sidebar({ mobile, initialExpanded = true, initialHasToke
                 { name: 'Address', path: '/locations?type=address' },
                 { name: 'Coordinate', path: '/locations?type=coordinate' },
                 { name: 'Mazemap', path: '/locations?type=mazemap' },
-                { name: 'Digital', path: '/locations?type=digital' },
+                { name: 'Digital', path: '/locations?type=digital' }
             ]
         },
         {
             name: 'Organizations',
             path: '/organizations',
-            icon: Building2,
+            icon: Building2
         },
         {
             name: 'Rules',
             path: '/rules',
-            icon: Gavel,
+            icon: Gavel
         },
         {
             name: 'TV',
             path: '/tv',
-            icon: Tv,
-        },
+            icon: Tv
+        }
     ]
 
     const internalPaths: SidebarItem[] = [
@@ -178,7 +188,7 @@ export default function Sidebar({ mobile, initialExpanded = true, initialHasToke
         {
             name: 'Alerts',
             path: '/internal/alerts',
-            icon: TriangleAlert,
+            icon: TriangleAlert
         },
         {
             name: 'Databases',
@@ -186,13 +196,13 @@ export default function Sidebar({ mobile, initialExpanded = true, initialHasToke
             icon: Database,
             items: [
                 { name: 'Overview', path: '/internal/db' },
-                { name: 'Backup', path: '/internal/db/backups' },
+                { name: 'Backup', path: '/internal/db/backups' }
             ]
         },
         {
             name: 'Logs',
             path: '/internal/logs',
-            icon: Logs,
+            icon: Logs
         },
         {
             name: 'Monitoring',
@@ -200,7 +210,7 @@ export default function Sidebar({ mobile, initialExpanded = true, initialHasToke
             icon: Activity,
             items: [
                 { name: 'Services', path: '/internal/monitoring' },
-                { name: 'Notifications', path: '/internal/monitoring/notifications' },
+                { name: 'Notifications', path: '/internal/monitoring/notifications' }
             ]
         },
         {
@@ -210,7 +220,7 @@ export default function Sidebar({ mobile, initialExpanded = true, initialHasToke
             items: [
                 { name: 'Metrics', path: '/internal/traffic' },
                 { name: 'Records', path: '/internal/traffic/records' },
-                { name: 'Map', path: '/internal/traffic/map' },
+                { name: 'Map', path: '/internal/traffic/map' }
             ]
         },
         {
@@ -224,26 +234,26 @@ export default function Sidebar({ mobile, initialExpanded = true, initialHasToke
         {
             name: 'Org Chart',
             path: '/org/chart',
-            icon: Network,
+            icon: Network
         },
         {
             name: 'Directory',
             path: '/org/directory',
-            icon: Contact,
+            icon: Contact
         },
         {
             name: 'Report',
             path: '/org/report',
-            icon: ClipboardList,
-        },
+            icon: ClipboardList
+        }
     ]
 
     const items = section === 'internal' ? internalPaths : section === 'org' ? orgPaths : mainPaths
 
-    const sections: { key: Section, label: string, href: string, icon: LucideIcon, show: boolean }[] = [
+    const sections: { key: Section; label: string; href: string; icon: LucideIcon; show: boolean }[] = [
         { key: 'content', label: SECTION_LABEL.content, href: '/dashboard', icon: LayoutDashboard, show: true },
         { key: 'internal', label: SECTION_LABEL.internal, href: '/internal', icon: Shield, show: hasTekkom },
-        { key: 'org', label: SECTION_LABEL.org, href: '/org/chart', icon: Network, show: canManageOrg },
+        { key: 'org', label: SECTION_LABEL.org, href: '/org/chart', icon: Network, show: canManageOrg }
     ]
 
     return (
@@ -256,22 +266,15 @@ export default function Sidebar({ mobile, initialExpanded = true, initialHasToke
             header={(expanded) => (
                 <>
                     <div className='relative h-8 w-8 min-w-8'>
-                        <Image
-                            src='/images/queenbee-logo.png'
-                            alt='QueenBee'
-                            fill
-                            sizes='32px'
-                            className='object-contain'
-                            priority
-                        />
+                        <Image src='/images/queenbee-logo.png' alt='QueenBee' fill sizes='32px' className='object-contain' priority />
                     </div>
-                    <div className={`
+                    <div
+                        className={`
                         flex flex-col overflow-hidden transition-all duration-300
                         ${expanded ? 'opacity-100 max-w-48' : 'opacity-0 max-w-0'}
-                    `}>
-                        <span className='font-bold text-lg leading-tight tracking-wide text-login-50 whitespace-nowrap'>
-                            QueenBee
-                        </span>
+                    `}
+                    >
+                        <span className='font-bold text-lg leading-tight tracking-wide text-login-50 whitespace-nowrap'>QueenBee</span>
                         <span className='text-[10px] font-medium uppercase tracking-wider text-login whitespace-nowrap'>
                             {SECTION_LABEL[section]}
                         </span>
@@ -281,22 +284,24 @@ export default function Sidebar({ mobile, initialExpanded = true, initialHasToke
             bottomAction={(expanded) => (
                 <div className='flex flex-col gap-2'>
                     <div className='flex flex-col gap-1'>
-                        {sections.filter(item => item.show).map(item => (
-                            <BottomLink
-                                key={item.key}
-                                href={item.href}
-                                icon={item.icon}
-                                label={item.label}
-                                expanded={expanded}
-                                active={section === item.key}
-                            />
-                        ))}
+                        {sections
+                            .filter((item) => item.show)
+                            .map((item) => (
+                                <BottomLink
+                                    key={item.key}
+                                    href={item.href}
+                                    icon={item.icon}
+                                    label={item.label}
+                                    expanded={expanded}
+                                    active={section === item.key}
+                                />
+                            ))}
                     </div>
 
                     <div className='h-px bg-login-600' />
 
                     <button
-                        onClick={() => window.location.href = config.authPath.logout}
+                        onClick={() => (window.location.href = config.authPath.logout)}
                         className={`
                             flex items-center p-3 rounded-lg w-full overflow-hidden
                             hover:bg-red-500/10 text-login-200 hover:text-red-400
@@ -304,10 +309,12 @@ export default function Sidebar({ mobile, initialExpanded = true, initialHasToke
                         `}
                         title={!expanded ? 'Logout' : ''}
                     >
-                        <div className={`
+                        <div
+                            className={`
                             min-w-6 w-6 flex items-center justify-center transition-all duration-300
                             ${expanded ? '' : 'translate-x-1'}
-                        `}>
+                        `}
+                        >
                             <LogOut className='w-6 min-w-6' />
                         </div>
                         <span

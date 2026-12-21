@@ -60,7 +60,7 @@ async function tokenIsValid(token: string, pathname?: string): Promise<{ valid: 
     try {
         const userInfo = await fetch(appConfig.authentik.url.userinfo, {
             headers: { Authorization: `Bearer ${token}` },
-            signal: AbortSignal.timeout(3000),
+            signal: AbortSignal.timeout(3000)
         })
 
         if (!userInfo.ok) {
@@ -76,7 +76,7 @@ async function tokenIsValid(token: string, pathname?: string): Promise<{ valid: 
         return { valid: true, groups: data.groups }
     } catch (error) {
         logProxyError('proxy.auth.userinfo_failed', error, {
-            path: pathname,
+            path: pathname
         })
 
         return { valid: false }
@@ -90,9 +90,9 @@ async function btgTokenIsValid(token: string, name: string, pathname?: string): 
                 Authorization: `Bearer ${token}`,
                 name,
                 btg: 'queenbee-btg',
-                middleware: 'true',
+                middleware: 'true'
             },
-            signal: AbortSignal.timeout(3000),
+            signal: AbortSignal.timeout(3000)
         })
 
         if (!response.ok) {
@@ -103,7 +103,7 @@ async function btgTokenIsValid(token: string, name: string, pathname?: string): 
     } catch (error) {
         logProxyError('proxy.auth.btg_validation_failed', error, {
             name,
-            path: pathname,
+            path: pathname
         })
 
         return false
@@ -111,24 +111,29 @@ async function btgTokenIsValid(token: string, name: string, pathname?: string): 
 }
 
 function logProxyError(message: string, error: unknown, context?: Record<string, unknown>) {
-    const normalizedError = error instanceof Error ? {
-        name: error.name,
-        message: error.message,
-        stack: error.stack,
-    } : { message: String(error) }
+    const normalizedError =
+        error instanceof Error
+            ? {
+                  name: error.name,
+                  message: error.message,
+                  stack: error.stack
+              }
+            : { message: String(error) }
 
-    console.log(JSON.stringify({
-        time: new Date().toISOString(),
-        level: 'error',
-        service: 'queenbee',
-        runtime: 'web',
-        environment: process.env.NODE_ENV ?? 'development',
-        pid: process.pid,
-        hostname: process.env.HOSTNAME,
-        msg: message,
-        err: normalizedError,
-        context,
-    }))
+    console.log(
+        JSON.stringify({
+            time: new Date().toISOString(),
+            level: 'error',
+            service: 'queenbee',
+            runtime: 'web',
+            environment: process.env.NODE_ENV ?? 'development',
+            pid: process.pid,
+            hostname: process.env.HOSTNAME,
+            msg: message,
+            err: normalizedError,
+            context
+        })
+    )
 }
 
 function pathIsAllowedWhileUnauthorized(path: string) {

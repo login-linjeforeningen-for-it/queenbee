@@ -1,4 +1,4 @@
-export default function RequestsOverTimeChart({ data }: { data: { key: string, count: number }[] }) {
+export default function RequestsOverTimeChart({ data }: { data: { key: string; count: number }[] }) {
     if (!data || data.length === 0) {
         return <div className='p-4 text-sm text-login-300'>No data available</div>
     }
@@ -7,7 +7,7 @@ export default function RequestsOverTimeChart({ data }: { data: { key: string, c
     const height = 140
     const padding = { top: 10, right: 10, bottom: 30, left: 45 }
 
-    const maxCount = Math.max(...data.map(d => d.count))
+    const maxCount = Math.max(...data.map((d) => d.count))
     const minCount = 0
 
     function xScale(index: number) {
@@ -15,8 +15,7 @@ export default function RequestsOverTimeChart({ data }: { data: { key: string, c
     }
 
     function yScale(count: number) {
-        return height - padding.bottom - ((count - minCount)
-            / (maxCount - minCount || 1)) * (height - padding.top - padding.bottom)
+        return height - padding.bottom - ((count - minCount) / (maxCount - minCount || 1)) * (height - padding.top - padding.bottom)
     }
 
     const points = data.map((d, i) => `${xScale(i)},${yScale(d.count)}`).join(' ')
@@ -47,7 +46,7 @@ export default function RequestsOverTimeChart({ data }: { data: { key: string, c
 
     const startDate = parseDate(data[0]?.key || '')
     const endDate = parseDate(data[data.length - 1]?.key || '')
-    const showDate = startDate && endDate && (endDate.getTime() - startDate.getTime() > 86400000)
+    const showDate = startDate && endDate && endDate.getTime() - startDate.getTime() > 86400000
 
     return (
         <svg viewBox={`0 0 ${width} ${height}`} className='w-full h-auto overflow-visible'>
@@ -87,9 +86,7 @@ export default function RequestsOverTimeChart({ data }: { data: { key: string, c
                 className='drop-shadow-[0_0_8px_rgba(253,135,56,0.3)]'
             />
 
-            {data.length < 30 && data.map((d, i) => (
-                <circle key={i} cx={xScale(i)} cy={yScale(d.count)} r={3} fill='#3b82f6' />
-            ))}
+            {data.length < 30 && data.map((d, i) => <circle key={i} cx={xScale(i)} cy={yScale(d.count)} r={3} fill='#3b82f6' />)}
 
             {yTicks.map((tick, i) => (
                 <text

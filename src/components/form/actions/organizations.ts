@@ -4,26 +4,23 @@ import postOrganization from '@utils/api/workerbee/organizations/postOrganizatio
 import putOrganization from '@utils/api/workerbee/organizations/putOrganization'
 import { getOptionalString, getRequiredString } from '@utils/validate'
 
-type FormState =
-    | null
-    | string
+type FormState = null | string
 
 type PostFormState = FormState | PostOrganizationProps
 
 type PutFormState = FormState | PutOrganizationProps
 
-
 function extractOrganizationProps<T extends PostOrganizationProps | PutOrganizationProps>(formData: FormData): T {
     return {
         description_en: getRequiredString(formData, 'description_en'),
         description_no: getRequiredString(formData, 'description_no'),
-        link_facebook:  getOptionalString(formData, 'link_facebook'),
-        link_homepage:  getOptionalString(formData, 'link_homepage'),
+        link_facebook: getOptionalString(formData, 'link_facebook'),
+        link_homepage: getOptionalString(formData, 'link_homepage'),
         link_instagram: getOptionalString(formData, 'link_instagram'),
-        link_linkedin:  getOptionalString(formData, 'link_linkedin'),
-        logo:           getOptionalString(formData, 'logo'),
-        name_en:        getRequiredString(formData, 'name_en'),
-        name_no:        getRequiredString(formData, 'name_no'),
+        link_linkedin: getOptionalString(formData, 'link_linkedin'),
+        logo: getOptionalString(formData, 'logo'),
+        name_en: getRequiredString(formData, 'name_en'),
+        name_no: getRequiredString(formData, 'name_no')
     } as T
 }
 

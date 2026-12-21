@@ -3,7 +3,11 @@
 import { getWrapper } from '@utils/apiWrapper'
 
 export default async function getAnnouncements({
-    search, offset, limit, orderBy, sort
+    search,
+    offset,
+    limit,
+    orderBy,
+    sort
 }: GetParamsProps & { includePlaceholders?: boolean } = {}): Promise<GetAnnouncementsProps | string> {
     const queryParts = new URLSearchParams()
     if (search) {

@@ -13,12 +13,12 @@ async function deleteAction(id: string, name: string): Promise<DeleteParamsProps
     return await deleteAlbumImage(Number(id), name)
 }
 
-async function coverAction(id: string, name: string): Promise<{message: string} | string> {
+async function coverAction(id: string, name: string): Promise<{ message: string } | string> {
     'use server'
     return await putCoverImage(Number(id), name)
 }
 
-export default async function Page({ params }: { params: Promise<{ id: string }>}) {
+export default async function Page({ params }: { params: Promise<{ id: string }> }) {
     const { id } = await params
     const pageSize = 15
 
@@ -28,27 +28,11 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
             return (
                 <div className='flex flex-col gap-4 pb-8'>
                     <BackButton pushURL={`/albums/update/${album.id}`} />
-                    <h1 className='flex h-9 items-center font-semibold text-lg'>
-                        Album: {album.name_en}
-                    </h1>
+                    <h1 className='flex h-9 items-center font-semibold text-lg'>Album: {album.name_en}</h1>
                     <UploadAlbumImages albumId={album.id} />
                     <SearchInput />
-                    {album.images &&
-                        <Album
-                            album={album}
-                            pageSize={pageSize}
-                            deleteAction={deleteAction}
-                            coverAction={coverAction}
-                        />
-                    }
-                    {album.images &&
-                        <Pagination
-                            totalRows={album.images.length}
-                            pageSize={pageSize}
-                            variant='modern'
-                            urlState
-                        />
-                    }
+                    {album.images && <Album album={album} pageSize={pageSize} deleteAction={deleteAction} coverAction={coverAction} />}
+                    {album.images && <Pagination totalRows={album.images.length} pageSize={pageSize} variant='modern' urlState />}
                 </div>
             )
         }

@@ -83,7 +83,7 @@ export default function EventFields({
     organizations: Option[]
     timeTypes: OptionsProps[]
     rules: Option[]
-    locations: (Option & { nameNo: string, nameEn: string })[]
+    locations: (Option & { nameNo: string; nameEn: string })[]
     channels: Channel[]
     roles: Role[]
     type: 'create' | 'update'
@@ -103,7 +103,7 @@ export default function EventFields({
         rule: defaultValues?.rule?.id,
         location: defaultValues?.location?.id,
         audience_id: defaultValues?.audience?.id,
-        time_type: defaultValues?.time_type || 'default' as time_type,
+        time_type: defaultValues?.time_type || ('default' as time_type),
         start_date: defaultValues?.time_start.split('T')[0],
         end_date: defaultValues?.time_end.split('T')[0],
         start_time: toLocalTimeString(defaultValues?.time_start),
@@ -176,7 +176,7 @@ export default function EventFields({
                     release_time: toInputTimeString(formMeta.published_at),
                     deadline_date: toInputDateString(formMeta.expires_at),
                     deadline_time: toInputTimeString(formMeta.expires_at),
-                    capacity: formMeta.limit,
+                    capacity: formMeta.limit
                 }))
 
                 toast.success('Signup release and deadline were auto-filled from forms.login.no.')
@@ -217,45 +217,40 @@ export default function EventFields({
             }
 
             toast.success(`Uploaded ${result.name}. It is now available in both image selectors.`, 8000)
-            const existingImage = images.find(img => img.value === result.name)
+            const existingImage = images.find((img) => img.value === result.name)
             if (!existingImage) {
                 const uploadedImage = {
                     label: result.name,
                     value: result.name,
-                    image: `${config.url.cdn}/${result.image}`,
+                    image: `${config.url.cdn}/${result.image}`
                 }
 
-                setImages((currentImages) => [
-                    ...currentImages,
-                    uploadedImage
-                ])
+                setImages((currentImages) => [...currentImages, uploadedImage])
 
                 setFormValues((currentValues) => ({
                     ...currentValues,
                     image_banner: currentValues.image_banner || result.name,
-                    image_small: currentValues.image_small || result.name,
+                    image_small: currentValues.image_small || result.name
                 }))
             } else {
-                setImages((currentImages) => currentImages.map((image) =>
-                    image.value === result.name
-                        ? {
-                            ...image,
-                            image: `${config.url.cdn}/${result.image}`,
-                        }
-                        : image
-                ))
+                setImages((currentImages) =>
+                    currentImages.map((image) =>
+                        image.value === result.name
+                            ? {
+                                  ...image,
+                                  image: `${config.url.cdn}/${result.image}`
+                              }
+                            : image
+                    )
+                )
             }
         } catch (error) {
-            toast.error(
-                `Image upload failed: ${error instanceof Error ? error.message : 'Unknown error'}`,
-                8000
-            )
+            toast.error(`Image upload failed: ${error instanceof Error ? error.message : 'Unknown error'}`, 8000)
         }
-
     }
 
-    const location = locations.find(loc => loc.value === formValues.location)
-    const dateTime = (date?: string, time?: string) => date ? `${date}T${time || '00:00'}:00` : null
+    const location = locations.find((loc) => loc.value === formValues.location)
+    const dateTime = (date?: string, time?: string) => (date ? `${date}T${time || '00:00'}:00` : null)
     const previewEvent = {
         id: defaultValues?.id,
         name_no: formValues.name_no || formValues.name_en || 'Navn på arrangement',
@@ -273,30 +268,27 @@ export default function EventFields({
         link_stream: formValues.link_stream,
         image_banner: formValues.image_banner,
         capacity: formValues.capacity,
-        category: { color: categories.find(category => category.value === formValues.category)?.color },
+        category: { color: categories.find((category) => category.value === formValues.category)?.color },
         location: location ? { name_no: location.nameNo, name_en: location.nameEn } : null,
-        organization: { name_no: organizations.find(org => org.value === formValues.organization)?.label },
+        organization: { name_no: organizations.find((org) => org.value === formValues.organization)?.label }
     }
 
     return (
         <div className='lg:grid lg:grid-cols-2 gap-x-8'>
             <div className='absolute top-0 right-0'>
-                <Button
-                    variant='secondary'
-                    text='Example'
-                    icon='+'
-                    onClick={example}
-                />
+                <Button variant='secondary' text='Example' icon='+' onClick={example} />
             </div>
             <Input
                 name='name_no'
                 type='text'
                 label='Name (Norwegian)'
                 value={formValues.name_no}
-                onChange={(e) => setFormValues({
-                    ...formValues,
-                    name_no: e.target.value,
-                })}
+                onChange={(e) =>
+                    setFormValues({
+                        ...formValues,
+                        name_no: e.target.value
+                    })
+                }
                 required
             />
             <Input
@@ -304,10 +296,12 @@ export default function EventFields({
                 type='text'
                 label='Name (English)'
                 value={formValues.name_en}
-                onChange={(e) => setFormValues({
-                    ...formValues,
-                    name_en: e.target.value,
-                })}
+                onChange={(e) =>
+                    setFormValues({
+                        ...formValues,
+                        name_en: e.target.value
+                    })
+                }
                 required
             />
             <Input
@@ -315,20 +309,24 @@ export default function EventFields({
                 type='text'
                 label='Informational (Norwegian)'
                 value={formValues.informational_no}
-                onChange={(e) => setFormValues({
-                    ...formValues,
-                    informational_no: e.target.value,
-                })}
+                onChange={(e) =>
+                    setFormValues({
+                        ...formValues,
+                        informational_no: e.target.value
+                    })
+                }
             />
             <Input
                 name='informational_en'
                 type='text'
                 label='Informational (English)'
                 value={formValues.informational_en}
-                onChange={(e) => setFormValues({
-                    ...formValues,
-                    informational_en: e.target.value,
-                })}
+                onChange={(e) =>
+                    setFormValues({
+                        ...formValues,
+                        informational_en: e.target.value
+                    })
+                }
             />
             <Textarea
                 name='description_no'
@@ -338,7 +336,7 @@ export default function EventFields({
                 onChange={(e) =>
                     setFormValues({
                         ...formValues,
-                        description_no: e.target.value,
+                        description_no: e.target.value
                     })
                 }
                 required
@@ -351,7 +349,7 @@ export default function EventFields({
                 onChange={(e) =>
                     setFormValues({
                         ...formValues,
-                        description_en: e.target.value,
+                        description_en: e.target.value
                     })
                 }
                 required
@@ -365,7 +363,7 @@ export default function EventFields({
                     onChange={(value) =>
                         setFormValues({
                             ...formValues,
-                            category: Number(value),
+                            category: Number(value)
                         })
                     }
                     required
@@ -378,7 +376,7 @@ export default function EventFields({
                     onChange={(value) =>
                         setFormValues({
                             ...formValues,
-                            organization: Number(value),
+                            organization: Number(value)
                         })
                     }
                 />
@@ -390,7 +388,7 @@ export default function EventFields({
                     onChange={(value) =>
                         setFormValues({
                             ...formValues,
-                            rule: Number(value),
+                            rule: Number(value)
                         })
                     }
                 />
@@ -402,7 +400,7 @@ export default function EventFields({
                     onChange={(value) =>
                         setFormValues({
                             ...formValues,
-                            location: Number(value),
+                            location: Number(value)
                         })
                     }
                 />
@@ -414,7 +412,7 @@ export default function EventFields({
                     onChange={(value) =>
                         setFormValues({
                             ...formValues,
-                            audience_id: Number(value),
+                            audience_id: Number(value)
                         })
                     }
                 />
@@ -428,7 +426,7 @@ export default function EventFields({
                     onChange={(value) =>
                         setFormValues({
                             ...formValues,
-                            time_type: value as time_type,
+                            time_type: value as time_type
                         })
                     }
                     required
@@ -442,7 +440,7 @@ export default function EventFields({
                     onChange={(e) =>
                         setFormValues({
                             ...formValues,
-                            start_date: e.target.value,
+                            start_date: e.target.value
                         })
                     }
                     required
@@ -453,24 +451,25 @@ export default function EventFields({
                         name='start_time'
                         label='Start Time'
                         value={formValues.start_time || ''}
-                        onChange={(e) => setFormValues({
-                            ...formValues,
-                            start_time: e.target.value,
-                        })}
-                        required />
+                        onChange={(e) =>
+                            setFormValues({
+                                ...formValues,
+                                start_time: e.target.value
+                            })
+                        }
+                        required
+                    />
                 )}
                 {formValues.time_type === 'default' && (
                     <Input
                         type='time'
                         name='start_time'
                         label='Start Time'
-                        value={
-                            formValues.default_start_time || ''
-                        }
+                        value={formValues.default_start_time || ''}
                         onChange={(input) =>
                             setFormValues({
                                 ...formValues,
-                                default_start_time: input.target.value,
+                                default_start_time: input.target.value
                             })
                         }
                         required
@@ -481,26 +480,18 @@ export default function EventFields({
                         type='time'
                         name='start_time'
                         label='Start Time'
-                        value={
-                            formValues.no_end_start_time || ''
-                        }
+                        value={formValues.no_end_start_time || ''}
                         onChange={(input) =>
                             setFormValues({
                                 ...formValues,
-                                no_end_start_time: input.target.value,
+                                no_end_start_time: input.target.value
                             })
                         }
                         required
                     />
                 )}
                 {(formValues.time_type === 'whole_day' || formValues.time_type === 'tbd') && (
-                    <Input
-                        type='time'
-                        name='start_time'
-                        label='Start Time'
-                        value='00:00'
-                        disabled
-                    />
+                    <Input type='time' name='start_time' label='Start Time' value='00:00' disabled />
                 )}
                 <Input
                     type='date'
@@ -510,7 +501,7 @@ export default function EventFields({
                     onChange={(e) =>
                         setFormValues({
                             ...formValues,
-                            end_date: e.target.value,
+                            end_date: e.target.value
                         })
                     }
                     required
@@ -521,10 +512,12 @@ export default function EventFields({
                         name='end_time'
                         label='End Time'
                         value={formValues.end_time || ''}
-                        onChange={(e) => setFormValues({
-                            ...formValues,
-                            end_time: e.target.value,
-                        })}
+                        onChange={(e) =>
+                            setFormValues({
+                                ...formValues,
+                                end_time: e.target.value
+                            })
+                        }
                         required
                     />
                 )}
@@ -533,35 +526,19 @@ export default function EventFields({
                         type='time'
                         name='end_time'
                         label='End Time'
-                        value={
-                            formValues.default_end_time || ''
-                        }
+                        value={formValues.default_end_time || ''}
                         onChange={(input) =>
                             setFormValues({
                                 ...formValues,
-                                default_end_time: input.target.value,
+                                default_end_time: input.target.value
                             })
                         }
                         required
                     />
                 )}
-                {formValues.time_type === 'no_end' && (
-                    <Input
-                        type='time'
-                        name='end_time'
-                        label='End Time'
-                        value='23:00'
-                        disabled
-                    />
-                )}
+                {formValues.time_type === 'no_end' && <Input type='time' name='end_time' label='End Time' value='23:00' disabled />}
                 {(formValues.time_type === 'whole_day' || formValues.time_type === 'tbd') && (
-                    <Input
-                        type='time'
-                        name='end_time'
-                        label='End Time'
-                        value='23:59'
-                        disabled
-                    />
+                    <Input type='time' name='end_time' label='End Time' value='23:59' disabled />
                 )}
                 <Input
                     type='date'
@@ -571,7 +548,7 @@ export default function EventFields({
                     onChange={(input) =>
                         setFormValues({
                             ...formValues,
-                            publish_date: input.target.value,
+                            publish_date: input.target.value
                         })
                     }
                     required
@@ -584,7 +561,7 @@ export default function EventFields({
                     onChange={(input) =>
                         setFormValues({
                             ...formValues,
-                            publish_time: input.target.value,
+                            publish_time: input.target.value
                         })
                     }
                     required
@@ -596,31 +573,31 @@ export default function EventFields({
                     onChange={(e) =>
                         setFormValues({
                             ...formValues,
-                            highlight: e.target.checked,
+                            highlight: e.target.checked
                         })
                     }
                     className='col-span-2 md:h-24'
                 />
             </div>
-            {type === 'create' &&
+            {type === 'create' && (
                 <>
                     <h2 className='font-semibold pt-10 pb-4 col-span-2'>Repeat</h2>
                     <Select
                         name='repeat_type'
                         options={[
                             { label: 'Weekly', value: 'weekly' },
-                            { label: 'Biweekly', value: 'biweekly' },
+                            { label: 'Biweekly', value: 'biweekly' }
                         ]}
                         value={formValues.repeat_type || ''}
                         onChange={(value) =>
                             setFormValues({
                                 ...formValues,
-                                repeat_type: value as string,
+                                repeat_type: value as string
                             })
                         }
                         className='col-span-2'
                     />
-                    {formValues.repeat_type &&
+                    {formValues.repeat_type && (
                         <Input
                             type='date'
                             name='repeat_until'
@@ -629,25 +606,27 @@ export default function EventFields({
                             onChange={(e) =>
                                 setFormValues({
                                     ...formValues,
-                                    repeat_until: e.target.value as string,
+                                    repeat_until: e.target.value as string
                                 })
                             }
                             className='col-span-2'
                             required
                         />
-                    }
+                    )}
                 </>
-            }
+            )}
             <h2 className='font-semibold pt-10 pb-4 col-span-2'>Signup</h2>
             <Input
                 name='link_signup'
                 type='text'
                 label='Signup Link'
                 value={formValues.link_signup ?? ''}
-                onChange={(e) => setFormValues({
-                    ...formValues,
-                    link_signup: e.target.value,
-                })}
+                onChange={(e) =>
+                    setFormValues({
+                        ...formValues,
+                        link_signup: e.target.value
+                    })
+                }
                 onBlur={retrySignupFetch}
                 required={shouldRequireSignupLink}
             />
@@ -660,7 +639,7 @@ export default function EventFields({
                     onChange={(input) =>
                         setFormValues({
                             ...formValues,
-                            release_date: input.target.value,
+                            release_date: input.target.value
                         })
                     }
                     required={shouldRequireSignupFields}
@@ -673,7 +652,7 @@ export default function EventFields({
                     onChange={(input) =>
                         setFormValues({
                             ...formValues,
-                            release_time: input.target.value,
+                            release_time: input.target.value
                         })
                     }
                     required={shouldRequireSignupFields}
@@ -684,10 +663,12 @@ export default function EventFields({
                 type='number'
                 label='Capacity'
                 value={formValues.capacity ?? ''}
-                onChange={(e) => setFormValues({
-                    ...formValues,
-                    capacity: Number(e.target.value),
-                })}
+                onChange={(e) =>
+                    setFormValues({
+                        ...formValues,
+                        capacity: Number(e.target.value)
+                    })
+                }
             />
             <div className='flex flex-col sm:flex-row gap-x-4'>
                 <Input
@@ -698,7 +679,7 @@ export default function EventFields({
                     onChange={(input) =>
                         setFormValues({
                             ...formValues,
-                            deadline_date: input.target.value,
+                            deadline_date: input.target.value
                         })
                     }
                     required={shouldRequireSignupFields}
@@ -711,17 +692,14 @@ export default function EventFields({
                     onChange={(input) =>
                         setFormValues({
                             ...formValues,
-                            deadline_time: input.target.value,
+                            deadline_time: input.target.value
                         })
                     }
                     required={shouldRequireSignupFields}
                 />
             </div>
             <h2 className='font-semibold pt-10 pb-4 col-span-2'>Image</h2>
-            <Upload
-                handleFile={handleFile}
-                showTag={true}
-            />
+            <Upload handleFile={handleFile} showTag={true} />
             <div className='col-span-2 grid md:grid-cols-2 gap-x-4'>
                 <Select
                     name='image_banner'
@@ -731,7 +709,7 @@ export default function EventFields({
                     onChange={(value) =>
                         setFormValues({
                             ...formValues,
-                            image_banner: value as string,
+                            image_banner: value as string
                         })
                     }
                 />
@@ -743,7 +721,7 @@ export default function EventFields({
                     onChange={(value) =>
                         setFormValues({
                             ...formValues,
-                            image_small: value as string,
+                            image_small: value as string
                         })
                     }
                 />
@@ -755,30 +733,36 @@ export default function EventFields({
                     type='text'
                     label='Facebook Link'
                     value={formValues.link_facebook ?? ''}
-                    onChange={(e) => setFormValues({
-                        ...formValues,
-                        link_facebook: e.target.value,
-                    })}
+                    onChange={(e) =>
+                        setFormValues({
+                            ...formValues,
+                            link_facebook: e.target.value
+                        })
+                    }
                 />
                 <Input
                     name='link_discord'
                     type='text'
                     label='Discord Link'
                     value={formValues.link_discord ?? ''}
-                    onChange={(e) => setFormValues({
-                        ...formValues,
-                        link_discord: e.target.value,
-                    })}
+                    onChange={(e) =>
+                        setFormValues({
+                            ...formValues,
+                            link_discord: e.target.value
+                        })
+                    }
                 />
                 <Input
                     name='link_stream'
                     type='text'
                     label='Stream Link'
                     value={formValues.link_stream ?? ''}
-                    onChange={(e) => setFormValues({
-                        ...formValues,
-                        link_stream: e.target.value,
-                    })}
+                    onChange={(e) =>
+                        setFormValues({
+                            ...formValues,
+                            link_stream: e.target.value
+                        })
+                    }
                 />
             </div>
             <Announce
@@ -788,7 +772,7 @@ export default function EventFields({
                 eventId={type === 'update' ? defaultValues?.id : undefined}
                 formData={{
                     publishDate: formValues.publish_date,
-                    publishTime: formValues.publish_time || '00:00',
+                    publishTime: formValues.publish_time || '00:00'
                 }}
             />
         </div>
@@ -801,8 +785,7 @@ const sampleEvent = {
     name_no: '🍽️ Studentlunsj med Login',
     name_en: '🍽️ Student Lunch with Login',
     informational_no: 'Bli kjent med medstudenter og Login over lunsj!',
-    informational_en:
-        'Meet fellow students and get to know Login better over lunch!',
+    informational_en: 'Meet fellow students and get to know Login better over lunch!',
     description_no: `🎉 Velkommen til en sosial studentlunsj hos Login i Gjøvik!
 - Gratis mat og drikke  
 - Møt andre studenter på studiet  

@@ -27,9 +27,7 @@ export default function QueryCard({ query }: { query: DatabaseOverviewQuery | nu
                 <Stat label='Wait state' value={query.waitEventType || 'Running'} />
             </div>
             <div className='mt-4 max-h-36 max-w-full overflow-x-auto overflow-y-auto rounded-lg border border-white/5 bg-login-950/60'>
-                <pre className='min-w-full w-max p-3 font-mono text-xs leading-5 text-login-200 whitespace-pre'>
-                    {query.query}
-                </pre>
+                <pre className='min-w-full w-max p-3 font-mono text-xs leading-5 text-login-200 whitespace-pre'>{query.query}</pre>
             </div>
         </div>
     )

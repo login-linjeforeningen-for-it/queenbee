@@ -40,7 +40,7 @@ export default function AnnouncementFields({
         embed: defaultValues?.embed ?? true,
         color: defaultValues?.color || color || '#fd8738',
         interval: defaultValues?.interval ?? '',
-        time: publishDate && publishTime ? `${publishDate}T${publishTime}` : defaultValues?.time ?? new Date().toISOString(),
+        time: publishDate && publishTime ? `${publishDate}T${publishTime}` : (defaultValues?.time ?? new Date().toISOString())
     })
 
     const [intervalError, setIntervalError] = useState<string | null>(null)
@@ -65,7 +65,7 @@ export default function AnnouncementFields({
                 title_no: titleNo || prev.title_no,
                 title_en: titleEn || prev.title_en,
                 description_no: descriptionNo || prev.description_no,
-                description_en: descriptionEn || prev.description_en,
+                description_en: descriptionEn || prev.description_en
             }))
         }
     }, [titleNo, titleEn, descriptionNo, descriptionEn])
@@ -74,7 +74,7 @@ export default function AnnouncementFields({
         if (publishDate && publishTime && !sendTouched) {
             setFormValues((prev) => ({
                 ...prev,
-                time: `${publishDate}T${publishTime}`,
+                time: `${publishDate}T${publishTime}`
             }))
         }
     }, [publishDate, publishTime, sendTouched])
@@ -83,7 +83,7 @@ export default function AnnouncementFields({
         if (color) {
             setFormValues((prev) => ({
                 ...prev,
-                color: color,
+                color: color
             }))
         }
     }, [color])
@@ -109,7 +109,6 @@ export default function AnnouncementFields({
         setLocalStorageItem('color', formValues.color)
         setLocalStorageItem('interval', formValues.interval)
         setLocalStorageItem('time', formValues.time || '')
-
     }, [formValues])
 
     function example() {
@@ -120,10 +119,10 @@ export default function AnnouncementFields({
         const parts = cron.trim().split(/\s+/)
         if (parts.length === 5) {
             const regex = /^[\d*,/-]+$/
-            return parts.every(part => regex.test(part))
+            return parts.every((part) => regex.test(part))
         } else if (parts.length === 6) {
             const regex = /^[\d*,/-]+$/
-            const first5 = parts.slice(0, 5).every(part => regex.test(part))
+            const first5 = parts.slice(0, 5).every((part) => regex.test(part))
             const sixth = /^\*?\/(\d+)$/.test(parts[5])
             return first5 && sixth
         }
@@ -132,14 +131,11 @@ export default function AnnouncementFields({
 
     return (
         <div className='flex flex-col'>
-            {!nested && <div className='absolute top-0 right-0'>
-                <Button
-                    variant='secondary'
-                    text='Example'
-                    icon='+'
-                    onClick={example}
-                />
-            </div>}
+            {!nested && (
+                <div className='absolute top-0 right-0'>
+                    <Button variant='secondary' text='Example' icon='+' onClick={example} />
+                </div>
+            )}
             <div className={titleNo || titleEn || linked ? 'hidden' : 'grid grid-cols-1 md:grid-cols-2 gap-x-4'}>
                 <Input
                     name='announcement_title_no'
@@ -149,7 +145,7 @@ export default function AnnouncementFields({
                     onChange={(e) =>
                         setFormValues({
                             ...formValues,
-                            title_no: e.target.value,
+                            title_no: e.target.value
                         })
                     }
                 />
@@ -161,7 +157,7 @@ export default function AnnouncementFields({
                     onChange={(e) =>
                         setFormValues({
                             ...formValues,
-                            title_en: e.target.value,
+                            title_en: e.target.value
                         })
                     }
                 />
@@ -176,7 +172,7 @@ export default function AnnouncementFields({
                     onChange={(e) =>
                         setFormValues({
                             ...formValues,
-                            description_no: e.target.value,
+                            description_no: e.target.value
                         })
                     }
                 />
@@ -188,7 +184,7 @@ export default function AnnouncementFields({
                     onChange={(e) =>
                         setFormValues({
                             ...formValues,
-                            description_en: e.target.value,
+                            description_en: e.target.value
                         })
                     }
                 />
@@ -203,7 +199,7 @@ export default function AnnouncementFields({
                 onChange={(value) =>
                     setFormValues({
                         ...formValues,
-                        channel: value as string,
+                        channel: value as string
                     })
                 }
                 className='col-span-2'
@@ -216,58 +212,64 @@ export default function AnnouncementFields({
                 onChange={(value) =>
                     setFormValues({
                         ...formValues,
-                        roles: String(value || ''),
+                        roles: String(value || '')
                     })
                 }
                 className='col-span-2'
             />
-            {linked ? <>
-                <input type='hidden' name='announcement_embed' value='on' />
-                {defaultValues?.event_id && <input type='hidden' name='announcement_event_id' value={defaultValues.event_id} />}
-            </> : <>
-                <Switch
-                    name='announcement_embed'
-                    label='Card layout (off = plain text)'
-                    checked={formValues.embed || false}
-                    onChange={(e) =>
-                        setFormValues({
-                            ...formValues,
-                            embed: e.target.checked,
-                        })
-                    }
-                />
+            {linked ? (
+                <>
+                    <input type='hidden' name='announcement_embed' value='on' />
+                    {defaultValues?.event_id && <input type='hidden' name='announcement_event_id' value={defaultValues.event_id} />}
+                </>
+            ) : (
+                <>
+                    <Switch
+                        name='announcement_embed'
+                        label='Card layout (off = plain text)'
+                        checked={formValues.embed || false}
+                        onChange={(e) =>
+                            setFormValues({
+                                ...formValues,
+                                embed: e.target.checked
+                            })
+                        }
+                    />
+                    <Input
+                        name='announcement_color'
+                        type='color'
+                        label='Card color'
+                        value={formValues.color}
+                        onChange={(e) =>
+                            setFormValues({
+                                ...formValues,
+                                color: e.target.value
+                            })
+                        }
+                    />
+                </>
+            )}
+            {!linked && (
                 <Input
-                    name='announcement_color'
-                    type='color'
-                    label='Card color'
-                    value={formValues.color}
-                    onChange={(e) =>
+                    name='announcement_interval'
+                    type='text'
+                    label='Interval (Cron)'
+                    value={formValues.interval}
+                    onChange={(e) => {
+                        const value = e.target.value
                         setFormValues({
                             ...formValues,
-                            color: e.target.value,
+                            interval: value
                         })
-                    }
+                        if (!isValidCron(value)) {
+                            setIntervalError('Invalid cron format')
+                        } else {
+                            setIntervalError(null)
+                        }
+                    }}
+                    error={intervalError || undefined}
                 />
-            </>}
-            {!linked && <Input
-                name='announcement_interval'
-                type='text'
-                label='Interval (Cron)'
-                value={formValues.interval}
-                onChange={(e) => {
-                    const value = e.target.value
-                    setFormValues({
-                        ...formValues,
-                        interval: value,
-                    })
-                    if (!isValidCron(value)) {
-                        setIntervalError('Invalid cron format')
-                    } else {
-                        setIntervalError(null)
-                    }
-                }}
-                error={intervalError || undefined}
-            />}
+            )}
             <div className={publishDate && !linked ? 'hidden' : ''}>
                 <Input
                     name='announcement_publish_date'
@@ -276,9 +278,7 @@ export default function AnnouncementFields({
                     value={formValues.time.split('T')[0]}
                     onChange={(e) => {
                         const date = e.target.value
-                        const time =
-                            toLocalTimeString(formValues.time) ??
-                            '00:00'
+                        const time = toLocalTimeString(formValues.time) ?? '00:00'
                         setSendTime(`${date}T${time}`, !date)
                     }}
                 />
@@ -291,9 +291,7 @@ export default function AnnouncementFields({
                     value={toLocalTimeString(formValues.time)}
                     onChange={(e) => {
                         const time = e.target.value
-                        const date =
-                            formValues.time.split('T')[0] ??
-                            new Date().toISOString().split('T')[0]
+                        const date = formValues.time.split('T')[0] ?? new Date().toISOString().split('T')[0]
                         setSendTime(`${date}T${time}`, !time)
                     }}
                 />
@@ -305,14 +303,12 @@ export default function AnnouncementFields({
 const sampleAnnouncement = {
     title_no: '🍹 Mocktailkurs på Login Loungen',
     title_en: '🍹 Mocktail course at the Login Lounge',
-    description_no:
-        `Hei <@&1143326743508308032>! Det arrangeres mocktailkurs på Login Loungen i dag kl 15.
+    description_no: `Hei <@&1143326743508308032>! Det arrangeres mocktailkurs på Login Loungen i dag kl 15.
 
 \`\`\`ts
 const a = 5
 \`\`\``,
-    description_en:
-        `Hi <@&1143326743508308032>! There is a mocktail course at the Login Lounge today at 15.
+    description_en: `Hi <@&1143326743508308032>! There is a mocktail course at the Login Lounge today at 15.
 
 \`\`\`ts
 const a = 5
@@ -322,5 +318,5 @@ const a = 5
     embed: true,
     color: 'fd8738',
     interval: '* * * * *',
-    time: new Date().toISOString(),
+    time: new Date().toISOString()
 }

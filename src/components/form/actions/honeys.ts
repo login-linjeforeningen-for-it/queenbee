@@ -4,21 +4,18 @@ import postHoney from '@utils/api/workerbee/honey/postHoney'
 import putHoney from '@utils/api/workerbee/honey/putHoney'
 import { getRequiredJSON, getRequiredString } from '@utils/validate'
 
-type FormState =
-    | null
-    | string
+type FormState = null | string
 
 type PostFormState = FormState | PostHoneyProps
 
 type PutFormState = FormState | PutHoneyProps
 
-
 function extractHoneyProps<T extends PostHoneyProps | PutHoneyProps>(formData: FormData): T {
     return {
-        service:    getRequiredString(formData, 'service'),
-        page:       getRequiredString(formData, 'page'),
-        language:   getRequiredString(formData, 'language'),
-        text:       JSON.stringify(getRequiredJSON(formData, 'text')),
+        service: getRequiredString(formData, 'service'),
+        page: getRequiredString(formData, 'page'),
+        language: getRequiredString(formData, 'language'),
+        text: JSON.stringify(getRequiredJSON(formData, 'text'))
     } as T
 }
 
@@ -38,7 +35,6 @@ export async function updateHoney(_: PutFormState, formData: FormData): Promise<
         const honeyProps = extractHoneyProps<PutHoneyProps>(formData)
 
         const id = Number(formData.get('id'))
-
 
         const response = await putHoney(id, honeyProps)
         return response

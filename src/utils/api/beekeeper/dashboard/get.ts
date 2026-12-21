@@ -29,12 +29,12 @@ function normalizeDashboard(data: unknown): InternalDashboard {
             requestsToday: toNumber(statistics.requestsToday, 0)
         },
         information: {
-            system: normalizeSystem(information.system),
+            system: normalizeSystem(information.system)
         },
         runtime: {
             metrics: normalizeMetrics(runtime.metrics),
             docker: normalizeDocker(runtime.docker),
-            databaseOverview: isRecord(runtime.databaseOverview) ? runtime.databaseOverview as GetDatabaseOverview : null,
+            databaseOverview: isRecord(runtime.databaseOverview) ? (runtime.databaseOverview as GetDatabaseOverview) : null
         }
     }
 }
@@ -57,7 +57,7 @@ function normalizeMetrics(value: unknown): Stats {
 
     return {
         system: {
-            load: Array.isArray(system.load) ? system.load.map(item => Number(item) || 0) : [],
+            load: Array.isArray(system.load) ? system.load.map((item) => Number(item) || 0) : [],
             memory: {
                 used: toNumber(memory.used, 0),
                 total: toNumber(memory.total, 0),
@@ -77,17 +77,18 @@ function normalizeMetrics(value: unknown): Stats {
 
 function normalizeDocker(value: unknown): Docker {
     const docker = isRecord(value) ? value : {}
-    const containers = Array.isArray(docker.containers)
-        ? docker.containers.map(normalizeContainer)
-        : []
+    const containers = Array.isArray(docker.containers) ? docker.containers.map(normalizeContainer) : []
 
     return {
-        status: docker.status === 'available' || docker.status === 'unavailable'
-            ? docker.status
-            : containers.length ? 'available' : 'unavailable',
+        status:
+            docker.status === 'available' || docker.status === 'unavailable'
+                ? docker.status
+                : containers.length
+                  ? 'available'
+                  : 'unavailable',
         count: toNumber(docker.count, containers.length),
         containers,
-        error: typeof docker.error === 'string' ? docker.error : null,
+        error: typeof docker.error === 'string' ? docker.error : null
     }
 }
 
@@ -98,7 +99,7 @@ function normalizeContainer(value: unknown): Container {
         name: String(container.name || ''),
         status: String(container.status || 'unknown'),
         project: String(container.project || ''),
-        deployment: isRecord(container.deployment) ? container.deployment as DeploymentStatus : null,
+        deployment: isRecord(container.deployment) ? (container.deployment as DeploymentStatus) : null
     }
 }
 

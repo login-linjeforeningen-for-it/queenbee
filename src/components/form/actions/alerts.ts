@@ -4,23 +4,20 @@ import postAlert from '@utils/api/workerbee/alerts/postAlert'
 import putAlert from '@utils/api/workerbee/alerts/putAlert'
 import { getRequiredString } from '@utils/validate'
 
-type FormState =
-    | null
-    | string
+type FormState = null | string
 
 type PostFormState = FormState | PostAlertProps
 
 type PutFormState = FormState | PutAlertProps
 
-
 function extractAlertProps<T extends PostAlertProps | PutAlertProps>(formData: FormData): T {
     return {
-        title_en:       getRequiredString(formData, 'title_en'),
-        title_no:       getRequiredString(formData, 'title_no'),
+        title_en: getRequiredString(formData, 'title_en'),
+        title_no: getRequiredString(formData, 'title_no'),
         description_en: getRequiredString(formData, 'description_en'),
         description_no: getRequiredString(formData, 'description_no'),
-        service:        getRequiredString(formData, 'service'),
-        page:           getRequiredString(formData, 'page'),
+        service: getRequiredString(formData, 'service'),
+        page: getRequiredString(formData, 'page')
     } as T
 }
 

@@ -14,24 +14,13 @@ export default async function Page({ params }: { params: Promise<{ slug: string;
         if (typeof event === 'object' && Object.keys(event).length > 0) {
             if (slug === 'create') {
                 return (
-                    <FormWrapper
-                        name='event'
-                        path='events'
-                        type='create'
-                        formAction={createEvent}
-                    >
+                    <FormWrapper name='event' path='events' type='create' formAction={createEvent}>
                         <EventForm defaultValues={event} type='create' />
                     </FormWrapper>
                 )
             } else if (slug === 'update') {
                 return (
-                    <FormWrapper
-                        name='event'
-                        path='events'
-                        type='update'
-                        id={id[0]}
-                        formAction={updateEvent}
-                    >
+                    <FormWrapper name='event' path='events' type='update' id={id[0]} formAction={updateEvent}>
                         <EventForm defaultValues={event} type='update' />
                     </FormWrapper>
                 )
@@ -39,12 +28,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string;
         }
     } else if (slug === 'create') {
         return (
-            <FormWrapper
-                name='event'
-                path='events'
-                type='create'
-                formAction={createEvent}
-            >
+            <FormWrapper name='event' path='events' type='create' formAction={createEvent}>
                 <EventForm type='create' />
             </FormWrapper>
         )

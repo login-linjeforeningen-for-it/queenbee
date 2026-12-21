@@ -18,7 +18,7 @@ export type PageClientProps = {
     initialData: GetVulnerabilities | string
     initialQuery: string
     refreshAction: () => Promise<GetVulnerabilities | string>
-    runScanAction: () => Promise<{ message: string, status: GetVulnerabilities['scanStatus'] } | string>
+    runScanAction: () => Promise<{ message: string; status: GetVulnerabilities['scanStatus'] } | string>
 }
 
 export type ImageList = ImageVulnerabilityReport[]
@@ -30,7 +30,7 @@ export const severityLabel: Record<SeverityLevel, string> = {
     high: 'High',
     medium: 'Medium',
     low: 'Low',
-    unknown: 'Unknown',
+    unknown: 'Unknown'
 }
 
 export const severityClasses: Record<SeverityLevel, string> = {
@@ -38,7 +38,7 @@ export const severityClasses: Record<SeverityLevel, string> = {
     high: 'bg-orange-500/10 text-orange-300',
     medium: 'bg-amber-500/10 text-amber-300',
     low: 'bg-sky-500/10 text-sky-300',
-    unknown: 'bg-login-50/5 text-login-200',
+    unknown: 'bg-login-50/5 text-login-200'
 }
 
 export const severityBarClasses: Record<SeverityLevel, string> = {
@@ -46,5 +46,5 @@ export const severityBarClasses: Record<SeverityLevel, string> = {
     high: 'border-l-orange-500',
     medium: 'border-l-amber-500',
     low: 'border-l-green-500',
-    unknown: 'border-l-login-400',
+    unknown: 'border-l-login-400'
 }

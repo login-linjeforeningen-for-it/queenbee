@@ -4,11 +4,7 @@ import getTags from '@utils/api/beekeeper/services/getTags'
 import PageClient from './pageClient'
 
 export default async function Page() {
-    const [serverServices, serverNotifications, serverTags] = await Promise.all([
-        getServices(),
-        getNotifications(),
-        getTags(),
-    ])
+    const [serverServices, serverNotifications, serverTags] = await Promise.all([getServices(), getNotifications(), getTags()])
     const services = Array.isArray(serverServices) ? serverServices : []
     const notifications = Array.isArray(serverNotifications) ? serverNotifications : []
     const tags = Array.isArray(serverTags) ? serverTags : []

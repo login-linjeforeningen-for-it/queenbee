@@ -4,16 +4,13 @@ import postAnnouncement from '@utils/api/bot/announcements/postAnnouncement'
 import putAnnouncement from '@utils/api/bot/announcements/putAnnouncement'
 import { getOptionalBoolean, getOptionalDateTime, getOptionalNumber, getOptionalString, getRequiredString } from '@utils/validate'
 
-type FormState =
-    | null
-    | string
+type FormState = null | string
 
 type PostFormState = FormState | PostAnnouncementProps
 
 type PutFormState = FormState | PutAnnouncementProps
 
 type Unparsed = PostAnnouncementPropsUnparsed | PutAnnouncementPropsUnparsed
-
 
 export async function extractAnnouncementProps<T extends Unparsed>(formData: FormData): Promise<T> {
     const title_no = getOptionalString(formData, 'announcement_title_no')
@@ -29,14 +26,14 @@ export async function extractAnnouncementProps<T extends Unparsed>(formData: For
 
     return {
         event_id,
-        title:          [title_no, title_en].filter((t) => t !== null) as string[],
-        description:    [description_no, description_en].filter((t) => t !== null) as string[],
-        channel:        getRequiredString(formData, 'announcement_channel'),
-        roles:          getOptionalString(formData, 'announcement_roles'),
-        embed:          getOptionalBoolean(formData, 'announcement_embed'),
-        color:          getOptionalString(formData, 'announcement_color'),
-        interval:       getOptionalString(formData, 'announcement_interval'),
-        time:           getOptionalDateTime(formData, 'announcement_publish_date', 'announcement_publish_time'),
+        title: [title_no, title_en].filter((t) => t !== null) as string[],
+        description: [description_no, description_en].filter((t) => t !== null) as string[],
+        channel: getRequiredString(formData, 'announcement_channel'),
+        roles: getOptionalString(formData, 'announcement_roles'),
+        embed: getOptionalBoolean(formData, 'announcement_embed'),
+        color: getOptionalString(formData, 'announcement_color'),
+        interval: getOptionalString(formData, 'announcement_interval'),
+        time: getOptionalDateTime(formData, 'announcement_publish_date', 'announcement_publish_time'),
         active: true
     } as T
 }

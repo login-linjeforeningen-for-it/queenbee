@@ -10,7 +10,7 @@ export default function AlertFields({ defaultValues }: { defaultValues?: GetAler
         description_no: defaultValues?.description_no ?? '',
         description_en: defaultValues?.description_en ?? '',
         service: defaultValues?.service ?? '',
-        page: defaultValues?.page ?? '',
+        page: defaultValues?.page ?? ''
     })
 
     function example() {
@@ -20,12 +20,7 @@ export default function AlertFields({ defaultValues }: { defaultValues?: GetAler
     return (
         <div className='grid lg:grid-cols-2 gap-x-8'>
             <div className='absolute top-0 right-0'>
-                <Button
-                    variant='secondary'
-                    text='Example'
-                    icon='+'
-                    onClick={example}
-                />
+                <Button variant='secondary' text='Example' icon='+' onClick={example} />
             </div>
             <Input
                 name='title_no'
@@ -36,7 +31,7 @@ export default function AlertFields({ defaultValues }: { defaultValues?: GetAler
                 onChange={(e) =>
                     setFormValues({
                         ...formValues,
-                        title_no: e.target.value,
+                        title_no: e.target.value
                     })
                 }
             />
@@ -49,7 +44,7 @@ export default function AlertFields({ defaultValues }: { defaultValues?: GetAler
                 onChange={(e) =>
                     setFormValues({
                         ...formValues,
-                        title_en: e.target.value,
+                        title_en: e.target.value
                     })
                 }
             />
@@ -61,7 +56,7 @@ export default function AlertFields({ defaultValues }: { defaultValues?: GetAler
                 onChange={(e) =>
                     setFormValues({
                         ...formValues,
-                        description_no: e.target.value,
+                        description_no: e.target.value
                     })
                 }
                 required
@@ -74,7 +69,7 @@ export default function AlertFields({ defaultValues }: { defaultValues?: GetAler
                 onChange={(e) =>
                     setFormValues({
                         ...formValues,
-                        description_en: e.target.value,
+                        description_en: e.target.value
                     })
                 }
                 required
@@ -88,7 +83,7 @@ export default function AlertFields({ defaultValues }: { defaultValues?: GetAler
                 onChange={(e) =>
                     setFormValues({
                         ...formValues,
-                        service: e.target.value,
+                        service: e.target.value
                     })
                 }
             />
@@ -101,7 +96,7 @@ export default function AlertFields({ defaultValues }: { defaultValues?: GetAler
                 onChange={(e) =>
                     setFormValues({
                         ...formValues,
-                        page: e.target.value,
+                        page: e.target.value
                     })
                 }
             />
@@ -115,5 +110,5 @@ const sampleAlert = {
     description_no: 'Vi utfører vedlikehold på systemet vårt. Tjenesten vil være utilgjengelig i omtrent 30 minutter.',
     description_en: 'We are performing maintenance on our system. The service will be unavailable for approximately 30 minutes.',
     service: 'beehive',
-    page: '/',
+    page: '/'
 }

@@ -29,22 +29,16 @@ export default function Upload({ handleFile, showTag }: UploadProps) {
 
     return (
         <>
-            <label className='bg-login/70 outline-login hover:bg-login/90 cursor-pointer px-4 rounded-md min-h-8 h-8 flex
+            <label
+                className='bg-login/70 outline-login hover:bg-login/90 cursor-pointer px-4 rounded-md min-h-8 h-8 flex
                     justify-evenly items-center gap-2 select-none
-                    focus:outline-none border-0 outline w-fit mb-4'>
-                <input
-                    ref={inputRef}
-                    type='file'
-                    accept='image/*'
-                    onChange={handleFileChange}
-                    className='hidden'
-                />
+                    focus:outline-none border-0 outline w-fit mb-4'
+            >
+                <input ref={inputRef} type='file' accept='image/*' onChange={handleFileChange} className='hidden' />
                 <UploadIcon className='size-4.5' />
                 Upload Image
             </label>
-            {open && file && (
-                <UploadPopup onCloseAction={handleClose} file={file} handleFileAction={handleFile} showTag={showTag} />
-            )}
+            {open && file && <UploadPopup onCloseAction={handleClose} file={file} handleFileAction={handleFile} showTag={showTag} />}
         </>
     )
 }

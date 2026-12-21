@@ -7,7 +7,7 @@ import HistoricalSwitch from '@components/inputs/historical'
 import UnitBadges from '@components/directory/unitBadges'
 
 export const metadata = {
-    title: 'Member Directory · QueenBee',
+    title: 'Member Directory · QueenBee'
 }
 
 const pageSize = 14
@@ -17,13 +17,13 @@ const columns = [
     { key: 'email' },
     { key: 'units', label: 'Groups', sortable: false },
     { key: 'last_login' },
-    { key: 'status', sortable: false },
+    { key: 'status', sortable: false }
 ]
 
 const sortKeys: Record<string, (member: Member) => string> = {
-    name: member => member.name,
-    email: member => member.email || member.username,
-    last_login: member => member.lastLogin ?? '',
+    name: (member) => member.name,
+    email: (member) => member.email || member.username,
+    last_login: (member) => member.lastLogin ?? ''
 }
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ [key: string]: string | undefined }> }) {
@@ -33,13 +33,16 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ [
     const sortKey = sortKeys[filters.column ?? ''] ?? sortKeys.name
 
     const members = (await getMemberDirectory())
-        .filter(member => filters.service === 'true' || !member.isService)
-        .filter(member => filters.aktiv !== 'true' || member.inAktiv)
-        .filter(member => !search || [member.name, member.username, member.email, ...member.groups]
-            .some(value => value.toLowerCase().includes(search)))
+        .filter((member) => filters.service === 'true' || !member.isService)
+        .filter((member) => filters.aktiv !== 'true' || member.inAktiv)
+        .filter(
+            (member) =>
+                !search ||
+                [member.name, member.username, member.email, ...member.groups].some((value) => value.toLowerCase().includes(search))
+        )
         .sort((a, b) => sortKey(a).localeCompare(sortKey(b)) * (filters.order === 'desc' ? -1 : 1))
 
-    const rows = members.slice((page - 1) * pageSize, page * pageSize).map(member => ({
+    const rows = members.slice((page - 1) * pageSize, page * pageSize).map((member) => ({
         pk: member.pk,
         name: (
             <span className='flex items-center gap-1.5 whitespace-nowrap'>
@@ -50,18 +53,22 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ [
         email: member.email || member.username,
         units: <UnitBadges units={member.units} />,
         last_login: member.lastLogin,
-        status: member.isActive ? 'Active' : <Badge text='Inactive' variant='danger' />,
+        status: member.isActive ? 'Active' : <Badge text='Inactive' variant='danger' />
     }))
 
     return (
         <ListPage
             title='Member Directory'
-            aside={(
+            aside={
                 <div className='flex flex-wrap justify-end gap-4'>
-                    <div><HistoricalSwitch name='aktiv' label='Aktiv only' /></div>
-                    <div><HistoricalSwitch name='service' label='Service accounts' /></div>
+                    <div>
+                        <HistoricalSwitch name='aktiv' label='Aktiv only' />
+                    </div>
+                    <div>
+                        <HistoricalSwitch name='service' label='Service accounts' />
+                    </div>
                 </div>
-            )}
+            }
         >
             <ManagedTable
                 data={rows}

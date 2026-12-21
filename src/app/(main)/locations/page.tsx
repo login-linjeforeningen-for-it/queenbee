@@ -8,14 +8,14 @@ enum Location {
     Address = 'address',
     Mazemap = 'mazemap',
     Coordinate = 'coordinate',
-    Digital = 'digital',
+    Digital = 'digital'
 }
 
 enum LocationAPI {
     address = 'address',
     mazemap = 'mazemap',
     coordinate = 'coords',
-    digital = 'digital',
+    digital = 'digital'
 }
 
 async function deleteAction(id: string) {
@@ -29,31 +29,14 @@ const AddressColumns = [
     { key: 'address_street' },
     { key: 'address_postcode' },
     { key: 'city_name' },
-    { key: 'updated_at' },
+    { key: 'updated_at' }
 ]
 
-const MazemapColumns = [
-    { key: 'id' },
-    { key: 'name_en' },
-    { key: 'mazemap_campus_id' },
-    { key: 'mazemap_poi_id' },
-    { key: 'updated_at' },
-]
+const MazemapColumns = [{ key: 'id' }, { key: 'name_en' }, { key: 'mazemap_campus_id' }, { key: 'mazemap_poi_id' }, { key: 'updated_at' }]
 
-const CoordinateColumns = [
-    { key: 'id' },
-    { key: 'name_en' },
-    { key: 'coordinate_lat' },
-    { key: 'coordinate_long' },
-    { key: 'updated_at' },
-]
+const CoordinateColumns = [{ key: 'id' }, { key: 'name_en' }, { key: 'coordinate_lat' }, { key: 'coordinate_long' }, { key: 'updated_at' }]
 
-const DigitalColumns = [
-    { key: 'id' },
-    { key: 'name_no' },
-    { key: 'url' },
-    { key: 'updated_at' },
-]
+const DigitalColumns = [{ key: 'id' }, { key: 'name_no' }, { key: 'url' }, { key: 'updated_at' }]
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ [key: string]: string | undefined }> }) {
     const cookieStore = await cookies()
@@ -62,17 +45,16 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ [
     const offset = typeof filters.page === 'string' ? Number(filters.page) - 1 : 0
     const limit = 14
     const orderBy = typeof filters.column === 'string' ? filters.column : 'id'
-    const sort = typeof filters.order === 'string' && (filters.order === 'asc' || filters.order === 'desc')
-        ? filters.order
-        : 'asc'
+    const sort = typeof filters.order === 'string' && (filters.order === 'asc' || filters.order === 'desc') ? filters.order : 'asc'
 
     const cookieLocation = cookieStore.get('location')?.value
 
-    const activeType = typeof filters.type === 'string' && Object.values(Location).includes(filters.type as Location)
-        ? (filters.type as Location)
-        : typeof cookieLocation === 'string' && Object.values(Location).includes(cookieLocation as Location)
-            ? (cookieLocation as Location)
-            : Location.Address
+    const activeType =
+        typeof filters.type === 'string' && Object.values(Location).includes(filters.type as Location)
+            ? (filters.type as Location)
+            : typeof cookieLocation === 'string' && Object.values(Location).includes(cookieLocation as Location)
+              ? (cookieLocation as Location)
+              : Location.Address
 
     const locations = await getLocations({
         type: LocationAPI[activeType],
@@ -88,12 +70,16 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ [
         [Location.Address]: AddressColumns,
         [Location.Mazemap]: MazemapColumns,
         [Location.Coordinate]: CoordinateColumns,
-        [Location.Digital]: DigitalColumns,
+        [Location.Digital]: DigitalColumns
     }
 
     return (
         <ListPage
-            title={<>Locations - <span className='capitalize'>{activeType}</span></>}
+            title={
+                <>
+                    Locations - <span className='capitalize'>{activeType}</span>
+                </>
+            }
             createText='New location'
             createPath='locations/create'
         >

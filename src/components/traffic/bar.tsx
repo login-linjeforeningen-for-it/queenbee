@@ -1,4 +1,4 @@
-export default function Bar({ label, value, total }: { label: string, value: number, total: number }) {
+export default function Bar({ label, value, total }: { label: string; value: number; total: number }) {
     const percentage = total ? (value / total) * 100 : 0
     return (
         <div className='flex items-center gap-4 min-w-0 group'>

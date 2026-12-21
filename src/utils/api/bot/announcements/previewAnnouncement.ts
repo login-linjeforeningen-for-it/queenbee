@@ -2,7 +2,7 @@
 
 import { postWrapper } from '@utils/apiWrapper'
 
-export type CardComponent = { type: number, [key: string]: unknown }
+export type CardComponent = { type: number; [key: string]: unknown }
 
 export type CardPreviewInput = {
     title?: string[]

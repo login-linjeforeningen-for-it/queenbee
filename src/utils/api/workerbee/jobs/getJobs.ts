@@ -2,14 +2,9 @@
 
 import { getWrapper } from '@utils/apiWrapper'
 
-export default async function getJobs({
-    search,
-    limit,
-    offset,
-    orderBy,
-    sort,
-    historical
-}: GetParamsProps = {}): Promise<GetJobsProps | string> {
+export default async function getJobs({ search, limit, offset, orderBy, sort, historical }: GetParamsProps = {}): Promise<
+    GetJobsProps | string
+> {
     const queryParts = new URLSearchParams()
     if (search) {
         queryParts.append('search', String(search))

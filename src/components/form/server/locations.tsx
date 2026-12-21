@@ -5,13 +5,8 @@ export default function LocationForm({ defaultValues }: { defaultValues?: GetLoc
         { label: 'Mazemap', value: 'mazemap' },
         { label: 'Coordinates', value: 'coords' },
         { label: 'Address', value: 'address' },
-        { label: 'Digital', value: 'digital' },
+        { label: 'Digital', value: 'digital' }
     ]
 
-    return (
-        <LocationFields
-            defaultValues={defaultValues}
-            locationTypes={locationTypes}
-        />
-    )
+    return <LocationFields defaultValues={defaultValues} locationTypes={locationTypes} />
 }

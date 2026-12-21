@@ -5,7 +5,7 @@ import { Button, Input, MultiSelect } from 'uibee/components'
 type ServiceListHeaderProps = {
     stateFilter: string[] | null
     setStateFilter: Dispatch<SetStateAction<string[] | null>>
-    tags: { id: string, name: string }[]
+    tags: { id: string; name: string }[]
     selectedTags: string[]
     setSelectedTags: Dispatch<SetStateAction<string[]>>
     setAddingTag: Dispatch<SetStateAction<boolean>>
@@ -42,7 +42,7 @@ export default function ServiceListHeader({
                             { label: 'Up', value: 'up' },
                             { label: 'Down', value: 'down' },
                             { label: 'Pending', value: 'pending' },
-                            { label: 'Maintenance', value: 'maintenance' },
+                            { label: 'Maintenance', value: 'maintenance' }
                         ]}
                         value={stateFilter ?? []}
                         onChange={(values) => setStateFilter(values.length ? values : null)}
@@ -59,11 +59,7 @@ export default function ServiceListHeader({
                             placeholder='Tags'
                         />
                     </div>
-                    <Button
-                        variant='secondary'
-                        icon={<Plus className='h-4 w-4' />}
-                        onClick={() => setAddingTag(true)}
-                    />
+                    <Button variant='secondary' icon={<Plus className='h-4 w-4' />} onClick={() => setAddingTag(true)} />
                 </div>
             </div>
         </div>

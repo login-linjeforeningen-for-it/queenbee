@@ -8,12 +8,7 @@ async function deleteAction(id: string) {
     return await deleteRule(Number(id))
 }
 
-const columns = [
-    { key: 'id' },
-    { key: 'name_no' },
-    { key: 'name_en' },
-    { key: 'updated_at' },
-]
+const columns = [{ key: 'id' }, { key: 'name_no' }, { key: 'name_en' }, { key: 'updated_at' }]
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ [key: string]: string | undefined }> }) {
     const filters = await searchParams
@@ -21,9 +16,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ [
     const offset = typeof filters.page === 'string' ? Number(filters.page) - 1 : 0
     const limit = 14
     const orderBy = typeof filters.column === 'string' ? filters.column : 'id'
-    const sort = typeof filters.order === 'string' && (filters.order === 'asc' || filters.order === 'desc')
-        ? filters.order
-        : 'asc'
+    const sort = typeof filters.order === 'string' && (filters.order === 'asc' || filters.order === 'desc') ? filters.order : 'asc'
 
     const rules = await getRules({
         search,
@@ -36,11 +29,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ [
     const { data, totalRows, error } = listResult(rules, 'rules')
 
     return (
-        <ListPage
-            title='Rules'
-            createText='New rule'
-            createPath='rules/create'
-        >
+        <ListPage title='Rules' createText='New rule' createPath='rules/create'>
             <ManagedTable
                 error={error}
                 data={data}

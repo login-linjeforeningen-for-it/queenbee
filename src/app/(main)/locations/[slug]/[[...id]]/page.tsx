@@ -12,24 +12,13 @@ export default async function Page({ params }: { params: Promise<{ slug: string;
         if (typeof location === 'object' && Object.keys(location).length > 0) {
             if (slug === 'create') {
                 return (
-                    <FormWrapper
-                        name='location'
-                        path='locations'
-                        type='create'
-                        formAction={createLocation}
-                    >
+                    <FormWrapper name='location' path='locations' type='create' formAction={createLocation}>
                         <LocationForm defaultValues={location} />
                     </FormWrapper>
                 )
             } else if (slug === 'update') {
                 return (
-                    <FormWrapper
-                        name='location'
-                        path='locations'
-                        type='update'
-                        id={id[0]}
-                        formAction={updateLocation}
-                    >
+                    <FormWrapper name='location' path='locations' type='update' id={id[0]} formAction={updateLocation}>
                         <LocationForm defaultValues={location} />
                     </FormWrapper>
                 )
@@ -37,12 +26,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string;
         }
     } else if (slug === 'create') {
         return (
-            <FormWrapper
-                name='location'
-                path='locations'
-                type='create'
-                formAction={createLocation}
-            >
+            <FormWrapper name='location' path='locations' type='create' formAction={createLocation}>
                 <LocationForm />
             </FormWrapper>
         )

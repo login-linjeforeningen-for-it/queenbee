@@ -13,10 +13,9 @@ import config from '@config'
 type EventFormsInputsProps = {
     defaultValues?: GetEventProps
     type: 'create' | 'update'
-
 }
 
-export default async function EventForm({ defaultValues, type }: EventFormsInputsProps){
+export default async function EventForm({ defaultValues, type }: EventFormsInputsProps) {
     const [
         imagesResponse,
         categoriesResponse,
@@ -26,7 +25,7 @@ export default async function EventForm({ defaultValues, type }: EventFormsInput
         audiencesResponse,
         timeTypes,
         rolesResponse,
-        channelsResponse,
+        channelsResponse
     ] = await Promise.all([
         getImages('events'),
         getCategories(),
@@ -36,76 +35,72 @@ export default async function EventForm({ defaultValues, type }: EventFormsInput
         getAudiences(),
         getTimeTypes(),
         getRoles(),
-        getChannels(),
+        getChannels()
     ])
     const images = Array.isArray(imagesResponse)
         ? imagesResponse.map((image) => ({
-            label: image,
-            value: image,
-            image: `${config.url.cdn}/img/events/${image}`,
-        }))
+              label: image,
+              value: image,
+              image: `${config.url.cdn}/img/events/${image}`
+          }))
         : []
 
     const categories = typeof categoriesResponse !== 'string' ? categoriesResponse.categories : []
 
     const categoriesOptions = Array.isArray(categories)
         ? categories.map((category) => ({
-            label: category.name_en,
-            value: category.id,
-            color: category.color,
-        }))
+              label: category.name_en,
+              value: category.id,
+              color: category.color
+          }))
         : []
 
     const organizations = typeof organizationsResponse !== 'string' ? organizationsResponse : []
 
     const organizationsOptions = Array.isArray(organizations)
         ? organizations.map((organization) => ({
-            label: organization.name_en,
-            value: organization.id,
-        }))
+              label: organization.name_en,
+              value: organization.id
+          }))
         : []
 
     const rules = typeof rulesResponse !== 'string' ? rulesResponse : []
 
     const rulesOptions = Array.isArray(rules)
         ? rules.map((rule) => ({
-            label: rule.name_en,
-            value: rule.id,
-        }))
+              label: rule.name_en,
+              value: rule.id
+          }))
         : []
 
     const locations = typeof locationsResponse !== 'string' ? locationsResponse : []
     const locationsOptions = Array.isArray(locations)
         ? locations.map((location) => ({
-            label: `${location.name_en} | ${location.type}`,
-            value: location.id,
-            nameNo: location.name_no,
-            nameEn: location.name_en,
-        }))
+              label: `${location.name_en} | ${location.type}`,
+              value: location.id,
+              nameNo: location.name_no,
+              nameEn: location.name_en
+          }))
         : []
 
     const audiences = typeof audiencesResponse !== 'string' ? audiencesResponse.audiences : []
     const audiencesOptions = Array.isArray(audiences)
         ? audiences.map((audience) => ({
-            label: audience.name_en,
-            value: audience.id,
-        }))
+              label: audience.name_en,
+              value: audience.id
+          }))
         : []
 
     const timeTypesOptions = Array.isArray(timeTypes)
         ? timeTypes.map((type) => ({
-            label: type,
-            value: type
-        }))
+              label: type,
+              value: type
+          }))
         : []
 
-    const roles = Array.isArray(rolesResponse)
-        ? rolesResponse.map((role) => ({ label: role.name, value: role.id, color: role.color }))
-        : []
+    const roles = Array.isArray(rolesResponse) ? rolesResponse.map((role) => ({ label: role.name, value: role.id, color: role.color })) : []
 
-    const channels = Array.isArray(channelsResponse)
-        ? channelsResponse.map((channel) => ({ label: channel.name, value: channel.id }))
-        : []
+    const channels = Array.isArray(channelsResponse) ? channelsResponse.map((channel) => ({ label: channel.name, value: channel.id })) : []
 
     return (
         <EventFields

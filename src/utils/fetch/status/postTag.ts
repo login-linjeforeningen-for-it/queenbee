@@ -8,7 +8,7 @@ export default async function postTag(name: string, color: string) {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
-                'Authorization': `Bearer ${token}`
+                Authorization: `Bearer ${token}`
             },
             body: JSON.stringify({ name, color })
         })

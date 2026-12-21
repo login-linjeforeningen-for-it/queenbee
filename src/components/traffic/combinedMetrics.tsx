@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Card, Toggle } from 'uibee/components'
 
-function Bar({ label, value, total }: { label: string, value: number, total: number }) {
+function Bar({ label, value, total }: { label: string; value: number; total: number }) {
     const percentage = total ? (value / total) * 100 : 0
     return (
         <div className='flex items-center gap-4 min-w-0 group'>
@@ -25,11 +25,7 @@ function Bar({ label, value, total }: { label: string, value: number, total: num
     )
 }
 
-export default function CombinedMetrics({ title, data, total }: {
-    title: string[],
-    data: Entry[][],
-    total: number
-}) {
+export default function CombinedMetrics({ title, data, total }: { title: string[]; data: Entry[][]; total: number }) {
     const [index, setIndex] = useState(0)
     const currentData = data[index]
 
@@ -48,7 +44,7 @@ export default function CombinedMetrics({ title, data, total }: {
                     <Bar
                         key={entry.key}
                         label={entry.key}
-                        value={'count' in entry ? (entry.count || 0) : Math.round(entry.avg_time || 0)}
+                        value={'count' in entry ? entry.count || 0 : Math.round(entry.avg_time || 0)}
                         total={total}
                     />
                 ))}

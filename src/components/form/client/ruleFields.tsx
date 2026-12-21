@@ -8,7 +8,7 @@ export default function RuleFields({ defaultValues }: { defaultValues?: GetRuleP
         name_no: defaultValues?.name_no ?? '',
         name_en: defaultValues?.name_en ?? '',
         description_no: defaultValues?.description_no ?? '',
-        description_en: defaultValues?.description_en ?? '',
+        description_en: defaultValues?.description_en ?? ''
     })
 
     function example() {
@@ -18,12 +18,7 @@ export default function RuleFields({ defaultValues }: { defaultValues?: GetRuleP
     return (
         <div className='grid lg:grid-cols-2 gap-x-8'>
             <div className='absolute top-0 right-0'>
-                <Button
-                    variant='secondary'
-                    text='Example'
-                    icon='+'
-                    onClick={example}
-                />
+                <Button variant='secondary' text='Example' icon='+' onClick={example} />
             </div>
             <Input
                 name='name_no'
@@ -34,7 +29,7 @@ export default function RuleFields({ defaultValues }: { defaultValues?: GetRuleP
                 onChange={(input) =>
                     setFormValues({
                         ...formValues,
-                        name_no: input.target.value,
+                        name_no: input.target.value
                     })
                 }
             />
@@ -47,7 +42,7 @@ export default function RuleFields({ defaultValues }: { defaultValues?: GetRuleP
                 onChange={(input) =>
                     setFormValues({
                         ...formValues,
-                        name_en: input.target.value,
+                        name_en: input.target.value
                     })
                 }
             />
@@ -59,7 +54,7 @@ export default function RuleFields({ defaultValues }: { defaultValues?: GetRuleP
                 onChange={(e) =>
                     setFormValues({
                         ...formValues,
-                        description_no: e.target.value,
+                        description_no: e.target.value
                     })
                 }
                 required
@@ -72,7 +67,7 @@ export default function RuleFields({ defaultValues }: { defaultValues?: GetRuleP
                 onChange={(e) =>
                     setFormValues({
                         ...formValues,
-                        description_en: e.target.value,
+                        description_en: e.target.value
                     })
                 }
                 required
@@ -95,5 +90,5 @@ const sampleRule = {
 - Respect other participants and organizers 🤝  
 - Follow safety instructions ⚠️  
 - Keep the area tidy 🧹  
-- Ask questions ✅`,
+- Ask questions ✅`
 }

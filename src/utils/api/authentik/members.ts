@@ -36,7 +36,7 @@ type AuthentikUser = {
 }
 
 function mapUser(user: AuthentikUser): Member {
-    const groups = (user.groups_obj ?? []).map(group => group.name)
+    const groups = (user.groups_obj ?? []).map((group) => group.name)
     return {
         pk: user.pk,
         name: user.name || user.username,
@@ -51,12 +51,12 @@ function mapUser(user: AuthentikUser): Member {
         inAktiv: groups.includes(AKTIV_GROUP),
         isBoard: groups.includes(BOARD_GROUP),
         units: orgUnitsOf(groups),
-        groups: [...groups].sort(),
+        groups: [...groups].sort()
     }
 }
 
 export async function getMemberDirectory(): Promise<Member[]> {
-    const users = await fetchAllPages('/core/users/?page_size=100', config.authentik.token ?? '') as AuthentikUser[]
+    const users = (await fetchAllPages('/core/users/?page_size=100', config.authentik.token ?? '')) as AuthentikUser[]
     return users.map(mapUser).sort((a, b) => a.name.localeCompare(b.name))
 }
 

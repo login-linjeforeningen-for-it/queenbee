@@ -4,7 +4,6 @@ import { X } from 'lucide-react'
 import { Button, Input, Modal, Range } from 'uibee/components'
 import { useState, useRef, useEffect, MouseEvent, ChangeEvent } from 'react'
 
-
 type UploadPopupProps = {
     file: File
     handleFileAction: (file: File) => void
@@ -22,13 +21,13 @@ export default function UploadPopup({ file, handleFileAction, onCloseAction, sho
     const [fileName, setFileName] = useState<string>(baseName)
     const [scale, setScale] = useState<number>(1)
     const [minScale, setMinScale] = useState<number>(1)
-    const [position, setPosition] = useState<{ x: number, y: number }>({ x: 0, y: 0 })
+    const [position, setPosition] = useState<{ x: number; y: number }>({ x: 0, y: 0 })
     const [isDragging, setIsDragging] = useState(false)
 
     const imgRef = useRef<HTMLImageElement>(null)
     const containerRef = useRef<HTMLDivElement>(null)
-    const dragStartRef = useRef<{ x: number, y: number }>({ x: 0, y: 0 })
-    const posStartRef = useRef<{ x: number, y: number }>({ x: 0, y: 0 })
+    const dragStartRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 })
+    const posStartRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 })
 
     useEffect(() => {
         const url = URL.createObjectURL(file)
@@ -102,7 +101,7 @@ export default function UploadPopup({ file, handleFileAction, onCloseAction, sho
     function handleZoom(e: ChangeEvent<HTMLInputElement>) {
         const newScale = Number(e.target.value)
         setScale(newScale)
-        setPosition(prev => clampPosition(prev.x, prev.y, newScale))
+        setPosition((prev) => clampPosition(prev.x, prev.y, newScale))
     }
 
     function handleUpload() {
@@ -120,11 +119,7 @@ export default function UploadPopup({ file, handleFileAction, onCloseAction, sho
 
         const ctx = canvas.getContext('2d')
         if (ctx) {
-            ctx.drawImage(
-                imgRef.current,
-                sourceX, sourceY, sourceW, sourceH,
-                0, 0, canvas.width, canvas.height
-            )
+            ctx.drawImage(imgRef.current, sourceX, sourceY, sourceW, sourceH, 0, 0, canvas.width, canvas.height)
 
             canvas.toBlob((blob) => {
                 if (blob) {
@@ -148,17 +143,8 @@ export default function UploadPopup({ file, handleFileAction, onCloseAction, sho
             size='lg'
             footer={
                 <div className='flex justify-end gap-3'>
-                    <Button
-                        icon={<X className='w-4 h-4' />}
-                        variant='secondary'
-                        text='Cancel'
-                        onClick={onCloseAction}
-                    />
-                    <Button
-                        icon='+'
-                        text='Upload'
-                        onClick={handleUpload}
-                    />
+                    <Button icon={<X className='w-4 h-4' />} variant='secondary' text='Cancel' onClick={onCloseAction} />
+                    <Button icon='+' text='Upload' onClick={handleUpload} />
                 </div>
             }
         >
@@ -187,15 +173,17 @@ export default function UploadPopup({ file, handleFileAction, onCloseAction, sho
                                 draggable={false}
                             />
                         )}
-                        {showTag &&
-                            <div className='absolute top-2 left-2 flex w-fit h-fit justify-center rounded
-                                min-w-14 min-h-14 py-1 px-2 backdrop-blur-sm bg-black/50 pointer-events-none'>
+                        {showTag && (
+                            <div
+                                className='absolute top-2 left-2 flex w-fit h-fit justify-center rounded
+                                min-w-14 min-h-14 py-1 px-2 backdrop-blur-sm bg-black/50 pointer-events-none'
+                            >
                                 <div className='w-fit'>
                                     <div className='text-center w-max mx-auto text-white text-xl leading-7'>14</div>
                                     <div className='text-center text-white text-base leading-5 -translate-y-0.5'>Apr</div>
                                 </div>
                             </div>
-                        }
+                        )}
                     </div>
                 </div>
 

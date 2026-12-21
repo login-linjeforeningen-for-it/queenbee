@@ -12,24 +12,13 @@ export default async function Page({ params }: { params: Promise<{ slug: string;
         if (typeof alert === 'object' && Object.keys(alert).length > 0) {
             if (slug === 'create') {
                 return (
-                    <FormWrapper
-                        name='alert'
-                        path='internal/alerts'
-                        type='create'
-                        formAction={createAlert}
-                    >
+                    <FormWrapper name='alert' path='internal/alerts' type='create' formAction={createAlert}>
                         <AlertForm defaultValues={alert} />
                     </FormWrapper>
                 )
             } else if (slug === 'update') {
                 return (
-                    <FormWrapper
-                        name='alert'
-                        path='internal/alerts'
-                        type='update'
-                        id={id[0]}
-                        formAction={updateAlert}
-                    >
+                    <FormWrapper name='alert' path='internal/alerts' type='update' id={id[0]} formAction={updateAlert}>
                         <AlertForm defaultValues={alert} />
                     </FormWrapper>
                 )
@@ -37,12 +26,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string;
         }
     } else if (slug === 'create') {
         return (
-            <FormWrapper
-                name='alert'
-                path='internal/alerts'
-                type='create'
-                formAction={createAlert}
-            >
+            <FormWrapper name='alert' path='internal/alerts' type='create' formAction={createAlert}>
                 <AlertForm />
             </FormWrapper>
         )

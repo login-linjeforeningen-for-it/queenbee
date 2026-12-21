@@ -61,7 +61,7 @@ const CAPITAL_MARKERS: CapitalMarker[] = [
     { iso: 'CN', label: 'Beijing', coords: [39.9042, 116.4074] },
     { iso: 'IN', label: 'New Delhi', coords: [28.6139, 77.209] },
     { iso: 'AU', label: 'Canberra', coords: [-35.2809, 149.13] },
-    { iso: 'ZA', label: 'Cape Town', coords: [-33.9249, 18.4241] },
+    { iso: 'ZA', label: 'Cape Town', coords: [-33.9249, 18.4241] }
 ]
 
 function project([lat, lon]: [number, number]): [number, number] {
@@ -87,8 +87,7 @@ function haversineKilometers([lat1, lon1]: [number, number], [lat2, lon2]: [numb
     const toRadians = (value: number) => (value * Math.PI) / 180
     const dLat = toRadians(lat2 - lat1)
     const dLon = toRadians(lon2 - lon1)
-    const a = (Math.sin(dLat / 2) ** 2)
-        + Math.cos(toRadians(lat1)) * Math.cos(toRadians(lat2)) * (Math.sin(dLon / 2) ** 2)
+    const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRadians(lat1)) * Math.cos(toRadians(lat2)) * Math.sin(dLon / 2) ** 2
     return Math.round(6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)))
 }
 
@@ -99,7 +98,7 @@ function getCountryFocusView(coords: [number, number]) {
 
 export default function TrafficMap({
     initialMetrics,
-    initialRecords,
+    initialRecords
 }: {
     initialMetrics: TrafficMetricsProps | null
     initialRecords: TrafficRecord[]
@@ -110,7 +109,7 @@ export default function TrafficMap({
     const [pings, setPings] = useState<LivePing[]>([])
     const [countries, setCountries] = useState<Record<string, TrafficCountryPoint>>({})
     const [selectedCountry, setSelectedCountry] = useState<string>('NO')
-    const dragRef = useRef<{ x: number, y: number, viewBox: ViewBox } | null>(null)
+    const dragRef = useRef<{ x: number; y: number; viewBox: ViewBox } | null>(null)
     const frameRef = useRef<number>(0)
 
     useEffect(() => {
@@ -124,12 +123,12 @@ export default function TrafficMap({
             acc[iso] = {
                 iso,
                 count: (current?.count || 0) + 1,
-                lastSeen: Math.max(current?.lastSeen || 0, lastSeen),
+                lastSeen: Math.max(current?.lastSeen || 0, lastSeen)
             }
             return acc
         }, {})
 
-        setCountries((prev) => Object.keys(prev).length ? prev : hydratedCountries)
+        setCountries((prev) => (Object.keys(prev).length ? prev : hydratedCountries))
     }, [initialRecords])
 
     useEffect(() => {
@@ -177,9 +176,7 @@ export default function TrafficMap({
         function tick() {
             const now = Date.now()
             setPings((prev) => prev.filter((ping) => now - ping.startTime < PING_LIFETIME_MS))
-            setCountries((prev) => Object.fromEntries(
-                Object.entries(prev).filter(([, value]) => now - value.lastSeen < COUNTRY_EXPIRY_MS)
-            ))
+            setCountries((prev) => Object.fromEntries(Object.entries(prev).filter(([, value]) => now - value.lastSeen < COUNTRY_EXPIRY_MS)))
             frameRef.current = requestAnimationFrame(tick)
         }
 
@@ -187,58 +184,53 @@ export default function TrafficMap({
         return () => cancelAnimationFrame(frameRef.current)
     }, [])
 
-    const countryEntries = useMemo(
-        () => Object.values(countries).sort((a, b) => b.count - a.count),
-        [countries]
-    )
+    const countryEntries = useMemo(() => Object.values(countries).sort((a, b) => b.count - a.count), [countries])
     const selectedPoint = selectedCountry ? countries[selectedCountry] : null
     const selectedCoords = selectedCountry ? countryCentroids[selectedCountry] : null
     const selectedCapital = CAPITAL_MARKERS.find((marker) => marker.iso === selectedCountry)
     const totalTrackedRequests = countryEntries.reduce((sum, item) => sum + item.count, 0)
     const selectedRank = countryEntries.findIndex((entry) => entry.iso === selectedCountry) + 1
-    const selectedShare = selectedPoint && totalTrackedRequests
-        ? Math.round((selectedPoint.count / totalTrackedRequests) * 100)
-        : 0
+    const selectedShare = selectedPoint && totalTrackedRequests ? Math.round((selectedPoint.count / totalTrackedRequests) * 100) : 0
     const selectedRecords = useMemo(
-        () => initialRecords
-            .filter((record) => (
-                !selectedCountry
-                || (record as TrafficRecord & { country_iso?: string }).country_iso === selectedCountry
-            ))
-            .slice(0, 6),
+        () =>
+            initialRecords
+                .filter(
+                    (record) => !selectedCountry || (record as TrafficRecord & { country_iso?: string }).country_iso === selectedCountry
+                )
+                .slice(0, 6),
         [initialRecords, selectedCountry]
     )
 
-    const mapPaths = useMemo(() => mapData.features.map((feature, index) => {
-        let d = ''
+    const mapPaths = useMemo(
+        () =>
+            mapData.features.map((feature, index) => {
+                let d = ''
 
-        function drawRing(ring: number[][]) {
-            return ring.reduce((path, point, pointIndex) => {
-                const [x, y] = project([point[1], point[0]])
-                return `${path}${pointIndex === 0 ? 'M' : 'L'} ${x} ${y} `
-            }, '') + 'Z '
-        }
+                function drawRing(ring: number[][]) {
+                    return (
+                        ring.reduce((path, point, pointIndex) => {
+                            const [x, y] = project([point[1], point[0]])
+                            return `${path}${pointIndex === 0 ? 'M' : 'L'} ${x} ${y} `
+                        }, '') + 'Z '
+                    )
+                }
 
-        if (feature.geometry.type === 'Polygon') {
-            ;(feature.geometry.coordinates as number[][][]).forEach((ring) => {
-                d += drawRing(ring)
-            })
-        } else if (feature.geometry.type === 'MultiPolygon') {
-            ;(feature.geometry.coordinates as number[][][][]).forEach((polygon) => {
-                polygon.forEach((ring) => {
-                    d += drawRing(ring)
-                })
-            })
-        }
+                if (feature.geometry.type === 'Polygon') {
+                    ;(feature.geometry.coordinates as number[][][]).forEach((ring) => {
+                        d += drawRing(ring)
+                    })
+                } else if (feature.geometry.type === 'MultiPolygon') {
+                    ;(feature.geometry.coordinates as number[][][][]).forEach((polygon) => {
+                        polygon.forEach((ring) => {
+                            d += drawRing(ring)
+                        })
+                    })
+                }
 
-        return (
-            <path
-                key={index}
-                d={d}
-                className='fill-white/5 stroke-white/10 stroke-[0.6] transition-colors hover:fill-white/8'
-            />
-        )
-    }), [])
+                return <path key={index} d={d} className='fill-white/5 stroke-white/10 stroke-[0.6] transition-colors hover:fill-white/8' />
+            }),
+        []
+    )
 
     const strongestCountryCount = countryEntries[0]?.count || 1
 
@@ -268,11 +260,7 @@ export default function TrafficMap({
                 </div>
 
                 <div className='grid gap-3 border-b border-login-100/10 px-5 py-4 sm:grid-cols-2 xl:grid-cols-4'>
-                    <StatCard
-                        icon={<Globe2 className='h-4 w-4' />}
-                        label='Active Countries'
-                        value={String(countryEntries.length)}
-                    />
+                    <StatCard icon={<Globe2 className='h-4 w-4' />} label='Active Countries' value={String(countryEntries.length)} />
                     <StatCard
                         icon={<Activity className='h-4 w-4' />}
                         label='Tracked Requests'
@@ -325,14 +313,20 @@ export default function TrafficMap({
                             if (!dragRef.current) return
                             const scaleX = dragRef.current.viewBox.width / MAP_WIDTH
                             const scaleY = dragRef.current.viewBox.height / MAP_HEIGHT
-                            setViewBox(clampViewBox({
-                                ...dragRef.current.viewBox,
-                                x: dragRef.current.viewBox.x - ((event.clientX - dragRef.current.x) * scaleX),
-                                y: dragRef.current.viewBox.y - ((event.clientY - dragRef.current.y) * scaleY),
-                            }))
+                            setViewBox(
+                                clampViewBox({
+                                    ...dragRef.current.viewBox,
+                                    x: dragRef.current.viewBox.x - (event.clientX - dragRef.current.x) * scaleX,
+                                    y: dragRef.current.viewBox.y - (event.clientY - dragRef.current.y) * scaleY
+                                })
+                            )
                         }}
-                        onMouseUp={() => { dragRef.current = null }}
-                        onMouseLeave={() => { dragRef.current = null }}
+                        onMouseUp={() => {
+                            dragRef.current = null
+                        }}
+                        onMouseLeave={() => {
+                            dragRef.current = null
+                        }}
                         onWheel={(event) => {
                             event.preventDefault()
                             const rect = event.currentTarget.getBoundingClientRect()
@@ -365,9 +359,7 @@ export default function TrafficMap({
                                     <text
                                         x={x + 6}
                                         y={y - 6}
-                                        className={`text-[9px] font-medium ${
-                                            selected ? 'fill-login-50' : 'fill-login-200/80'
-                                        }`}
+                                        className={`text-[9px] font-medium ${selected ? 'fill-login-50' : 'fill-login-200/80'}`}
                                     >
                                         {marker.label}
                                     </text>
@@ -379,7 +371,7 @@ export default function TrafficMap({
                             const coords = countryCentroids[entry.iso]
                             if (!coords) return null
                             const [x, y] = project(coords)
-                            const radius = 4 + ((entry.count / strongestCountryCount) * 12)
+                            const radius = 4 + (entry.count / strongestCountryCount) * 12
                             const active = selectedCountry === entry.iso
 
                             return (
@@ -396,9 +388,11 @@ export default function TrafficMap({
                                         cx={x}
                                         cy={y}
                                         r={radius}
-                                        className={active
-                                            ? 'fill-login/30 stroke-login stroke-1'
-                                            : 'fill-amber-300/70 stroke-login-950/40 stroke-[1.5]'}
+                                        className={
+                                            active
+                                                ? 'fill-login/30 stroke-login stroke-1'
+                                                : 'fill-amber-300/70 stroke-login-950/40 stroke-[1.5]'
+                                        }
                                     />
                                     <text
                                         x={x}
@@ -417,17 +411,13 @@ export default function TrafficMap({
                             const [x2, y2] = project(ping.end)
                             const dx = x2 - x1
                             const dy = y2 - y1
-                            const dist = Math.sqrt((dx * dx) + (dy * dy))
+                            const dist = Math.sqrt(dx * dx + dy * dy)
                             const cx = (x1 + x2) / 2
-                            const cy = (y1 + y2) / 2 - (dist * 0.35)
+                            const cy = (y1 + y2) / 2 - dist * 0.35
                             const progress = (Date.now() - ping.startTime) / PING_LIFETIME_MS
                             const inverse = 1 - progress
-                            const px = (inverse * inverse * x1)
-                                + (2 * inverse * progress * cx)
-                                + (progress * progress * x2)
-                            const py = (inverse * inverse * y1)
-                                + (2 * inverse * progress * cy)
-                                + (progress * progress * y2)
+                            const px = inverse * inverse * x1 + 2 * inverse * progress * cx + progress * progress * x2
+                            const py = inverse * inverse * y1 + 2 * inverse * progress * cy + progress * progress * y2
 
                             return (
                                 <g key={ping.id}>
@@ -484,18 +474,14 @@ export default function TrafficMap({
                             <span className='font-semibold text-login-50'>{selectedRank || '-'}</span>
                         </div>
                         <div className='grid gap-2 sm:grid-cols-2'>
-                            <div
-                                className='rounded-xl border border-sky-400/20 bg-sky-500/10 px-3 py-3'
-                            >
+                            <div className='rounded-xl border border-sky-400/20 bg-sky-500/10 px-3 py-3'>
                                 <div className='mb-1 flex items-center gap-2 text-sky-200'>
                                     <MapPinned className='h-4 w-4' />
                                     <span className='text-xs font-medium uppercase tracking-[0.18em]'>Capital</span>
                                 </div>
                                 <div className='text-sm font-semibold text-login-50'>{selectedCapital?.label || 'Unknown'}</div>
                             </div>
-                            <div
-                                className='rounded-xl border border-amber-400/20 bg-amber-500/10 px-3 py-3'
-                            >
+                            <div className='rounded-xl border border-amber-400/20 bg-amber-500/10 px-3 py-3'>
                                 <div className='mb-1 flex items-center gap-2 text-amber-200'>
                                     <Route className='h-4 w-4' />
                                     <span className='text-xs font-medium uppercase tracking-[0.18em]'>Oslo Distance</span>
@@ -517,29 +503,31 @@ export default function TrafficMap({
 
                 <InsightCard title='Live Hotspots' icon={<Globe2 className='h-4 w-4 stroke-green-500' />}>
                     <div className='space-y-2'>
-                        {countryEntries.length ? countryEntries.slice(0, 8).map((entry) => (
-                            <button
-                                key={entry.iso}
-                                type='button'
-                                onClick={() => {
-                                    setSelectedCountry(entry.iso)
-                                    const coords = countryCentroids[entry.iso]
-                                    if (coords) setViewBox(getCountryFocusView(coords))
-                                }}
-                                className={`flex w-full items-center justify-between rounded-xl border px-3 py-2 text-left transition ${
-                                    selectedCountry === entry.iso
-                                        ? 'border-login/30 bg-login/10 text-login-50'
-                                        : 'border-login-100/10 bg-login-900/60 text-login-100 '
-                                            + 'hover:border-login-100/20 hover:bg-login-50/5'
-                                }`}
-                            >
-                                <div>
-                                    <div className='font-medium'>{entry.iso}</div>
-                                    <div className='text-xs text-login-200'>Updated {formatRelative(entry.lastSeen)}</div>
-                                </div>
-                                <div className='rounded-full bg-login-50/8 px-2.5 py-1 text-xs font-semibold'>{entry.count}</div>
-                            </button>
-                        )) : (
+                        {countryEntries.length ? (
+                            countryEntries.slice(0, 8).map((entry) => (
+                                <button
+                                    key={entry.iso}
+                                    type='button'
+                                    onClick={() => {
+                                        setSelectedCountry(entry.iso)
+                                        const coords = countryCentroids[entry.iso]
+                                        if (coords) setViewBox(getCountryFocusView(coords))
+                                    }}
+                                    className={`flex w-full items-center justify-between rounded-xl border px-3 py-2 text-left transition ${
+                                        selectedCountry === entry.iso
+                                            ? 'border-login/30 bg-login/10 text-login-50'
+                                            : 'border-login-100/10 bg-login-900/60 text-login-100 ' +
+                                              'hover:border-login-100/20 hover:bg-login-50/5'
+                                    }`}
+                                >
+                                    <div>
+                                        <div className='font-medium'>{entry.iso}</div>
+                                        <div className='text-xs text-login-200'>Updated {formatRelative(entry.lastSeen)}</div>
+                                    </div>
+                                    <div className='rounded-full bg-login-50/8 px-2.5 py-1 text-xs font-semibold'>{entry.count}</div>
+                                </button>
+                            ))
+                        ) : (
                             <EmptyCopy text='Country activity will populate as soon as live traffic arrives.' />
                         )}
                     </div>
@@ -553,20 +541,24 @@ export default function TrafficMap({
 
                 <InsightCard title='Recent Requests' icon={<Clock3 className='h-4 w-4 stroke-green-500' />}>
                     <div className='space-y-2'>
-                        {initialRecords.length ? selectedRecords.map((record) => (
-                            <div key={record.id} className='rounded-xl border border-login-100/10 bg-login-900/60 p-3'>
-                                <div className='flex items-center justify-between gap-3'>
-                                    <span className='text-sm font-medium text-login-50'>{record.method} {record.path}</span>
-                                    <span className={`rounded-full px-2 py-0.5 text-[11px] ${statusClasses(record.status)}`}>
-                                        {record.status}
-                                    </span>
+                        {initialRecords.length ? (
+                            selectedRecords.map((record) => (
+                                <div key={record.id} className='rounded-xl border border-login-100/10 bg-login-900/60 p-3'>
+                                    <div className='flex items-center justify-between gap-3'>
+                                        <span className='text-sm font-medium text-login-50'>
+                                            {record.method} {record.path}
+                                        </span>
+                                        <span className={`rounded-full px-2 py-0.5 text-[11px] ${statusClasses(record.status)}`}>
+                                            {record.status}
+                                        </span>
+                                    </div>
+                                    <div className='mt-2 flex items-center justify-between text-xs text-login-200'>
+                                        <span className='truncate'>{record.domain}</span>
+                                        <span>{record.request_time}ms</span>
+                                    </div>
                                 </div>
-                                <div className='mt-2 flex items-center justify-between text-xs text-login-200'>
-                                    <span className='truncate'>{record.domain}</span>
-                                    <span>{record.request_time}ms</span>
-                                </div>
-                            </div>
-                        )) : (
+                            ))
+                        ) : (
                             <EmptyCopy text='Recent requests will appear here once records are available.' />
                         )}
                     </div>
@@ -591,7 +583,7 @@ function applyTrafficBatch(
             next[iso] = {
                 iso,
                 count: (current?.count || 0) + item.count,
-                lastSeen: now,
+                lastSeen: now
             }
         })
         return next
@@ -616,7 +608,7 @@ function clampViewBox(next: ViewBox) {
         width,
         height,
         x: clamp(next.x, 0, MAP_WIDTH - width),
-        y: clamp(next.y, 0, MAP_HEIGHT - height),
+        y: clamp(next.y, 0, MAP_HEIGHT - height)
     }
 }
 
@@ -629,12 +621,12 @@ function zoomViewBox(current: ViewBox, factor: number, centerX: number, centerY:
     return clampViewBox({
         width,
         height,
-        x: centerX - (width * offsetX),
-        y: centerY - (height * offsetY),
+        x: centerX - width * offsetX,
+        y: centerY - height * offsetY
     })
 }
 
-function StatCard({ icon, label, value }: { icon: React.ReactNode, label: string, value: string }) {
+function StatCard({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
     return (
         <div className='rounded-xl border border-login-100/10 bg-login-900/60 p-4'>
             <div className='flex items-center justify-between text-login-200'>
@@ -646,7 +638,7 @@ function StatCard({ icon, label, value }: { icon: React.ReactNode, label: string
     )
 }
 
-function InsightCard({ children, icon, title }: { children: React.ReactNode, icon: React.ReactNode, title: string }) {
+function InsightCard({ children, icon, title }: { children: React.ReactNode; icon: React.ReactNode; title: string }) {
     return (
         <section className='rounded-2xl border border-login-100/10 bg-login-900/60 p-4 shadow-[0_20px_60px_rgba(0,0,0,0.18)]'>
             <div className='mb-3 flex items-center gap-3'>
@@ -658,25 +650,23 @@ function InsightCard({ children, icon, title }: { children: React.ReactNode, ico
     )
 }
 
-function SignalGroup({
-    entries,
-    title,
-    valueLabel,
-}: {
-    entries: TrafficMetricProps[]
-    title: string
-    valueLabel: string
-}) {
+function SignalGroup({ entries, title, valueLabel }: { entries: TrafficMetricProps[]; title: string; valueLabel: string }) {
     return (
         <div className='mb-4 last:mb-0'>
             <div className='mb-2 text-xs font-medium uppercase tracking-[0.18em] text-login-200'>{title}</div>
             <div className='space-y-2'>
-                {entries.length ? entries.slice(0, 4).map((entry) => (
-                    <div key={entry.key} className='rounded-xl border border-login-100/10 bg-login-900/60 px-3 py-2'>
-                        <div className='truncate text-sm font-medium text-login-50'>{entry.key}</div>
-                        <div className='mt-1 text-xs text-login-200'>{entry.count} {valueLabel}</div>
-                    </div>
-                )) : <EmptyCopy text={`No ${title.toLowerCase()} available yet.`} />}
+                {entries.length ? (
+                    entries.slice(0, 4).map((entry) => (
+                        <div key={entry.key} className='rounded-xl border border-login-100/10 bg-login-900/60 px-3 py-2'>
+                            <div className='truncate text-sm font-medium text-login-50'>{entry.key}</div>
+                            <div className='mt-1 text-xs text-login-200'>
+                                {entry.count} {valueLabel}
+                            </div>
+                        </div>
+                    ))
+                ) : (
+                    <EmptyCopy text={`No ${title.toLowerCase()} available yet.`} />
+                )}
             </div>
         </div>
     )
@@ -684,13 +674,11 @@ function SignalGroup({
 
 function EmptyCopy({ text }: { text: string }) {
     return (
-        <div className='rounded-xl border border-dashed border-login-100/10 bg-login-900/40 px-3 py-4 text-sm text-login-200'>
-            {text}
-        </div>
+        <div className='rounded-xl border border-dashed border-login-100/10 bg-login-900/40 px-3 py-4 text-sm text-login-200'>{text}</div>
     )
 }
 
-function ZoomButton({ label, onClick, wide = false }: { label: string, onClick: () => void, wide?: boolean }) {
+function ZoomButton({ label, onClick, wide = false }: { label: string; onClick: () => void; wide?: boolean }) {
     return (
         <button
             type='button'

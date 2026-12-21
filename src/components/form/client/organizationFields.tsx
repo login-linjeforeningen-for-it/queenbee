@@ -6,7 +6,10 @@ import postImage from '@utils/api/workerbee/images/postImage'
 import { useState } from 'react'
 import { toast, Button, Input, Textarea, Select } from 'uibee/components'
 
-export default function OrganizationFields({ defaultValues, defaultImages }: {
+export default function OrganizationFields({
+    defaultValues,
+    defaultImages
+}: {
     defaultValues?: GetOrganizationProps
     defaultImages: Option[]
 }) {
@@ -20,7 +23,7 @@ export default function OrganizationFields({ defaultValues, defaultImages }: {
         link_linkedin: defaultValues?.link_linkedin ?? '',
         link_facebook: defaultValues?.link_facebook ?? '',
         link_instagram: defaultValues?.link_instagram ?? '',
-        logo: defaultValues?.logo ?? '',
+        logo: defaultValues?.logo ?? ''
     })
 
     function example() {
@@ -30,12 +33,7 @@ export default function OrganizationFields({ defaultValues, defaultImages }: {
     return (
         <div className='grid lg:grid-cols-2 gap-x-8'>
             <div className='absolute top-0 right-0'>
-                <Button
-                    variant='secondary'
-                    text='Example'
-                    icon='+'
-                    onClick={example}
-                />
+                <Button variant='secondary' text='Example' icon='+' onClick={example} />
             </div>
             <Input
                 name='name_no'
@@ -45,7 +43,7 @@ export default function OrganizationFields({ defaultValues, defaultImages }: {
                 onChange={(e) =>
                     setFormValues({
                         ...formValues,
-                        name_no: e.target.value,
+                        name_no: e.target.value
                     })
                 }
                 required
@@ -58,7 +56,7 @@ export default function OrganizationFields({ defaultValues, defaultImages }: {
                 onChange={(e) =>
                     setFormValues({
                         ...formValues,
-                        name_en: e.target.value,
+                        name_en: e.target.value
                     })
                 }
                 required
@@ -71,7 +69,7 @@ export default function OrganizationFields({ defaultValues, defaultImages }: {
                 onChange={(e) =>
                     setFormValues({
                         ...formValues,
-                        description_no: e.target.value,
+                        description_no: e.target.value
                     })
                 }
                 required
@@ -84,7 +82,7 @@ export default function OrganizationFields({ defaultValues, defaultImages }: {
                 onChange={(e) =>
                     setFormValues({
                         ...formValues,
-                        description_en: e.target.value,
+                        description_en: e.target.value
                     })
                 }
                 required
@@ -98,7 +96,7 @@ export default function OrganizationFields({ defaultValues, defaultImages }: {
                 onChange={(e) =>
                     setFormValues({
                         ...formValues,
-                        link_homepage: e.target.value,
+                        link_homepage: e.target.value
                     })
                 }
                 className='col-span-2'
@@ -112,7 +110,7 @@ export default function OrganizationFields({ defaultValues, defaultImages }: {
                 onChange={(e) =>
                     setFormValues({
                         ...formValues,
-                        link_linkedin: e.target.value,
+                        link_linkedin: e.target.value
                     })
                 }
                 className='col-span-2'
@@ -125,7 +123,7 @@ export default function OrganizationFields({ defaultValues, defaultImages }: {
                 onChange={(e) =>
                     setFormValues({
                         ...formValues,
-                        link_facebook: e.target.value,
+                        link_facebook: e.target.value
                     })
                 }
                 className='col-span-2'
@@ -138,7 +136,7 @@ export default function OrganizationFields({ defaultValues, defaultImages }: {
                 onChange={(e) =>
                     setFormValues({
                         ...formValues,
-                        link_instagram: e.target.value,
+                        link_instagram: e.target.value
                     })
                 }
                 className='col-span-2'
@@ -151,14 +149,14 @@ export default function OrganizationFields({ defaultValues, defaultImages }: {
                         toast.error(result)
                     } else {
                         toast.success('Image uploaded successfully')
-                        const existingImage = images.find(img => img.value === result.name)
+                        const existingImage = images.find((img) => img.value === result.name)
                         if (!existingImage) {
                             setImages([
                                 ...images,
                                 {
                                     label: result.name,
                                     value: result.name,
-                                    image: `${config.url.cdn}/${result.image}`,
+                                    image: `${config.url.cdn}/${result.image}`
                                 }
                             ])
                         }
@@ -174,7 +172,7 @@ export default function OrganizationFields({ defaultValues, defaultImages }: {
                 onChange={(value) =>
                     setFormValues({
                         ...formValues,
-                        logo: String(value || ''),
+                        logo: String(value || '')
                     })
                 }
                 className='col-span-2'
@@ -187,22 +185,19 @@ const sampleOrganization = {
     shortname: 'Login',
     name_no: 'Login - Linjeforeningen for IT',
     name_en: 'Login - Student Organization for IT',
-    description_no:
-        `🎓 Login er linjeforeningen for IT- og teknologistudenter
+    description_no: `🎓 Login er linjeforeningen for IT- og teknologistudenter
         ved NTNU Gjøvik.  
 - Arrangerer sosiale og faglige aktiviteter  
 - Nettverksbygging med næringslivet  
 - Støtte til studenter gjennom semesteret`,
-    description_en:
-        `🎓 Login is the student organization for IT and technology
+    description_en: `🎓 Login is the student organization for IT and technology
         students at NTNU Gjøvik.  
 - Organizes social and academic events  
 - Networking opportunities with companies  
 - Student support throughout the semester`,
     link_homepage: 'https://login.no/',
-    link_linkedin:
-        'https://www.linkedin.com/company/login-student-organization/',
+    link_linkedin: 'https://www.linkedin.com/company/login-student-organization/',
     link_facebook: 'https://www.facebook.com/loginlinjeforeningen',
     link_instagram: 'https://www.instagram.com/loginlinjeforeningen/',
-    logo: 'tekkom_32.png',
+    logo: 'tekkom_32.png'
 }

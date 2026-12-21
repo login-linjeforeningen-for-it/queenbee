@@ -18,7 +18,9 @@
     font-weight: bold;
 }
 
-.markdown-preview h4, .markdown-preview h5, .markdown-preview h6 {
+.markdown-preview h4,
+.markdown-preview h5,
+.markdown-preview h6 {
     font-size: 0.8em;
     font-weight: bold;
 }

@@ -10,7 +10,7 @@ export default function usePageState({ initialData, refreshAction }: Pick<PageCl
         setIsRefreshing(true)
         const next = await refreshAction()
         const nextState = toPageState(next)
-        setPageState(prev => ({ data: nextState.data ?? prev.data, error: nextState.error }))
+        setPageState((prev) => ({ data: nextState.data ?? prev.data, error: nextState.error }))
         setIsRefreshing(false)
     }, [refreshAction])
 

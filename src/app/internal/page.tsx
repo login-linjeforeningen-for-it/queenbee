@@ -10,9 +10,11 @@ export default async function Page() {
         <div className='flex flex-col gap-8 pb-4'>
             <div className='flex flex-col gap-4'>
                 <h1 className='font-semibold text-lg'>Overview</h1>
-                {dashboard.error
-                    ? <Alert>Could not load the internal dashboard. {dashboard.error}</Alert>
-                    : <InternalStats statistics={dashboard.statistics} />}
+                {dashboard.error ? (
+                    <Alert>Could not load the internal dashboard. {dashboard.error}</Alert>
+                ) : (
+                    <InternalStats statistics={dashboard.statistics} />
+                )}
             </div>
             {!dashboard.error && <SystemStats initialDashboard={dashboard} />}
         </div>

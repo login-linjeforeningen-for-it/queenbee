@@ -39,23 +39,22 @@ async function apiRequest({ service, method, path, options, data }: APIRequestPr
     const Cookies = await cookies()
     const token = Cookies.get('access_token')?.value || ''
 
-    const url = service === 'bot'
-        ? tekkomBotApiUrl
-        : service === 'beekeeper'
-            ? beekeeperUrl
-            : baseUrl
+    const url = service === 'bot' ? tekkomBotApiUrl : service === 'beekeeper' ? beekeeperUrl : baseUrl
 
     const isFormData = data instanceof FormData
 
     const baseHeaders = {
         ...(isFormData ? {} : { 'Content-Type': 'application/json' }),
-        Authorization: `Bearer ${token}`,
+        Authorization: `Bearer ${token}`
     }
 
-    const headers = service === 'bot' ? {
-        ...baseHeaders,
-        btg: 'tekkom-bot'
-    } : baseHeaders
+    const headers =
+        service === 'bot'
+            ? {
+                  ...baseHeaders,
+                  btg: 'tekkom-bot'
+              }
+            : baseHeaders
 
     const timeoutMs = getTimeoutMs(service, method, path)
 
@@ -68,7 +67,7 @@ async function apiRequest({ service, method, path, options, data }: APIRequestPr
         ...options,
         cache: 'no-store' as RequestCache,
         signal: controller.signal,
-        body: data ? isFormData ? data : JSON.stringify(data) : undefined
+        body: data ? (isFormData ? data : JSON.stringify(data)) : undefined
     }
 
     try {
@@ -83,7 +82,6 @@ async function apiRequest({ service, method, path, options, data }: APIRequestPr
 
         const data = await response.json()
         return data
-
     } catch (error: unknown) {
         clearTimeout(timeoutId)
 
@@ -102,24 +100,38 @@ async function apiRequest({ service, method, path, options, data }: APIRequestPr
 
 export async function getWrapper({ service, path, options }: WrapperProps) {
     return await apiRequest({
-        service, method: 'GET', path, options
+        service,
+        method: 'GET',
+        path,
+        options
     })
 }
 
 export async function postWrapper({ service, path, data }: WrapperProps) {
     return await apiRequest({
-        method: 'POST', service, path, data
+        method: 'POST',
+        service,
+        path,
+        data
     })
 }
 
 export async function putWrapper({ service, path, options, data }: WrapperProps) {
     return await apiRequest({
-        service, method: 'PUT', path, options, data
+        service,
+        method: 'PUT',
+        path,
+        options,
+        data
     })
 }
 
 export async function deleteWrapper({ service, path, options, data }: WrapperProps) {
     return await apiRequest({
-        service, method: 'DELETE', path, options, data
+        service,
+        method: 'DELETE',
+        path,
+        options,
+        data
     })
 }

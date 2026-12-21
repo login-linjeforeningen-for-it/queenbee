@@ -18,26 +18,28 @@ export default function useRunScan({ notice, refresh, runScanAction, setPageStat
             return notice.setScanNotice({
                 tone: 'error',
                 title: 'Scan could not start',
-                dismissAt: null,
+                dismissAt: null
             })
         }
 
         notice.setScanNotice({
             tone: 'info',
             title: 'Scan started in the background',
-            dismissAt: null,
+            dismissAt: null
         })
-        startTransition(() => setPageState(prev => ({
-            ...prev,
-            data: prev.data
-                ? { ...prev.data, scanStatus: response.status }
-                : {
-                    generatedAt: null,
-                    imageCount: 0,
-                    images: [],
-                    scanStatus: response.status,
-                } as GetVulnerabilities
-        })))
+        startTransition(() =>
+            setPageState((prev) => ({
+                ...prev,
+                data: prev.data
+                    ? { ...prev.data, scanStatus: response.status }
+                    : ({
+                          generatedAt: null,
+                          imageCount: 0,
+                          images: [],
+                          scanStatus: response.status
+                      } as GetVulnerabilities)
+            }))
+        )
         await refresh()
     }
 }

@@ -248,5 +248,5 @@ export const countryCentroids: Record<string, [number, number]> = {
     YT: [-12.8333, 45.1667],
     ZA: [-29, 24],
     ZM: [-15, 30],
-    ZW: [-20, 30],
+    ZW: [-20, 30]
 }

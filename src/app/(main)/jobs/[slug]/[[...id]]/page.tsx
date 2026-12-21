@@ -12,24 +12,13 @@ export default async function Page({ params }: { params: Promise<{ slug: string;
         if (typeof job === 'object' && Object.keys(job).length > 0) {
             if (slug === 'create') {
                 return (
-                    <FormWrapper
-                        name='job'
-                        path='jobs'
-                        type='create'
-                        formAction={createJob}
-                    >
+                    <FormWrapper name='job' path='jobs' type='create' formAction={createJob}>
                         <JobForm defaultValues={job} />
                     </FormWrapper>
                 )
             } else if (slug === 'update') {
                 return (
-                    <FormWrapper
-                        name='job'
-                        path='jobs'
-                        type='update'
-                        id={id[0]}
-                        formAction={updateJob}
-                    >
+                    <FormWrapper name='job' path='jobs' type='update' id={id[0]} formAction={updateJob}>
                         <JobForm defaultValues={job} />
                     </FormWrapper>
                 )
@@ -37,12 +26,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string;
         }
     } else if (slug === 'create') {
         return (
-            <FormWrapper
-                name='job'
-                path='jobs'
-                type='create'
-                formAction={createJob}
-            >
+            <FormWrapper name='job' path='jobs' type='create' formAction={createJob}>
                 <JobForm />
             </FormWrapper>
         )

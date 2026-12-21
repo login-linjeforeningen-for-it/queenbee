@@ -19,19 +19,15 @@ export default function PageClient({ overview }: PageClientProps) {
 
         const visibleClusters = overview.clusters
             .map((cluster) => {
-                const databases = cluster.databases.filter((database) =>
-                    !(
-                        database.name === 'postgres'
-                        && database.sizeBytes < 10 * 1024 * 1024
-                        && database.tableCount === 0
-                    )
+                const databases = cluster.databases.filter(
+                    (database) => !(database.name === 'postgres' && database.sizeBytes < 10 * 1024 * 1024 && database.tableCount === 0)
                 )
 
                 return {
                     ...cluster,
                     databases,
                     databaseCount: databases.length,
-                    totalSizeBytes: databases.reduce((sum, database) => sum + database.sizeBytes, 0),
+                    totalSizeBytes: databases.reduce((sum, database) => sum + database.sizeBytes, 0)
                 }
             })
             .filter((cluster) => cluster.error || cluster.databases.length > 0)
@@ -42,7 +38,7 @@ export default function PageClient({ overview }: PageClientProps) {
             clusters: visibleClusters,
             databaseCount: visibleClusters.reduce((sum, cluster) => sum + cluster.databaseCount, 0),
             totalSizeBytes: visibleClusters.reduce((sum, cluster) => sum + cluster.totalSizeBytes, 0),
-            activeQueries: visibleClusters.reduce((sum, cluster) => sum + cluster.activeQueries, 0),
+            activeQueries: visibleClusters.reduce((sum, cluster) => sum + cluster.activeQueries, 0)
         }
     }, [overview])
 

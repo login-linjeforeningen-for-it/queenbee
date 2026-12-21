@@ -14,10 +14,10 @@ const examples = [
         description: '/notify title:Title of event to go to social topic description:Notification content topic:eSOCIAL'
     },
     {
-        text: 'Varsling med tittel "Overskrift" og innhold "Innholdet i varslingen" til alle som ønsker'
-            + ' varslinger for event 19 i tillegg til å bli redirecta til eventet:',
-        description: '/notify title:Overskrift description:Innholdet i varslingen '
-            + 'topic:n19 screen:19'
+        text:
+            'Varsling med tittel "Overskrift" og innhold "Innholdet i varslingen" til alle som ønsker' +
+            ' varslinger for event 19 i tillegg til å bli redirecta til eventet:',
+        description: '/notify title:Overskrift description:Innholdet i varslingen ' + 'topic:n19 screen:19'
     },
     {
         text: 'Varsling med tittel "Overskrift" og innhold "Innholdet i varslingen" til alle som ønsker varslinger for jobbannonse 2:',
@@ -30,7 +30,7 @@ const examples = [
     {
         text: 'Event hvor man kun ønsker varslinger mellom 3-7 dager før arrangementet starter:',
         description: '/notify title:Overskrift description:Innholdet i varslingen topic:n191w screen:19'
-    },
+    }
 ]
 
 export default function Examples() {
@@ -41,9 +41,7 @@ export default function Examples() {
                 {examples.map((example, i) => (
                     <li key={i} className='rounded-xl border border-white/5 bg-login-50/5 p-3'>
                         <p className='text-sm text-login-50'>{example.text}</p>
-                        <Code className='mt-2 block rounded-lg px-3 py-2'>
-                            {example.description}
-                        </Code>
+                        <Code className='mt-2 block rounded-lg px-3 py-2'>{example.description}</Code>
                     </li>
                 ))}
             </ul>

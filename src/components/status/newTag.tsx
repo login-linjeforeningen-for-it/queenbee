@@ -35,10 +35,7 @@ export default function NewTag({ display, setAddingTag, setRefresh }: NewTagProp
 
     return (
         <Modal isOpen={display} onClose={() => setAddingTag(false)} title='New Tag'>
-            <form
-                onSubmit={handleSubmit}
-                className='grid gap-4'
-            >
+            <form onSubmit={handleSubmit} className='grid gap-4'>
                 <div className='grid gap-1'>
                     <Input
                         name='name'
@@ -52,24 +49,13 @@ export default function NewTag({ display, setAddingTag, setRefresh }: NewTagProp
                 </div>
 
                 <div className='grid gap-1'>
-                    <Input
-                        name='color'
-                        label='Color'
-                        type='color'
-                        value={color}
-                        onChange={(e) => setColor(e.target.value)}
-                    />
+                    <Input name='color' label='Color' type='color' value={color} onChange={(e) => setColor(e.target.value)} />
                     <span className='text-sm text-white/50'>Selected color: {color}</span>
                     {error && <span className='text-sm text-red-500'>{error}</span>}
                 </div>
 
                 <div className='flex justify-end gap-2 pt-2'>
-                    <Button
-                        text='Cancel'
-                        variant='secondary'
-                        icon={<X className='w-5' />}
-                        onClick={() => setAddingTag(false)}
-                    />
+                    <Button text='Cancel' variant='secondary' icon={<X className='w-5' />} onClick={() => setAddingTag(false)} />
                     <Button type='submit' text='Create' icon='+' />
                 </div>
             </form>

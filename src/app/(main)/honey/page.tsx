@@ -5,11 +5,7 @@ import getHoneyList from '@utils/api/workerbee/honey/getList'
 import getHoneyServices from '@utils/api/workerbee/honey/getServices'
 import HoneyTabs from './tabs'
 
-const columns = [
-    { key: 'id' },
-    { key: 'language' },
-    { key: 'page' },
-]
+const columns = [{ key: 'id' }, { key: 'language' }, { key: 'page' }]
 
 async function deleteAction(id: string) {
     'use server'
@@ -19,12 +15,10 @@ async function deleteAction(id: string) {
 export default async function Page({ searchParams }: { searchParams: Promise<{ [key: string]: string | undefined }> }) {
     const filters = await searchParams
     const search = typeof filters.q === 'string' ? filters.q : ''
-    const offset = typeof filters.page === 'string' ? Number(filters.page)-1 : 0
+    const offset = typeof filters.page === 'string' ? Number(filters.page) - 1 : 0
     const limit = 14
     const orderBy = typeof filters.column === 'string' ? filters.column : 'id'
-    const sort = typeof filters.order === 'string' && (filters.order === 'asc' || filters.order === 'desc')
-        ? filters.order
-        : 'asc'
+    const sort = typeof filters.order === 'string' && (filters.order === 'asc' || filters.order === 'desc') ? filters.order : 'asc'
     const activeType = filters.type ?? 'beehive'
 
     const [honey, servicesResult] = await Promise.all([
@@ -34,13 +28,11 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ [
             limit,
             orderBy,
             sort,
-            service: activeType,
+            service: activeType
         }),
-        getHoneyServices(),
+        getHoneyServices()
     ])
-    const services = Array.isArray(servicesResult)
-        ? servicesResult
-        : []
+    const services = Array.isArray(servicesResult) ? servicesResult : []
 
     const { data, totalRows, error } = listResult(honey, 'honeys')
 

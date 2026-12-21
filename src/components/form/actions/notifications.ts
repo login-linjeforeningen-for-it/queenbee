@@ -11,7 +11,7 @@ export async function createNotification(_: FormState, formData: FormData): Prom
         const result = await postNotification({
             name: getRequiredString(formData, 'name'),
             message: getRequiredString(formData, 'message'),
-            webhook: getRequiredString(formData, 'webhook'),
+            webhook: getRequiredString(formData, 'webhook')
         })
         if (typeof result === 'string') return result
         return { success: true }
@@ -26,7 +26,7 @@ export async function updateNotification(_: FormState, formData: FormData): Prom
         const result = await putNotification(id, {
             name: getRequiredString(formData, 'name'),
             message: getRequiredString(formData, 'message'),
-            webhook: getRequiredString(formData, 'webhook'),
+            webhook: getRequiredString(formData, 'webhook')
         })
         if (typeof result === 'string') return result
         return { success: true }

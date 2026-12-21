@@ -4,21 +4,18 @@ import postRule from '@utils/api/workerbee/rules/postRule'
 import putRule from '@utils/api/workerbee/rules/putRule'
 import { getRequiredString } from '@utils/validate'
 
-type FormState =
-    | null
-    | string
+type FormState = null | string
 
 type PostFormState = FormState | PostRuleProps
 
 type PutFormState = FormState | PutRuleProps
 
-
 function extractRuleProps<T extends PostRuleProps | PutRuleProps>(formData: FormData): T {
     return {
-        name_en:        getRequiredString(formData, 'name_en'),
-        name_no:        getRequiredString(formData, 'name_no'),
+        name_en: getRequiredString(formData, 'name_en'),
+        name_no: getRequiredString(formData, 'name_no'),
         description_en: getRequiredString(formData, 'description_en'),
-        description_no: getRequiredString(formData, 'description_no'),
+        description_no: getRequiredString(formData, 'description_no')
     } as T
 }
 

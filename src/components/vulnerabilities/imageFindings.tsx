@@ -22,12 +22,8 @@ export default function ImageFindings({ image }: { image: ImageVulnerabilityRepo
     return (
         <div className='flex flex-col'>
             <div className='flex items-center justify-between gap-3 mb-2'>
-                <h3 className='text-xs font-semibold uppercase tracking-[0.15em] text-login-200'>
-                    Vulnerability Details
-                </h3>
-                <span className='text-xs font-medium text-login-100'>
-                    {image.vulnerabilities.length} findings
-                </span>
+                <h3 className='text-xs font-semibold uppercase tracking-[0.15em] text-login-200'>Vulnerability Details</h3>
+                <span className='text-xs font-medium text-login-100'>{image.vulnerabilities.length} findings</span>
             </div>
 
             <div className='flex-1 flex flex-col gap-2.5 overflow-y-auto pr-1 custom-scrollbar'>
@@ -36,12 +32,14 @@ export default function ImageFindings({ image }: { image: ImageVulnerabilityRepo
                         {detailNotes.map((result) => result.note).join(' ')}
                     </div>
                 ) : null}
-                {visibleFindings.length ? visibleFindings.map((vulnerability) => (
-                    <VulnerabilityCard
-                        key={`${image.image}-${vulnerability.id}-${vulnerability.packageName || 'pkg'}`}
-                        vulnerability={vulnerability}
-                    />
-                )) : (
+                {visibleFindings.length ? (
+                    visibleFindings.map((vulnerability) => (
+                        <VulnerabilityCard
+                            key={`${image.image}-${vulnerability.id}-${vulnerability.packageName || 'pkg'}`}
+                            vulnerability={vulnerability}
+                        />
+                    ))
+                ) : (
                     <div className='text-sm text-login-100 py-2'>
                         No per-vulnerability details are stored for this image yet. Run a new scan to populate them.
                     </div>

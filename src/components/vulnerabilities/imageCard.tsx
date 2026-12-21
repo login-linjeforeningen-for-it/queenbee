@@ -9,26 +9,23 @@ import { severityOrder } from './types'
 export default function ImageCard({
     image,
     isExpanded,
-    onToggle,
+    onToggle
 }: {
     image: ImageVulnerabilityReport
     isExpanded: boolean
     onToggle: () => void
 }) {
     const scanError = getDisplayScanError(image.scanError)
-    const subtitle = scanError
-        ? <span className='text-rose-300'>{scanError}</span>
-        : `${image.totalVulnerabilities} findings · ${new Date(image.scannedAt).toLocaleString('nb-NO')}`
+    const subtitle = scanError ? (
+        <span className='text-rose-300'>{scanError}</span>
+    ) : (
+        `${image.totalVulnerabilities} findings · ${new Date(image.scannedAt).toLocaleString('nb-NO')}`
+    )
 
     const trailing = (
         <>
             {severityOrder.map((severity) => (
-                <SeverityPill
-                    key={`${image.image}-${severity}`}
-                    severity={severity}
-                    count={image.severity[severity]}
-                    compact
-                />
+                <SeverityPill key={`${image.image}-${severity}`} severity={severity} count={image.severity[severity]} compact />
             ))}
         </>
     )

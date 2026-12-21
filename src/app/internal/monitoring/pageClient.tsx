@@ -23,10 +23,15 @@ export default function PageClient({
     services: serverServices,
     notifications,
     tags: serverTags,
-    error,
-}: { services: Service[], notifications: ServiceNotification[], tags: Tag[], error?: string }) {
+    error
+}: {
+    services: Service[]
+    notifications: ServiceNotification[]
+    tags: Tag[]
+    error?: string
+}) {
     const [services, setServices] = useState<Service[]>(serverServices)
-    const [tags, setTags] = useState<{ id: string, name: string }[]>(serverTags)
+    const [tags, setTags] = useState<{ id: string; name: string }[]>(serverTags)
     const [loadError, setLoadError] = useState(error)
     const [input, setInput] = useState('')
     const [stateFilter, setStateFilter] = useState<string[] | null>(null)
@@ -51,7 +56,7 @@ export default function PageClient({
 
     useEffect(() => {
         if (refresh) {
-            (async () => {
+            ;(async () => {
                 const response = await getServices()
                 if (Array.isArray(response)) {
                     setServices(response)
@@ -74,24 +79,24 @@ export default function PageClient({
 
     useEffect(() => {
         if (refreshTags) {
-            (async () => {
+            ;(async () => {
                 const response = await getTags()
                 if (Array.isArray(response)) setTags(response)
             })()
         }
     }, [refreshTags])
 
-    const filteredServices = services.filter(item => {
+    const filteredServices = services.filter((item) => {
         if (input && !item.name.toLowerCase().includes(input.toLowerCase())) return false
         if (stateFilter !== null && !stateFilter.includes(currentStatus(item))) return false
         if (selectedTags.length) {
-            if (!selectedTags.some(tf => item.tags.some(it => it.name === tf))) return false
+            if (!selectedTags.some((tf) => item.tags.some((it) => it.name === tf))) return false
         }
 
         return true
     })
 
-    const tableList = filteredServices.map(item => {
+    const tableList = filteredServices.map((item) => {
         return {
             system_table_id: item.id,
             name: item.name,
@@ -106,22 +111,27 @@ export default function PageClient({
             })(),
             history: (
                 <div className='flex gap-1 h-6 items-center'>
-                    {item.bars.slice(5, item.bars.length).map((bar, index) => {
-                        let barStat: 'up' | 'down' | 'maintenance' | 'pending' | null
-                        if (item.enabled && bar.status) barStat = 'up'
-                        else if (item.enabled && !bar.status && bar.expectedDown) barStat = 'maintenance'
-                        else if (item.enabled && !bar.status && item.maxConsecutiveFailures > 0) barStat = 'pending'
-                        else barStat = 'down'
-                        return <div
-                            key={index}
-                            className={`w-1 lg:w-1.5 h-full rounded-full cursor-crosshair hover:scale-110
+                    {item.bars
+                        .slice(5, item.bars.length)
+                        .map((bar, index) => {
+                            let barStat: 'up' | 'down' | 'maintenance' | 'pending' | null
+                            if (item.enabled && bar.status) barStat = 'up'
+                            else if (item.enabled && !bar.status && bar.expectedDown) barStat = 'maintenance'
+                            else if (item.enabled && !bar.status && item.maxConsecutiveFailures > 0) barStat = 'pending'
+                            else barStat = 'down'
+                            return (
+                                <div
+                                    key={index}
+                                    className={`w-1 lg:w-1.5 h-full rounded-full cursor-crosshair hover:scale-110
                                 ${barColor(bar, item.maxConsecutiveFailures, barStat)}`}
-                        />
-                    }).toReversed()}
+                                />
+                            )
+                        })
+                        .toReversed()}
                 </div>
             ),
             uptime: `${Number(item.uptime).toFixed(0)}%`,
-            tags: item.tags.map(t => t.name).join(', ') || '-',
+            tags: item.tags.map((t) => t.name).join(', ') || '-'
         }
     })
 
@@ -135,13 +145,9 @@ export default function PageClient({
     return (
         <div className='h-full overflow-y-auto lg:overflow-hidden! flex flex-col lg:flex-row! gap-4 relative'>
             <div className='lg:h-full lg:overflow-hidden flex flex-col gap-4 relative w-full'>
-                <NewTag
-                    display={addingTag}
-                    setAddingTag={setAddingTag}
-                    setRefresh={setRefreshTags}
-                />
+                <NewTag display={addingTag} setAddingTag={setAddingTag} setRefresh={setRefreshTags} />
 
-                {(adding || editing) ? (
+                {adding || editing ? (
                     <div className='flex-1 overflow-y-auto w-full'>
                         <div className='flex flex-col gap-4 md:px-16 md:py-4'>
                             <BackButton onClick={dashboard} />
@@ -193,20 +199,23 @@ export default function PageClient({
                             <ManagedTable
                                 data={tableList as unknown as Record<string, unknown>[]}
                                 columns={[
-                                    { key: 'name', render: (v) => (
-                                        <div className='block w-36 max-w-36 min-w-0 overflow-hidden' title={v as string}>
-                                            <Marquee
-                                                text={v as string}
-                                                className='w-full max-w-36'
-                                                innerClassName='font-medium text-white'
-                                            />
-                                        </div>
-                                    )},
+                                    {
+                                        key: 'name',
+                                        render: (v) => (
+                                            <div className='block w-36 max-w-36 min-w-0 overflow-hidden' title={v as string}>
+                                                <Marquee
+                                                    text={v as string}
+                                                    className='w-full max-w-36'
+                                                    innerClassName='font-medium text-white'
+                                                />
+                                            </div>
+                                        )
+                                    },
                                     { key: 'status', highlight: { up: 'green', down: 'red', maintenance: 'purple', pending: 'yellow' } },
                                     { key: 'cert' },
                                     { key: 'history' },
                                     { key: 'uptime' },
-                                    { key: 'tags' },
+                                    { key: 'tags' }
                                 ]}
                                 rawKeys={['history', 'cert']}
                                 idKey='system_table_id'

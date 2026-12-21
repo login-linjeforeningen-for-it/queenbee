@@ -22,7 +22,10 @@ export default function WebhookConfirm({ service, onClick }: WebhookConfirmProps
             <label className='block text-sm font-medium'>Send updates to</label>
             <h1
                 className='w-full rounded bg-login-50/5 px-3 py-2 flex gap-2 cursor-pointer text-login-100'
-                onClick={() => { setCopy(true); navigator.clipboard.writeText(copyText) }}
+                onClick={() => {
+                    setCopy(true)
+                    navigator.clipboard.writeText(copyText)
+                }}
             >
                 <Copy className={`w-5 text-login-50 ${copy && 'stroke-green-500'}`} />
                 {copyText}

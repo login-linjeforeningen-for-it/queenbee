@@ -4,14 +4,7 @@ import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { Boxes, Check, KeyRound, MessageSquare, UserMinus, UserPlus, X } from 'lucide-react'
 import { Alert, Badge, Button, Card, IconBubble, Modal, toast } from 'uibee/components'
-import {
-    AKTIV_GROUP,
-    COMMITTEE_GROUPS,
-    REMOVABLE_GROUPS,
-    ROLE_GROUPS,
-    expandRemoval,
-    withAktivOnAdd,
-} from '@utils/api/authentik/orgGroups'
+import { AKTIV_GROUP, COMMITTEE_GROUPS, REMOVABLE_GROUPS, ROLE_GROUPS, expandRemoval, withAktivOnAdd } from '@utils/api/authentik/orgGroups'
 import { addMember, removeMember, type MembershipResult } from '@utils/api/authentik/setMembership'
 
 type MembershipPanelProps = {
@@ -39,43 +32,45 @@ const EXTERNAL_ITEMS: ExternalItem[] = [
         label: '1Password',
         icon: KeyRound,
         add: 'Added the member to the relevant 1Password vaults.',
-        remove: 'Removed the member from every 1Password vault.',
+        remove: 'Removed the member from every 1Password vault.'
     },
     {
         id: 'discord',
         label: 'Discord role',
         icon: MessageSquare,
         add: 'Assigned the member their Discord roles.',
-        remove: 'Removed the member from their Discord roles.',
+        remove: 'Removed the member from their Discord roles.'
     },
     {
         id: 'other',
         label: 'Other non-SSO apps',
         icon: Boxes,
         add: 'Handled access to any other non-SSO apps the member uses.',
-        remove: 'Revoked access to any other non-SSO apps the member used.',
-    },
+        remove: 'Revoked access to any other non-SSO apps the member used.'
+    }
 ]
 
 const MANAGED_GROUPS = new Set(REMOVABLE_GROUPS)
 
 function firstFailure(results: MembershipResult[]): string[] {
-    return results.filter(result => !result.ok).map(result => result.group)
+    return results.filter((result) => !result.ok).map((result) => result.group)
 }
 
 function FieldLabel({ children }: { children: React.ReactNode }) {
     return <span className='text-sm font-medium text-login-50'>{children}</span>
 }
 
-function Stepper({ step, labels }: { step: number, labels: string[] }) {
+function Stepper({ step, labels }: { step: number; labels: string[] }) {
     return (
         <div className='flex items-center gap-2'>
             {labels.map((label, index) => (
                 <div key={label} className='flex items-center gap-2'>
-                    <span className={`
+                    <span
+                        className={`
                         flex h-6 w-6 items-center justify-center rounded-full text-xs font-semibold
                         ${index <= step ? 'bg-login text-login-900' : 'bg-login-600 text-login-200'}
-                    `}>
+                    `}
+                    >
                         {index + 1}
                     </span>
                     <span className={`text-xs ${index === step ? 'text-login-50' : 'text-login-200'}`}>{label}</span>
@@ -88,16 +83,18 @@ function Stepper({ step, labels }: { step: number, labels: string[] }) {
 
 function CheckBox({ checked }: { checked: boolean }) {
     return (
-        <span className={`
+        <span
+            className={`
             flex h-4 w-4 min-w-4 items-center justify-center rounded border transition-colors
             ${checked ? 'border-login bg-login text-login-900' : 'border-login-500'}
-        `}>
+        `}
+        >
             {checked && <Check className='h-3 w-3' />}
         </span>
     )
 }
 
-function RemovableChip({ label, busy, onRemove }: { label: string, busy: boolean, onRemove: () => void }) {
+function RemovableChip({ label, busy, onRemove }: { label: string; busy: boolean; onRemove: () => void }) {
     return (
         <span className='flex items-center gap-1 rounded-full bg-login/15 py-0.5 pl-2.5 pr-1 text-xs font-medium text-login'>
             {label}
@@ -117,7 +114,14 @@ function RemovableChip({ label, busy, onRemove }: { label: string, busy: boolean
     )
 }
 
-function ChipSection({ label, groups, empty, hint, busy, onRemove }: {
+function ChipSection({
+    label,
+    groups,
+    empty,
+    hint,
+    busy,
+    onRemove
+}: {
     label: string
     groups: string[]
     empty: string
@@ -132,7 +136,7 @@ function ChipSection({ label, groups, empty, hint, busy, onRemove }: {
                 <span className='text-sm text-login-200'>{empty}</span>
             ) : (
                 <div className='flex flex-wrap gap-1.5'>
-                    {groups.map(group => (
+                    {groups.map((group) => (
                         <RemovableChip key={group} label={group} busy={busy} onRemove={() => onRemove(group)} />
                     ))}
                 </div>
@@ -142,16 +146,18 @@ function ChipSection({ label, groups, empty, hint, busy, onRemove }: {
     )
 }
 
-function SelectTile({ label, checked, onClick }: { label: string, checked: boolean, onClick: () => void }) {
+function SelectTile({ label, checked, onClick }: { label: string; checked: boolean; onClick: () => void }) {
     return (
         <button
             type='button'
             onClick={onClick}
             className={`
                 flex items-center justify-between rounded-lg border px-3 py-2.5 text-left text-sm transition-colors
-                ${checked
-            ? 'border-login/60 bg-login/10 text-login-50'
-            : 'border-login-500/30 bg-login-500/50 text-login-200 hover:border-login-500'}
+                ${
+                    checked
+                        ? 'border-login/60 bg-login/10 text-login-50'
+                        : 'border-login-500/30 bg-login-500/50 text-login-200 hover:border-login-500'
+                }
             `}
         >
             {label}
@@ -162,11 +168,7 @@ function SelectTile({ label, checked, onClick }: { label: string, checked: boole
 
 // Gated checklist shared by both wizards. Every item must be ticked before the
 // flow can continue, so nobody forgets the manual, non-SSO access.
-function ExternalChecklist({ flow, checked, onToggle }: {
-    flow: Flow
-    checked: Set<string>
-    onToggle: (id: string) => void
-}) {
+function ExternalChecklist({ flow, checked, onToggle }: { flow: Flow; checked: Set<string>; onToggle: (id: string) => void }) {
     return (
         <div className='flex flex-col gap-3'>
             <p className='text-sm text-login-200'>
@@ -184,17 +186,13 @@ function ExternalChecklist({ flow, checked, onToggle }: {
                             onClick={() => onToggle(item.id)}
                             className={`
                                 flex items-center gap-3 rounded-lg border px-3 py-2.5 text-left transition-colors
-                                ${isChecked
-                            ? 'border-login/60 bg-login/10'
-                            : 'border-login-500/30 bg-login-500/50 hover:border-login-500'}
+                                ${isChecked ? 'border-login/60 bg-login/10' : 'border-login-500/30 bg-login-500/50 hover:border-login-500'}
                             `}
                         >
                             <IconBubble icon={item.icon} tone={isChecked ? 'orange' : 'slate'} size='sm' />
                             <span className='flex min-w-0 flex-1 flex-col'>
                                 <span className='text-sm font-medium text-login-50'>{item.label}</span>
-                                <span className='text-xs text-login-200'>
-                                    {flow === 'onboard' ? item.add : item.remove}
-                                </span>
+                                <span className='text-xs text-login-200'>{flow === 'onboard' ? item.add : item.remove}</span>
                             </span>
                             <CheckBox checked={isChecked} />
                         </button>
@@ -206,7 +204,12 @@ function ExternalChecklist({ flow, checked, onToggle }: {
     )
 }
 
-function SelectGroup({ label, options, selected, onToggle }: {
+function SelectGroup({
+    label,
+    options,
+    selected,
+    onToggle
+}: {
     label: string
     options: string[]
     selected: Set<string>
@@ -217,7 +220,7 @@ function SelectGroup({ label, options, selected, onToggle }: {
         <div className='flex flex-col gap-2'>
             <FieldLabel>{label}</FieldLabel>
             <div className='grid grid-cols-1 gap-2 sm:grid-cols-2'>
-                {options.map(group => (
+                {options.map((group) => (
                     <SelectTile key={group} label={group} checked={selected.has(group)} onClick={() => onToggle(group)} />
                 ))}
             </div>
@@ -227,7 +230,20 @@ function SelectGroup({ label, options, selected, onToggle }: {
 
 // One wizard drives both onboard and offboard: a stepper, the active step's
 // body, and a Back/Next footer that turns into the final action on the last step.
-function Wizard({ open, title, labels, step, setStep, steps, canAdvance, variant, finalLabel, onConfirm, onClose, busy }: {
+function Wizard({
+    open,
+    title,
+    labels,
+    step,
+    setStep,
+    steps,
+    canAdvance,
+    variant,
+    finalLabel,
+    onConfirm,
+    onClose,
+    busy
+}: {
     open: boolean
     title: string
     labels: string[]
@@ -274,9 +290,7 @@ function Wizard({ open, title, labels, step, setStep, steps, canAdvance, variant
 
 export default function MembershipPanel({ pk, name, groups }: MembershipPanelProps) {
     const router = useRouter()
-    const [membership, setMembership] = useState<Set<string>>(
-        () => new Set(groups.filter(group => MANAGED_GROUPS.has(group))),
-    )
+    const [membership, setMembership] = useState<Set<string>>(() => new Set(groups.filter((group) => MANAGED_GROUPS.has(group))))
     const [flow, setFlow] = useState<Flow | null>(null)
     const [step, setStep] = useState(0)
     const [selected, setSelected] = useState<Set<string>>(() => new Set())
@@ -285,17 +299,15 @@ export default function MembershipPanel({ pk, name, groups }: MembershipPanelPro
     const [, startTransition] = useTransition()
 
     const isAktiv = membership.has(AKTIV_GROUP)
-    const activeCommittees = COMMITTEE_GROUPS.filter(group => membership.has(group))
-    const availableCommittees = COMMITTEE_GROUPS.filter(group => !membership.has(group))
+    const activeCommittees = COMMITTEE_GROUPS.filter((group) => membership.has(group))
+    const availableCommittees = COMMITTEE_GROUPS.filter((group) => !membership.has(group))
     // Roles shown as removable chips: every managed group that is not a committee
     // or Aktiv (QueenBee, plus the remove-only board roles Styret and Nestleder).
-    const activeRoles = [...membership]
-        .filter(group => group !== AKTIV_GROUP && !COMMITTEE_GROUPS.includes(group))
-        .sort()
+    const activeRoles = [...membership].filter((group) => group !== AKTIV_GROUP && !COMMITTEE_GROUPS.includes(group)).sort()
     // Only these can be added during onboarding; board roles are remove-only.
-    const availableRoles = ROLE_GROUPS.filter(group => !membership.has(group))
+    const availableRoles = ROLE_GROUPS.filter((group) => !membership.has(group))
     const currentWritable = [...membership]
-    const checklistComplete = EXTERNAL_ITEMS.every(item => checklist.has(item.id))
+    const checklistComplete = EXTERNAL_ITEMS.every((item) => checklist.has(item.id))
 
     function closeFlow() {
         setFlow(null)
@@ -371,11 +383,11 @@ export default function MembershipPanel({ pk, name, groups }: MembershipPanelPro
 
     async function removeGroup(group: string) {
         const removed = expandRemoval(currentWritable, [group])
-        const next = new Set([...membership].filter(item => !removed.includes(item)))
+        const next = new Set([...membership].filter((item) => !removed.includes(item)))
         await run(() => removeMember(pk, [group]), next, `Removed from ${removed.join(', ')}`)
     }
 
-    const onboardAdditions = withAktivOnAdd([...selected]).filter(group => !membership.has(group))
+    const onboardAdditions = withAktivOnAdd([...selected]).filter((group) => !membership.has(group))
     const hasSomethingToAdd = availableCommittees.length > 0 || availableRoles.length > 0
 
     return (
@@ -448,9 +460,11 @@ export default function MembershipPanel({ pk, name, groups }: MembershipPanelPro
                     <div className='flex flex-col gap-3'>
                         <p className='text-sm text-login-200'>{name} will be added to:</p>
                         <div className='flex flex-wrap gap-1.5'>
-                            {onboardAdditions.map(group => <Badge key={group} text={group} variant='orange' />)}
+                            {onboardAdditions.map((group) => (
+                                <Badge key={group} text={group} variant='orange' />
+                            ))}
                         </div>
-                    </div>,
+                    </div>
                 ]}
             />
 
@@ -470,14 +484,16 @@ export default function MembershipPanel({ pk, name, groups }: MembershipPanelPro
                     <div className='flex flex-col gap-3'>
                         <p className='text-sm text-login-200'>{name} will be removed from:</p>
                         <div className='flex flex-wrap gap-1.5'>
-                            {currentWritable.map(group => <Badge key={group} text={group} variant='default' />)}
+                            {currentWritable.map((group) => (
+                                <Badge key={group} text={group} variant='default' />
+                            ))}
                         </div>
                     </div>,
                     <ExternalChecklist flow='offboard' checked={checklist} onToggle={toggleChecklist} />,
                     <Alert variant='warning'>
-                        Remove {name} from all managed groups? The account itself is not deactivated; this only
-                        clears Aktiv, committee and role membership.
-                    </Alert>,
+                        Remove {name} from all managed groups? The account itself is not deactivated; this only clears Aktiv, committee and
+                        role membership.
+                    </Alert>
                 ]}
             />
         </Card>

@@ -2,14 +2,9 @@
 
 import { getWrapper } from '@utils/apiWrapper'
 
-export default async function getLocations({
-    type,
-    search,
-    offset,
-    limit,
-    orderBy,
-    sort
-}: GetParamsProps = {}): Promise<GetLocationsProps | string> {
+export default async function getLocations({ type, search, offset, limit, orderBy, sort }: GetParamsProps = {}): Promise<
+    GetLocationsProps | string
+> {
     const queryParts = new URLSearchParams()
     if (type) {
         queryParts.append('type', type)

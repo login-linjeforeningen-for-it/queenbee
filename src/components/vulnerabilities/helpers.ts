@@ -11,7 +11,7 @@ export function getFallbackStatus(): GetVulnerabilities['scanStatus'] {
         totalImages: null,
         completedImages: 0,
         currentImage: null,
-        estimatedCompletionAt: null,
+        estimatedCompletionAt: null
     }
 }
 
@@ -33,8 +33,9 @@ export function impactScore(image: ImageVulnerabilityReport) {
 
 export function getScoutUpdateNotice(images: ImageVulnerabilityReport[]) {
     for (const image of images) {
-        const text = image.scannerResults.find(result => result.note)?.note
-            || image.scanError?.split('\n').find(line => line.includes('New version'))
+        const text =
+            image.scannerResults.find((result) => result.note)?.note ||
+            image.scanError?.split('\n').find((line) => line.includes('New version'))
         if (text) return text.trim()
     }
     return null
@@ -42,10 +43,11 @@ export function getScoutUpdateNotice(images: ImageVulnerabilityReport[]) {
 
 export function getDisplayScanError(scanError: string | null) {
     if (!scanError) return null
-    const lines = scanError.split('\n').map(line => line.trim()).filter(Boolean)
-    const realError = lines.filter(line => !line.includes('New version')
-        && !/^\.\.\./.test(line)
-        && !/^✓/.test(line))
+    const lines = scanError
+        .split('\n')
+        .map((line) => line.trim())
+        .filter(Boolean)
+    const realError = lines.filter((line) => !line.includes('New version') && !/^\.\.\./.test(line) && !/^✓/.test(line))
     return realError.length ? realError.join(' ') : null
 }
 

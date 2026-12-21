@@ -10,12 +10,5 @@ export default async function Home() {
         redirect('/dashboard')
     }
 
-    return (
-        <LoginPage
-            title='Queenbee'
-            description='Management System'
-            redirectPath={config.authPath.login}
-            version={config.version}
-        />
-    )
+    return <LoginPage title='Queenbee' description='Management System' redirectPath={config.authPath.login} version={config.version} />
 }

@@ -43,11 +43,13 @@ export default function CertificateDetails({ service }: { service: Service }) {
             <div className={boxStyle}>
                 <div className='flex justify-between'>
                     <h1 className='font-semibold'>Certificate</h1>
-                    {selfSigned
-                        ? <CircleAlert className='stroke-orange-500 w-5' />
-                        : daysTillExpiry < 30
-                            ? <CircleAlert className='stroke-yellow-500 w-5' />
-                            : <CheckCircle className='stroke-green-500 w-5' />}
+                    {selfSigned ? (
+                        <CircleAlert className='stroke-orange-500 w-5' />
+                    ) : daysTillExpiry < 30 ? (
+                        <CircleAlert className='stroke-yellow-500 w-5' />
+                    ) : (
+                        <CheckCircle className='stroke-green-500 w-5' />
+                    )}
                 </div>
 
                 <div className='grid grid-cols-2 gap-y-3 gap-x-6'>

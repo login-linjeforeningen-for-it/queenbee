@@ -8,22 +8,15 @@ async function deleteAction(id: string) {
     return await deleteAlbum(Number(id))
 }
 
-const columns = [
-    { key: 'id' },
-    { key: 'name_no' },
-    { key: 'year' },
-    { key: 'created_at' },
-]
+const columns = [{ key: 'id' }, { key: 'name_no' }, { key: 'year' }, { key: 'created_at' }]
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ [key: string]: string | undefined }> }) {
     const filters = await searchParams
     const search = typeof filters.q === 'string' ? filters.q : ''
-    const offset = typeof filters.page === 'string' ? Number(filters.page)-1 : 0
+    const offset = typeof filters.page === 'string' ? Number(filters.page) - 1 : 0
     const limit = 14
     const orderBy = typeof filters.column === 'string' ? filters.column : 'id'
-    const sort = typeof filters.order === 'string' && (filters.order === 'asc' || filters.order === 'desc')
-        ? filters.order
-        : 'asc'
+    const sort = typeof filters.order === 'string' && (filters.order === 'asc' || filters.order === 'desc') ? filters.order : 'asc'
 
     const albums = await getAlbums({
         search,
@@ -36,11 +29,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ [
     const { data, totalRows, error } = listResult(albums, 'albums')
 
     return (
-        <ListPage
-            title='Albums'
-            createText='New album'
-            createPath='albums/create'
-        >
+        <ListPage title='Albums' createText='New album' createPath='albums/create'>
             <ManagedTable
                 error={error}
                 data={data}

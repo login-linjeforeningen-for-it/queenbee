@@ -11,33 +11,23 @@ type ContentProps = {
     description: string
 }
 
-export default function Notification({
-    title,
-    description,
-    small,
-}: NotificationProps) {
+export default function Notification({ title, description, small }: NotificationProps) {
     if (!title.length) {
         return <></>
     }
 
-    const formattedTitle =
-        title.length > 60 ? `${title.slice(0, 60)}...` : title
-    const formattedDescription =
-        description.length > 120
-            ? `${description.slice(0, 120)}...`
-            : description
+    const formattedTitle = title.length > 60 ? `${title.slice(0, 60)}...` : title
+    const formattedDescription = description.length > 120 ? `${description.slice(0, 120)}...` : description
 
     if (small) {
         return (
-            <div className={`
+            <div
+                className={`
                     absolute w-76 p-2 px-3 rounded-lg
                     backdrop-blur-md bg-black/10 z-100
                 `}
             >
-                <Content
-                    title={formattedTitle}
-                    description={formattedDescription}
-                />
+                <Content title={formattedTitle} description={formattedDescription} />
             </div>
         )
     }
@@ -50,10 +40,7 @@ export default function Notification({
                 -translate-x-1/2 mt-21 -ml-9.5
             `}
         >
-            <Content
-                title={formattedTitle}
-                description={formattedDescription}
-            />
+            <Content title={formattedTitle} description={formattedDescription} />
         </div>
     )
 }
@@ -81,9 +68,7 @@ function Content({ title, description }: ContentProps) {
                     </h1>
                     <h1 className='text-login-200 text-xs'>nå</h1>
                 </div>
-                <p className='text-foreground/80 text-xs max-w-[96%]'>
-                    {description}
-                </p>
+                <p className='text-foreground/80 text-xs max-w-[96%]'>{description}</p>
             </div>
         </div>
     )

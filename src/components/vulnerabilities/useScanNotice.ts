@@ -19,13 +19,15 @@ export default function useScanNotice(scanStatus: GetVulnerabilities['scanStatus
 
     useEffect(() => {
         if (previousIsRunningRef.current && !scanStatus.isRunning) {
-            setScanNotice(scanStatus.lastError
-                ? { tone: 'error', title: 'Scan failed', message: '', dismissAt: null }
-                : {
-                    tone: 'success',
-                    title: 'Scan complete',
-                    dismissAt: Date.now() + 5000,
-                })
+            setScanNotice(
+                scanStatus.lastError
+                    ? { tone: 'error', title: 'Scan failed', message: '', dismissAt: null }
+                    : {
+                          tone: 'success',
+                          title: 'Scan complete',
+                          dismissAt: Date.now() + 5000
+                      }
+            )
         }
         previousIsRunningRef.current = scanStatus.isRunning
     }, [scanStatus.isRunning, scanStatus.lastError])

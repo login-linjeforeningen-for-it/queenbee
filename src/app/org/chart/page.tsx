@@ -2,7 +2,7 @@ import getOrgChart from '@utils/api/authentik/getOrgChart'
 import OrgCanvas from '@components/orgChart/orgCanvas'
 
 export const metadata = {
-    title: 'Org Chart · QueenBee',
+    title: 'Org Chart · QueenBee'
 }
 
 export default async function Page() {

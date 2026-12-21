@@ -12,10 +12,10 @@ export async function GET(req: NextRequest) {
 
         const response = await fetch(url, {
             headers: {
-                'Authorization': `Bearer ${token}`,
-                'Connection': 'keep-alive',
-                'Accept': 'text/event-stream',
-            },
+                Authorization: `Bearer ${token}`,
+                Connection: 'keep-alive',
+                Accept: 'text/event-stream'
+            }
         })
 
         if (!response.ok) {
@@ -26,8 +26,8 @@ export async function GET(req: NextRequest) {
             headers: {
                 'Content-Type': 'text/event-stream',
                 'Cache-Control': 'no-cache',
-                'Connection': 'keep-alive',
-            },
+                Connection: 'keep-alive'
+            }
         })
     } catch (error) {
         console.error(error)

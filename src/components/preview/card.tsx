@@ -82,28 +82,36 @@ function Component({ component, files, roles }: ComponentProps) {
                     className='bg-[#393a41] border border-[#44454c] rounded-lg p-4 flex flex-col gap-2 max-w-130'
                     style={{ borderLeft: accent === undefined ? undefined : `4px solid #${accent.toString(16).padStart(6, '0')}` }}
                 >
-                    {children.map((child, i) => <Component key={i} component={child} files={files} roles={roles} />)}
+                    {children.map((child, i) => (
+                        <Component key={i} component={child} files={files} roles={roles} />
+                    ))}
                 </div>
             )
         }
         case 10:
             return <Text content={component.content as string} roles={roles} />
         case 14:
-            return component.divider === false
-                ? <div className={component.spacing === 2 ? 'h-4' : 'h-1'} />
-                : <hr className={`border-[#4e505866] ${component.spacing === 2 ? 'my-2' : 'my-0.5'}`} />
+            return component.divider === false ? (
+                <div className={component.spacing === 2 ? 'h-4' : 'h-1'} />
+            ) : (
+                <hr className={`border-[#4e505866] ${component.spacing === 2 ? 'my-2' : 'my-0.5'}`} />
+            )
         case 12: {
             const items = component.items as { media: { url: string } }[]
             return (
                 <div className='grid gap-1 rounded-lg overflow-hidden'>
-                    {items.map((item, i) => <img key={i} src={files[item.media.url] ?? item.media.url} alt='' className='w-full' />)}
+                    {items.map((item, i) => (
+                        <img key={i} src={files[item.media.url] ?? item.media.url} alt='' className='w-full' />
+                    ))}
                 </div>
             )
         }
         case 1:
             return (
                 <div className='flex flex-wrap gap-2'>
-                    {children.map((child, i) => <Component key={i} component={child} files={files} roles={roles} />)}
+                    {children.map((child, i) => (
+                        <Component key={i} component={child} files={files} roles={roles} />
+                    ))}
                 </div>
             )
         case 2: {
@@ -120,17 +128,23 @@ function Component({ component, files, roles }: ComponentProps) {
             )
         }
         default:
-            return <>{children.map((child, i) => <Component key={i} component={child} files={files} roles={roles} />)}</>
+            return (
+                <>
+                    {children.map((child, i) => (
+                        <Component key={i} component={child} files={files} roles={roles} />
+                    ))}
+                </>
+            )
     }
 }
 
-function Text({ content, roles }: { content: string, roles: Role[] }) {
+function Text({ content, roles }: { content: string; roles: Role[] }) {
     const withRoles = content.replace(/<@&(\d+)>/g, (match, id) => {
-        const role = roles.find(r => r.value === id)
+        const role = roles.find((r) => r.value === id)
         return role ? `**@${role.label}**` : match
     })
 
-    const blocks: { small: boolean, text: string }[] = []
+    const blocks: { small: boolean; text: string }[] = []
     for (const line of withRoles.split('\n')) {
         const small = line.startsWith('-# ')
         const text = small ? line.slice(3) : line
@@ -145,11 +159,7 @@ function Text({ content, roles }: { content: string, roles: Role[] }) {
     return (
         <div>
             {blocks.map((block, i) => (
-                <Markdown
-                    key={i}
-                    markdown={block.text}
-                    className={block.small ? 'text-xs! text-[#949ba4]!' : ''}
-                />
+                <Markdown key={i} markdown={block.text} className={block.small ? 'text-xs! text-[#949ba4]!' : ''} />
             ))}
         </div>
     )

@@ -4,7 +4,7 @@ import { NextResponse } from 'next/server'
 export async function GET() {
     try {
         const response = await fetch(config.url.authentik, {
-            cache: 'no-store',
+            cache: 'no-store'
         })
 
         if (!response.ok) {
@@ -13,9 +13,6 @@ export async function GET() {
 
         return NextResponse.json({ ok: true })
     } catch (error) {
-        return NextResponse.json(
-            { ok: false, error: (error as Error).message },
-            { status: 503 }
-        )
+        return NextResponse.json({ ok: false, error: (error as Error).message }, { status: 503 })
     }
 }

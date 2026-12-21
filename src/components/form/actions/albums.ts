@@ -4,23 +4,20 @@ import postAlbum from '@utils/api/workerbee/albums/postAlbum'
 import putAlbum from '@utils/api/workerbee/albums/putAlbum'
 import { getOptionalNumber, getRequiredString } from '@utils/validate'
 
-type FormState =
-    | null
-    | string
+type FormState = null | string
 
-type PostFormState = FormState | PostAlbumProps & { id: number }
+type PostFormState = FormState | (PostAlbumProps & { id: number })
 
 type PutFormState = FormState | PutAlbumProps
 
-
 function extractAlbumProps<T extends PostAlbumProps | PutAlbumProps>(formData: FormData): T {
     return {
-        name_en:        getRequiredString(formData, 'name_en'),
-        name_no:        getRequiredString(formData, 'name_no'),
+        name_en: getRequiredString(formData, 'name_en'),
+        name_no: getRequiredString(formData, 'name_no'),
         description_en: getRequiredString(formData, 'description_en'),
         description_no: getRequiredString(formData, 'description_no'),
-        year:           getOptionalNumber(formData, 'year'),
-        event_id:       getOptionalNumber(formData, 'event_id'),
+        year: getOptionalNumber(formData, 'year'),
+        event_id: getOptionalNumber(formData, 'event_id')
     } as T
 }
 

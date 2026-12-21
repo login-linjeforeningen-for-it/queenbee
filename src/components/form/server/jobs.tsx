@@ -12,41 +12,37 @@ export default async function JobForm({ defaultValues }: { defaultValues?: GetJo
         getTypes(),
         getImages('jobs'),
         getRoles(),
-        getChannels(),
+        getChannels()
     ])
     const organizations = typeof organizationsResponse !== 'string' ? organizationsResponse : []
     const organizationsOptions = Array.isArray(organizations)
         ? organizations.map((organization) => ({
-            label: organization.name_en,
-            value: organization.id,
-            nameNo: organization.name_no,
-        }))
+              label: organization.name_en,
+              value: organization.id,
+              nameNo: organization.name_no
+          }))
         : []
 
     const jobTypes = typeof jobTypesResponse !== 'string' ? jobTypesResponse.job_types : []
     const jobTypesOptions = Array.isArray(jobTypes)
         ? jobTypes.map((type) => ({
-            label: type.name_en,
-            value: type.id,
-            nameNo: type.name_no,
-        }))
+              label: type.name_en,
+              value: type.id,
+              nameNo: type.name_no
+          }))
         : []
 
     const images = Array.isArray(imagesResponse)
         ? imagesResponse.map((image) => ({
-            label: image,
-            value: image,
-            image: `${config.url.cdn}/img/jobs/${image}`,
-        }))
+              label: image,
+              value: image,
+              image: `${config.url.cdn}/img/jobs/${image}`
+          }))
         : []
 
-    const roles = Array.isArray(rolesResponse)
-        ? rolesResponse.map((role) => ({ label: role.name, value: role.id, color: role.color }))
-        : []
+    const roles = Array.isArray(rolesResponse) ? rolesResponse.map((role) => ({ label: role.name, value: role.id, color: role.color })) : []
 
-    const channels = Array.isArray(channelsResponse)
-        ? channelsResponse.map((channel) => ({ label: channel.name, value: channel.id }))
-        : []
+    const channels = Array.isArray(channelsResponse) ? channelsResponse.map((channel) => ({ label: channel.name, value: channel.id })) : []
 
     return (
         <JobFields

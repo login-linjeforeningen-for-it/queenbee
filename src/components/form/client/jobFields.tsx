@@ -18,8 +18,8 @@ export default function JobFields({
     roles
 }: {
     defaultValues?: GetJobProps
-    organizations: { label: string; value: number, nameNo: string }[]
-    applicationTypes: { label: string; value: number, nameNo: string }[]
+    organizations: { label: string; value: number; nameNo: string }[]
+    applicationTypes: { label: string; value: number; nameNo: string }[]
     defaultImages: Option[]
     channels: Channel[]
     roles: Role[]
@@ -44,7 +44,7 @@ export default function JobFields({
         highlight: defaultValues?.highlight,
         expire_date: defaultValues?.time_expire?.split('T')[0] || '',
         expire_time: toLocalTimeString(defaultValues?.time_expire) || '',
-        application_url: defaultValues?.application_url,
+        application_url: defaultValues?.application_url
     })
 
     function example() {
@@ -64,30 +64,27 @@ export default function JobFields({
         formValues.expire_date ? formatDate(formValues.expire_date) + ' ' + formValues.expire_time : ''
     }\n`
     const applicationNo = `**Søknad:** ${formValues.application_url || ''}\n`
-    const organizationNo = `**Organisasjon:** ${organizations.find(org => org.value === Number(formValues.organization))?.nameNo || ''}\n`
-    const applicationTypeNo = `**Søknadstype:** ${applicationTypes.find(type => type.value === formValues.job_type_id)?.nameNo || ''}\n`
+    const organizationNo = `**Organisasjon:** ${organizations.find((org) => org.value === Number(formValues.organization))?.nameNo || ''}\n`
+    const applicationTypeNo = `**Søknadstype:** ${applicationTypes.find((type) => type.value === formValues.job_type_id)?.nameNo || ''}\n`
     const citiesEn = `**Cities:** ${formValues.cities?.join(', ') || ''}\n`
     const deadlineEn = `**Application Deadline:** ${
         formValues.expire_date ? formatDate(formValues.expire_date) + ' ' + formValues.expire_time : ''
     }\n`
     const applicationEn = `**Apply:** ${formValues.application_url || ''}\n`
-    const organizationEn = `**Organization:** ${organizations.find(org => org.value === Number(formValues.organization))?.label || ''}\n`
-    const applicationTypeEn = `**Application Type:** ${applicationTypes.find(type => type.value === formValues.job_type_id)?.label || ''}\n`
+    const organizationEn = `**Organization:** ${organizations.find((org) => org.value === Number(formValues.organization))?.label || ''}\n`
+    const applicationTypeEn = `**Application Type:** ${applicationTypes.find((type) => type.value === formValues.job_type_id)?.label || ''}\n`
 
     const announcementDescriptionNo = `${formValues.description_long_no}\n\n${organizationNo}${
-        applicationTypeNo}${citiesNo}${deadlineNo}${applicationNo}`
+        applicationTypeNo
+    }${citiesNo}${deadlineNo}${applicationNo}`
     const announcementDescriptionEn = `${formValues.description_long_en}\n\n${organizationEn}${
-        applicationTypeEn}${citiesEn}${deadlineEn}${applicationEn}`
+        applicationTypeEn
+    }${citiesEn}${deadlineEn}${applicationEn}`
 
     return (
         <div className='grid lg:grid-cols-2 gap-x-8'>
             <div className='absolute top-0 right-0'>
-                <Button
-                    variant='secondary'
-                    text='Example'
-                    icon='+'
-                    onClick={example}
-                />
+                <Button variant='secondary' text='Example' icon='+' onClick={example} />
             </div>
             <Input
                 name='title_no'
@@ -97,7 +94,7 @@ export default function JobFields({
                 onChange={(e) =>
                     setFormValues({
                         ...formValues,
-                        title_no: e.target.value,
+                        title_no: e.target.value
                     })
                 }
                 required
@@ -110,7 +107,7 @@ export default function JobFields({
                 onChange={(e) =>
                     setFormValues({
                         ...formValues,
-                        title_en: e.target.value,
+                        title_en: e.target.value
                     })
                 }
                 required
@@ -123,7 +120,7 @@ export default function JobFields({
                 onChange={(e) =>
                     setFormValues({
                         ...formValues,
-                        position_title_no: e.target.value,
+                        position_title_no: e.target.value
                     })
                 }
                 required
@@ -136,7 +133,7 @@ export default function JobFields({
                 onChange={(e) =>
                     setFormValues({
                         ...formValues,
-                        position_title_en: e.target.value,
+                        position_title_en: e.target.value
                     })
                 }
                 required
@@ -149,7 +146,7 @@ export default function JobFields({
                 onChange={(e) =>
                     setFormValues({
                         ...formValues,
-                        description_short_no: e.target.value,
+                        description_short_no: e.target.value
                     })
                 }
                 required
@@ -162,7 +159,7 @@ export default function JobFields({
                 onChange={(e) =>
                     setFormValues({
                         ...formValues,
-                        description_short_en: e.target.value,
+                        description_short_en: e.target.value
                     })
                 }
                 required
@@ -175,7 +172,7 @@ export default function JobFields({
                 onChange={(e) =>
                     setFormValues({
                         ...formValues,
-                        description_long_no: e.target.value,
+                        description_long_no: e.target.value
                     })
                 }
                 required
@@ -188,7 +185,7 @@ export default function JobFields({
                 onChange={(e) =>
                     setFormValues({
                         ...formValues,
-                        description_long_en: e.target.value,
+                        description_long_en: e.target.value
                     })
                 }
                 required
@@ -201,7 +198,7 @@ export default function JobFields({
                 onChange={(value) =>
                     setFormValues({
                         ...formValues,
-                        organization: value as string,
+                        organization: value as string
                     })
                 }
                 required
@@ -213,7 +210,7 @@ export default function JobFields({
                 onChange={(input) =>
                     setFormValues({
                         ...formValues,
-                        cities: input,
+                        cities: input
                     })
                 }
             />
@@ -225,7 +222,7 @@ export default function JobFields({
                 onChange={(value) =>
                     setFormValues({
                         ...formValues,
-                        job_type_id: Number(value),
+                        job_type_id: Number(value)
                     })
                 }
                 required
@@ -237,7 +234,7 @@ export default function JobFields({
                 onChange={(input) =>
                     setFormValues({
                         ...formValues,
-                        skills: input,
+                        skills: input
                     })
                 }
             />
@@ -250,7 +247,7 @@ export default function JobFields({
                     onChange={(e) =>
                         setFormValues({
                             ...formValues,
-                            publish_date: e.target.value,
+                            publish_date: e.target.value
                         })
                     }
                     required
@@ -263,7 +260,7 @@ export default function JobFields({
                     onChange={(e) =>
                         setFormValues({
                             ...formValues,
-                            publish_time: e.target.value,
+                            publish_time: e.target.value
                         })
                     }
                     required
@@ -276,7 +273,7 @@ export default function JobFields({
                 onChange={(e) =>
                     setFormValues({
                         ...formValues,
-                        highlight: e.target.checked,
+                        highlight: e.target.checked
                     })
                 }
             />
@@ -289,7 +286,7 @@ export default function JobFields({
                     onChange={(e) =>
                         setFormValues({
                             ...formValues,
-                            expire_date: e.target.value,
+                            expire_date: e.target.value
                         })
                     }
                     required
@@ -302,7 +299,7 @@ export default function JobFields({
                     onChange={(e) =>
                         setFormValues({
                             ...formValues,
-                            expire_time: e.target.value,
+                            expire_time: e.target.value
                         })
                     }
                     required
@@ -317,7 +314,7 @@ export default function JobFields({
                 onChange={(e) =>
                     setFormValues({
                         ...formValues,
-                        application_url: e.target.value,
+                        application_url: e.target.value
                     })
                 }
                 className='col-span-2'
@@ -331,14 +328,14 @@ export default function JobFields({
                         toast.error(result)
                     } else {
                         toast.success('Image uploaded successfully')
-                        const existingImage = images.find(img => img.value === result.name)
+                        const existingImage = images.find((img) => img.value === result.name)
                         if (!existingImage) {
                             setImages([
                                 ...images,
                                 {
                                     label: result.name,
                                     value: result.name,
-                                    image: `${config.url.cdn}/${result.image}`,
+                                    image: `${config.url.cdn}/${result.image}`
                                 }
                             ])
                         }
@@ -354,7 +351,7 @@ export default function JobFields({
                 onChange={(value) =>
                     setFormValues({
                         ...formValues,
-                        banner_image: value as string,
+                        banner_image: value as string
                     })
                 }
                 className='col-span-2'
@@ -368,7 +365,7 @@ export default function JobFields({
                     descriptionNo: announcementDescriptionNo,
                     descriptionEn: announcementDescriptionEn,
                     publishDate: formValues.publish_date,
-                    publishTime: formValues.publish_time,
+                    publishTime: formValues.publish_time
                 }}
             />
         </div>
@@ -380,10 +377,8 @@ const sampleJob = {
     title_en: 'UI Designer',
     position_title_no: 'UI-designer hos Login',
     position_title_en: 'UI Designer at Login',
-    description_short_no:
-        'Design og forbedre brukeropplevelsen for Login sitt digitale innhold.',
-    description_short_en:
-        'Design and improve the user experience for Login’s digital content.',
+    description_short_no: 'Design og forbedre brukeropplevelsen for Login sitt digitale innhold.',
+    description_short_en: 'Design and improve the user experience for Login’s digital content.',
     description_long_no: `🎨 Som UI-designer hos Login vil du:
 - Lage intuitive og attraktive grensesnitt for nettside og app
 - Samarbeide tett med markedsføring og arrangementsteam
@@ -402,5 +397,5 @@ const sampleJob = {
     highlight: true,
     expire_date: fallBackDate('one month').split('T')[0],
     expire_time: '23:59',
-    application_url: 'https://login.no/jobs',
+    application_url: 'https://login.no/jobs'
 }

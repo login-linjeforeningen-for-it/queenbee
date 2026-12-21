@@ -24,9 +24,7 @@ export default function ListPage({ title, aside, toolbar, createText, createPath
                     {createPath && <Button text={createText} icon='+' path={createPath} className='ml-auto h-10' />}
                 </div>
             </div>
-            <div className='flex-1 flex flex-col overflow-hidden'>
-                {children}
-            </div>
+            <div className='flex-1 flex flex-col overflow-hidden'>{children}</div>
         </div>
     )
 }

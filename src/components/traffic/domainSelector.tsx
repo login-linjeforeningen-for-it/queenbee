@@ -13,10 +13,7 @@ export default function DomainSelector({ domains, selectedDomain }: DomainSelect
     const router = useRouter()
     const [value, setValue] = useState(selectedDomain || '')
 
-    const domainOptions = [
-        { value: '', label: 'All Domains' },
-        ...domains.map(domain => ({ value: domain, label: domain }))
-    ]
+    const domainOptions = [{ value: '', label: 'All Domains' }, ...domains.map((domain) => ({ value: domain, label: domain }))]
 
     function handleChange(newValue: string | number | null) {
         const domain = newValue ? newValue.toString() : ''

@@ -45,7 +45,7 @@ const emptyForm: NewService = {
     maxConsecutiveFailures: 0,
     port: 22,
     note: '',
-    enabled: true,
+    enabled: true
 }
 
 function editInitialForm(service: Service): NewService {
@@ -61,7 +61,7 @@ function editInitialForm(service: Service): NewService {
         port: service.port || 22,
         maxConsecutiveFailures: 0,
         note: 'Loading...',
-        enabled: true,
+        enabled: true
     }
 }
 
@@ -71,16 +71,14 @@ export default function ServiceForm(props: ServiceFormProps) {
     const service = isEdit ? props.service : null
     const serviceId = service?.id ?? null
 
-    const copyText = isEdit
-        ? `${config.beekeeper.api}/${config.beekeeper.status.services.post}/${serviceId}`
-        : ''
+    const copyText = isEdit ? `${config.beekeeper.api}/${config.beekeeper.status.services.post}/${serviceId}` : ''
     const { condition: copy, setCondition: setCopy } = useClearStateAfter({ timeout: 500 })
 
     const [error, setError] = useState<string | null>(null)
     const [createdService, setCreatedService] = useState<Service | null>(null)
     const [form, setForm] = useState<NewService>(isEdit ? editInitialForm(service!) : emptyForm)
 
-    function updateField<K extends keyof typeof form>(key: K, value: typeof form[K]) {
+    function updateField<K extends keyof typeof form>(key: K, value: (typeof form)[K]) {
         setForm((prev) => ({ ...prev, [key]: value }))
     }
 
@@ -89,10 +87,15 @@ export default function ServiceForm(props: ServiceFormProps) {
     }
 
     function isValid() {
-        if (!form.name || !form.type || (form.type === 'fetch' && !form.url) ||
-            !form.interval || form.maxConsecutiveFailures === null ||
+        if (
+            !form.name ||
+            !form.type ||
+            (form.type === 'fetch' && !form.url) ||
+            !form.interval ||
+            form.maxConsecutiveFailures === null ||
             (form.type === 'tcp' && !form.port)
-        ) return false
+        )
+            return false
         return true
     }
 
@@ -170,7 +173,7 @@ export default function ServiceForm(props: ServiceFormProps) {
                 note: response.note,
                 tags: response.tags,
                 type: response.type as MonitoredServiceType,
-                url: response.url,
+                url: response.url
             }))
         })()
     }, [serviceId])
@@ -181,9 +184,7 @@ export default function ServiceForm(props: ServiceFormProps) {
 
     return (
         <div className='w-full'>
-            <h1 className='font-semibold text-lg'>
-                {isEdit ? `Edit ${service!.name}` : 'New service'}
-            </h1>
+            <h1 className='font-semibold text-lg'>{isEdit ? `Edit ${service!.name}` : 'New service'}</h1>
 
             <form onSubmit={handleSubmit} className='flex flex-col gap-6 mt-6'>
                 <div className='grid grid-cols-2 gap-x-8'>
@@ -205,7 +206,7 @@ export default function ServiceForm(props: ServiceFormProps) {
                                 options={[
                                     { value: 'fetch', label: 'Fetch' },
                                     { value: 'post', label: 'Post' },
-                                    { value: 'tcp', label: 'TCP' },
+                                    { value: 'tcp', label: 'TCP' }
                                 ]}
                             />
                         </div>
@@ -228,11 +229,12 @@ export default function ServiceForm(props: ServiceFormProps) {
                 {/* POST: copy webhook URL (edit only, create shows it post-submit via WebhookConfirm) */}
                 {isEdit && form.type === 'post' && (
                     <div>
-                        <div className='mb-1 text-[10px] font-semibold uppercase tracking-wider text-login-300'>
-                            Send updates to
-                        </div>
+                        <div className='mb-1 text-[10px] font-semibold uppercase tracking-wider text-login-300'>Send updates to</div>
                         <div
-                            onClick={() => { setCopy(true); navigator.clipboard.writeText(copyText) }}
+                            onClick={() => {
+                                setCopy(true)
+                                navigator.clipboard.writeText(copyText)
+                            }}
                             className='flex cursor-pointer items-center gap-2 rounded bg-login-50/5
                                 px-3 py-2 text-sm text-login-50 hover:bg-login-50/10'
                         >
@@ -288,12 +290,7 @@ export default function ServiceForm(props: ServiceFormProps) {
                     />
                 </div>
 
-                <Textarea
-                    name='note'
-                    label='Note'
-                    value={form.note || ''}
-                    onChange={(e) => updateField('note', e.target.value)}
-                />
+                <Textarea name='note' label='Note' value={form.note || ''} onChange={(e) => updateField('note', e.target.value)} />
 
                 <div>
                     <div className='mb-3 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-login-300'>
@@ -301,12 +298,27 @@ export default function ServiceForm(props: ServiceFormProps) {
                         Options
                     </div>
                     <div className='space-y-2'>
-                        <Switch name='expectedDown' label='Expected down' checked={form.expectedDown}
-                            onChange={(e) => updateField('expectedDown', e.target.checked)} switchOnly />
-                        <Switch name='upsideDown' label='Upside down' checked={form.upsideDown}
-                            onChange={(e) => updateField('upsideDown', e.target.checked)} switchOnly />
-                        <Switch name='enabled' label='Enabled' checked={form.enabled}
-                            onChange={(e) => updateField('enabled', e.target.checked)} switchOnly />
+                        <Switch
+                            name='expectedDown'
+                            label='Expected down'
+                            checked={form.expectedDown}
+                            onChange={(e) => updateField('expectedDown', e.target.checked)}
+                            switchOnly
+                        />
+                        <Switch
+                            name='upsideDown'
+                            label='Upside down'
+                            checked={form.upsideDown}
+                            onChange={(e) => updateField('upsideDown', e.target.checked)}
+                            switchOnly
+                        />
+                        <Switch
+                            name='enabled'
+                            label='Enabled'
+                            checked={form.enabled}
+                            onChange={(e) => updateField('enabled', e.target.checked)}
+                            switchOnly
+                        />
                     </div>
                 </div>
 
@@ -323,10 +335,7 @@ export default function ServiceForm(props: ServiceFormProps) {
                             name='notification'
                             value={form.notification || ''}
                             onChange={(val) => updateField('notification', val as string)}
-                            options={[
-                                { value: '', label: 'None' },
-                                ...notifications.map((n) => ({ value: String(n.id), label: n.name })),
-                            ]}
+                            options={[{ value: '', label: 'None' }, ...notifications.map((n) => ({ value: String(n.id), label: n.name }))]}
                         />
                     </div>
                     {!notifications.length && (
@@ -334,14 +343,13 @@ export default function ServiceForm(props: ServiceFormProps) {
                             No notifications set up, no alert will be sent if this goes down.{' '}
                             <Link href='/internal/monitoring/notifications/create' className='text-login-400 hover:text-login-300'>
                                 Add one
-                            </Link>.
+                            </Link>
+                            .
                         </p>
                     )}
                 </div>
 
-                {error && (
-                    <p className='rounded-lg border border-red-500/20 bg-red-500/8 p-3 text-sm text-red-300'>{error}</p>
-                )}
+                {error && <p className='rounded-lg border border-red-500/20 bg-red-500/8 p-3 text-sm text-red-300'>{error}</p>}
 
                 <div className={isEdit ? 'flex items-center justify-between' : ''}>
                     <Button

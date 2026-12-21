@@ -8,7 +8,7 @@ export async function GET(req: NextRequest) {
             path: query ? `docker/logs?${query}` : 'docker/logs',
             service: 'beekeeper',
             options: {
-                cache: 'no-store',
+                cache: 'no-store'
             }
         })
 
@@ -18,8 +18,11 @@ export async function GET(req: NextRequest) {
 
         return Response.json(response)
     } catch (error) {
-        return Response.json({
-            error: error instanceof Error ? error.message : 'Failed to proxy logs'
-        }, { status: 500 })
+        return Response.json(
+            {
+                error: error instanceof Error ? error.message : 'Failed to proxy logs'
+            },
+            { status: 500 }
+        )
     }
 }

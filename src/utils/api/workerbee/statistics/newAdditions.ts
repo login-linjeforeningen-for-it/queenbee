@@ -6,7 +6,7 @@ type APIProps = {
     limit?: number
 }
 
-export default async function getStatisticsNewAdditions({limit}: APIProps): Promise<GetStatisticsNewAdditionsProps | string> {
+export default async function getStatisticsNewAdditions({ limit }: APIProps): Promise<GetStatisticsNewAdditionsProps | string> {
     const queryParts = new URLSearchParams()
 
     if (limit) {

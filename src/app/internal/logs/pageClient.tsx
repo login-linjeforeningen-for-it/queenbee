@@ -54,7 +54,7 @@ const EMPTY_LOGS_PAYLOAD: LogsPayload = {
     checkedAt: '',
     filters: { level: DEFAULT_LOG_LEVEL, tail: DEFAULT_TAIL },
     totalContainers: 0,
-    containers: [],
+    containers: []
 }
 
 function formatRelativeTime(timestamp: string | null) {
@@ -91,21 +91,31 @@ function getLatestEntryTimestamp(entries: LogEntry[]) {
 
 function getSourceTone(sourceType: LogContainer['sourceType']) {
     switch (sourceType) {
-        case 'deployment': return 'border-cyan-500/20 bg-cyan-500/10 text-cyan-200'
-        case 'journal': return 'border-violet-500/20 bg-violet-500/10 text-violet-200'
-        case 'file': return 'border-emerald-500/20 bg-emerald-500/10 text-emerald-200'
-        case 'history': return 'border-amber-500/20 bg-amber-500/10 text-amber-200'
-        default: return 'border-login-100/10 bg-login-50/5 text-login-100'
+        case 'deployment':
+            return 'border-cyan-500/20 bg-cyan-500/10 text-cyan-200'
+        case 'journal':
+            return 'border-violet-500/20 bg-violet-500/10 text-violet-200'
+        case 'file':
+            return 'border-emerald-500/20 bg-emerald-500/10 text-emerald-200'
+        case 'history':
+            return 'border-amber-500/20 bg-amber-500/10 text-amber-200'
+        default:
+            return 'border-login-100/10 bg-login-50/5 text-login-100'
     }
 }
 
 function formatSourceType(sourceType: LogContainer['sourceType']) {
     switch (sourceType) {
-        case 'deployment': return 'Deploy'
-        case 'journal': return 'Journal'
-        case 'file': return 'File'
-        case 'history': return 'History'
-        default: return 'Container'
+        case 'deployment':
+            return 'Deploy'
+        case 'journal':
+            return 'Journal'
+        case 'file':
+            return 'File'
+        case 'history':
+            return 'History'
+        default:
+            return 'Container'
     }
 }
 
@@ -120,20 +130,19 @@ export default function LogsPageClient({ initialData }: { initialData?: LogsPayl
     const [error, setError] = useState<string | null>(null)
     const [viewMode, setViewMode] = useState<ViewMode>('compact')
     const [expandedServices, setExpandedServices] = useState<Record<string, boolean>>({})
-    const [hashTarget, setHashTarget] = useState(() =>
-        typeof window === 'undefined' ? null : parseLogsHash(window.location.hash)
-    )
+    const [hashTarget, setHashTarget] = useState(() => (typeof window === 'undefined' ? null : parseLogsHash(window.location.hash)))
 
-    const serviceOptions = useMemo(() =>
-        Array.from(new Set(data.containers.map(c => c.service))).sort((a, b) => a.localeCompare(b))
-    , [data.containers])
+    const serviceOptions = useMemo(
+        () => Array.from(new Set(data.containers.map((c) => c.service))).sort((a, b) => a.localeCompare(b)),
+        [data.containers]
+    )
 
     const groupedServices = useMemo<ServiceGroup[]>(() => {
         const groups = new Map<string, ServiceGroup>()
         data.containers.forEach((container) => {
             const normalized = {
                 ...container,
-                entries: [...container.entries].sort((l, r) => getTimestampMs(r.timestamp) - getTimestampMs(l.timestamp)),
+                entries: [...container.entries].sort((l, r) => getTimestampMs(r.timestamp) - getTimestampMs(l.timestamp))
             }
             const existing = groups.get(container.service)
             if (existing) {
@@ -144,26 +153,28 @@ export default function LogsPageClient({ initialData }: { initialData?: LogsPayl
             groups.set(normalized.service, { service: normalized.service, matchedLines: normalized.matchedLines, sources: [normalized] })
         })
         return Array.from(groups.values())
-            .sort((l, r) =>
-                Math.max(...r.sources.map(s => getLatestEntryTimestamp(s.entries)))
-                - Math.max(...l.sources.map(s => getLatestEntryTimestamp(s.entries)))
-                || r.matchedLines - l.matchedLines
-                || l.service.localeCompare(r.service)
+            .sort(
+                (l, r) =>
+                    Math.max(...r.sources.map((s) => getLatestEntryTimestamp(s.entries))) -
+                        Math.max(...l.sources.map((s) => getLatestEntryTimestamp(s.entries))) ||
+                    r.matchedLines - l.matchedLines ||
+                    l.service.localeCompare(r.service)
             )
-            .map(group => ({
+            .map((group) => ({
                 ...group,
-                sources: group.sources.sort((l, r) =>
-                    getLatestEntryTimestamp(r.entries) - getLatestEntryTimestamp(l.entries)
-                    || r.matchedLines - l.matchedLines
-                    || l.name.localeCompare(r.name)
-                ),
+                sources: group.sources.sort(
+                    (l, r) =>
+                        getLatestEntryTimestamp(r.entries) - getLatestEntryTimestamp(l.entries) ||
+                        r.matchedLines - l.matchedLines ||
+                        l.name.localeCompare(r.name)
+                )
             }))
     }, [data.containers])
 
     const summary = useMemo(() => {
         const totalEntries = data.containers.reduce((sum, item) => sum + item.matchedLines, 0)
         const topService = groupedServices[0] || null
-        const hostSources = data.containers.filter(item => item.sourceType !== 'container').length
+        const hostSources = data.containers.filter((item) => item.sourceType !== 'container').length
         return { totalEntries, topService, hostSources }
     }, [data, groupedServices])
 
@@ -172,7 +183,7 @@ export default function LogsPageClient({ initialData }: { initialData?: LogsPayl
     }
 
     function toggleContainer(serviceName: string) {
-        setExpandedServices(prev => ({ ...prev, [serviceName]: !prev[serviceName] }))
+        setExpandedServices((prev) => ({ ...prev, [serviceName]: !prev[serviceName] }))
     }
 
     async function refresh(nextService = service, nextSearch = search, nextLevel = level) {
@@ -200,7 +211,9 @@ export default function LogsPageClient({ initialData }: { initialData?: LogsPayl
 
     useEffect(() => {
         if (!live) return
-        const timer = setInterval(() => { void refresh() }, 5000)
+        const timer = setInterval(() => {
+            void refresh()
+        }, 5000)
         return () => clearInterval(timer)
     }, [live, service, search, level])
 
@@ -214,9 +227,9 @@ export default function LogsPageClient({ initialData }: { initialData?: LogsPayl
 
     useEffect(() => {
         if (!hashTarget) return
-        const targetSource = data.containers.find(c => c.id === hashTarget.sourceId)
+        const targetSource = data.containers.find((c) => c.id === hashTarget.sourceId)
         if (!targetSource) return
-        setExpandedServices(prev => ({ ...prev, [targetSource.service]: true }))
+        setExpandedServices((prev) => ({ ...prev, [targetSource.service]: true }))
         const targetElementId = hashTarget.entryFingerprint
             ? `log-entry-${targetSource.id}-${hashTarget.entryFingerprint}`
             : `log-source-${targetSource.id}`
@@ -242,18 +255,8 @@ export default function LogsPageClient({ initialData }: { initialData?: LogsPayl
                     icon={TerminalSquare}
                     tone='orange'
                 />
-                <StatCard
-                    label='Noisiest service'
-                    value={summary.topService?.service || 'Quiet'}
-                    icon={ServerCrash}
-                    tone='amber'
-                />
-                <StatCard
-                    label='Extra sources'
-                    value={String(summary.hostSources)}
-                    icon={Layers3}
-                    tone='violet'
-                />
+                <StatCard label='Noisiest service' value={summary.topService?.service || 'Quiet'} icon={ServerCrash} tone='amber' />
+                <StatCard label='Extra sources' value={String(summary.hostSources)} icon={Layers3} tone='violet' />
             </div>
 
             <div className='flex-none flex flex-wrap items-center gap-3 py-3'>
@@ -266,7 +269,7 @@ export default function LogsPageClient({ initialData }: { initialData?: LogsPayl
                             setService(next)
                             void refresh(next, search, level)
                         }}
-                        options={serviceOptions.map(s => ({ value: s, label: s }))}
+                        options={serviceOptions.map((s) => ({ value: s, label: s }))}
                         placeholder='All services'
                     />
                 </div>
@@ -275,7 +278,9 @@ export default function LogsPageClient({ initialData }: { initialData?: LogsPayl
                         name='search'
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
-                        onKeyDown={(e) => { if (e.key === 'Enter') void refresh(service, search, level) }}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter') void refresh(service, search, level)
+                        }}
                         placeholder='Search log text'
                         icon={<Search className='w-5 h-5' />}
                     />
@@ -354,8 +359,10 @@ export default function LogsPageClient({ initialData }: { initialData?: LogsPayl
                                                 <div className='min-w-0 flex-1'>
                                                     <div className='flex flex-wrap items-center gap-2'>
                                                         <span className='font-semibold text-login-50'>{container.name}</span>
-                                                        <span className={`rounded-full border px-2 py-0.5 text-[10px]
-                                                            font-semibold uppercase tracking-wider ${getSourceTone(container.sourceType)}`}>
+                                                        <span
+                                                            className={`rounded-full border px-2 py-0.5 text-[10px]
+                                                            font-semibold uppercase tracking-wider ${getSourceTone(container.sourceType)}`}
+                                                        >
                                                             {formatSourceType(container.sourceType)}
                                                         </span>
                                                     </div>
@@ -379,9 +386,9 @@ export default function LogsPageClient({ initialData }: { initialData?: LogsPayl
                                                         >
                                                             {entry.timestamp
                                                                 ? [
-                                                                    formatExactTime(entry.timestamp),
-                                                                    formatRelativeTime(entry.timestamp),
-                                                                ].join(' · ')
+                                                                      formatExactTime(entry.timestamp),
+                                                                      formatRelativeTime(entry.timestamp)
+                                                                  ].join(' · ')
                                                                 : 'Timestamp unavailable'}
                                                         </time>
                                                         <div className='min-w-0'>
@@ -390,12 +397,16 @@ export default function LogsPageClient({ initialData }: { initialData?: LogsPayl
                                                             </div>
                                                             {entry.raw !== entry.message && (
                                                                 <details className='mt-1 text-login-300'>
-                                                                    <summary className='cursor-pointer select-none text-[10px]
-                                                                        uppercase tracking-wide'>
+                                                                    <summary
+                                                                        className='cursor-pointer select-none text-[10px]
+                                                                        uppercase tracking-wide'
+                                                                    >
                                                                         Raw details
                                                                     </summary>
-                                                                    <pre className='mt-1 max-w-full overflow-x-auto whitespace-pre-wrap
-                                                                        break-words text-[11px] text-login-200'>
+                                                                    <pre
+                                                                        className='mt-1 max-w-full overflow-x-auto whitespace-pre-wrap
+                                                                        break-words text-[11px] text-login-200'
+                                                                    >
                                                                         {entry.raw}
                                                                     </pre>
                                                                 </details>

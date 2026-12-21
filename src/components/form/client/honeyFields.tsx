@@ -8,7 +8,7 @@ export default function HoneyFields({ defaultValues }: { defaultValues?: GetHone
         service: defaultValues?.service,
         page: defaultValues?.page,
         language: defaultValues?.language,
-        text: defaultValues?.text ? JSON.stringify(JSON.parse(defaultValues.text as unknown as string), null, 4) : '',
+        text: defaultValues?.text ? JSON.stringify(JSON.parse(defaultValues.text as unknown as string), null, 4) : ''
     })
 
     function example() {
@@ -21,12 +21,7 @@ export default function HoneyFields({ defaultValues }: { defaultValues?: GetHone
     return (
         <div className='grid grid-cols-1'>
             <div className='absolute top-0 right-0'>
-                <Button
-                    variant='secondary'
-                    text='Example'
-                    icon='+'
-                    onClick={example}
-                />
+                <Button variant='secondary' text='Example' icon='+' onClick={example} />
             </div>
             <Input
                 name='page'
@@ -36,7 +31,7 @@ export default function HoneyFields({ defaultValues }: { defaultValues?: GetHone
                 onChange={(e) =>
                     setFormValues({
                         ...formValues,
-                        page: e.target.value,
+                        page: e.target.value
                     })
                 }
                 required
@@ -49,7 +44,7 @@ export default function HoneyFields({ defaultValues }: { defaultValues?: GetHone
                 onChange={(e) =>
                     setFormValues({
                         ...formValues,
-                        service: e.target.value,
+                        service: e.target.value
                     })
                 }
                 required
@@ -65,7 +60,7 @@ export default function HoneyFields({ defaultValues }: { defaultValues?: GetHone
                 onChange={(value) =>
                     setFormValues({
                         ...formValues,
-                        language: value as string,
+                        language: value as string
                     })
                 }
                 required
@@ -78,7 +73,7 @@ export default function HoneyFields({ defaultValues }: { defaultValues?: GetHone
                 onChange={(e) =>
                     setFormValues({
                         ...formValues,
-                        text: e.target.value,
+                        text: e.target.value
                     })
                 }
                 required
@@ -93,6 +88,6 @@ const sampleHoney = {
     language: 'en',
     text: {
         title: 'Albums',
-        description: 'Discover our collection of albums featuring our events.',
-    },
+        description: 'Discover our collection of albums featuring our events.'
+    }
 }

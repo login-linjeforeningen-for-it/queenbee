@@ -14,14 +14,14 @@ export async function authentikApiWrapper({ path, token, method = 'GET', body }:
 
     const headers = {
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`,
+        Authorization: `Bearer ${token}`
     }
 
     const options: RequestInit = {
         method,
         headers,
         signal: AbortSignal.timeout(3000),
-        ...(body !== undefined && { body: JSON.stringify(body) }),
+        ...(body !== undefined && { body: JSON.stringify(body) })
     }
 
     try {

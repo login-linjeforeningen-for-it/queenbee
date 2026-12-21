@@ -22,12 +22,7 @@ export default function ServiceStatus({ service, onEdit }: ServiceStatusProps) {
                 <div className='flex items-center gap-3'>
                     <CertificateStatus service={service} />
                     {onEdit ? (
-                        <Button
-                            text='Edit'
-                            icon={<Edit className='h-4 w-4' />}
-                            variant='secondary'
-                            onClick={() => onEdit(service)}
-                        />
+                        <Button text='Edit' icon={<Edit className='h-4 w-4' />} variant='secondary' onClick={() => onEdit(service)} />
                     ) : null}
                 </div>
             </div>
@@ -66,28 +61,30 @@ export default function ServiceStatus({ service, onEdit }: ServiceStatusProps) {
             </div>
 
             <ManagedTable
-                data={service.bars.map((bar, index) => {
-                    let status: 'up' | 'down' | 'maintenance' | 'pending'
-                    if (service.enabled && bar.status) {
-                        status = 'up'
-                    } else if (service.enabled && !bar.status && bar.expectedDown) {
-                        status = 'maintenance'
-                    } else if (service.enabled && !bar.status && service.maxConsecutiveFailures > 0) {
-                        let pendingFailed = 0
-                        for (let i = 0; i < Math.min(service.maxConsecutiveFailures, service.bars.length); i++) {
-                            if (!service.bars[i].status) pendingFailed++
+                data={
+                    service.bars.map((bar, index) => {
+                        let status: 'up' | 'down' | 'maintenance' | 'pending'
+                        if (service.enabled && bar.status) {
+                            status = 'up'
+                        } else if (service.enabled && !bar.status && bar.expectedDown) {
+                            status = 'maintenance'
+                        } else if (service.enabled && !bar.status && service.maxConsecutiveFailures > 0) {
+                            let pendingFailed = 0
+                            for (let i = 0; i < Math.min(service.maxConsecutiveFailures, service.bars.length); i++) {
+                                if (!service.bars[i].status) pendingFailed++
+                            }
+                            status = pendingFailed < service.maxConsecutiveFailures ? 'pending' : 'down'
+                        } else {
+                            status = 'down'
                         }
-                        status = pendingFailed < service.maxConsecutiveFailures ? 'pending' : 'down'
-                    } else {
-                        status = 'down'
-                    }
-                    return { _id: String(index), name: service.name, status, time: smallDate(bar.timestamp), message: bar.note }
-                }) as unknown as Record<string, unknown>[]}
+                        return { _id: String(index), name: service.name, status, time: smallDate(bar.timestamp), message: bar.note }
+                    }) as unknown as Record<string, unknown>[]
+                }
                 columns={[
                     { key: 'name' },
                     { key: 'status', highlight: { up: 'green', down: 'red', maintenance: 'purple', pending: 'yellow' } },
                     { key: 'time' },
-                    { key: 'message' },
+                    { key: 'message' }
                 ]}
                 idKey='_id'
                 hidePagination

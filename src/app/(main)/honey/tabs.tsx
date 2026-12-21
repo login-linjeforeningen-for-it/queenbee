@@ -20,16 +20,14 @@ export default function HoneyTabs({ services, activeType }: HoneyTabsProps) {
         router.push(`${pathname}?${params.toString()}`)
     }
 
-    const tabs = services.map(s => ({
+    const tabs = services.map((s) => ({
         id: s,
         label: `${s[0].toUpperCase()}${s.slice(1)}`
     }))
 
     return (
-        <Tabs
-            tabs={tabs}
-            activeTab={activeType}
-            onTabChange={handleTabChange}
-        >{null}</Tabs>
+        <Tabs tabs={tabs} activeTab={activeType} onTabChange={handleTabChange}>
+            {null}
+        </Tabs>
     )
 }

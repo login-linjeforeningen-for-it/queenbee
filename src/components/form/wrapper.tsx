@@ -15,16 +15,7 @@ type FormWrapperProps = {
     customRedirect?: string
 }
 
-export default function FormWrapper({
-    name,
-    path,
-    type,
-    id,
-    formAction,
-    children,
-    customRedirect,
-}: FormWrapperProps) {
-
+export default function FormWrapper({ name, path, type, id, formAction, children, customRedirect }: FormWrapperProps) {
     return (
         <div className='w-full flex flex-col gap-4 pb-8'>
             <BackButton pushURL={path ? `/${path}` : undefined} />
@@ -32,13 +23,7 @@ export default function FormWrapper({
                 <h1 className='flex h-9 items-center pr-32 font-semibold text-lg capitalize'>
                     {type} {name}
                 </h1>
-                <CustomForm
-                    name={name}
-                    type={type}
-                    id={id}
-                    formAction={formAction}
-                    customRedirect={customRedirect}
-                >
+                <CustomForm name={name} type={type} id={id} formAction={formAction} customRedirect={customRedirect}>
                     {children}
                 </CustomForm>
             </div>

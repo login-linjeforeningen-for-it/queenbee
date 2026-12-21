@@ -15,13 +15,11 @@ export default function StatisticsNewAdditions({ additions }: { additions: GetSt
                         className='p-3 bg-login-50/5 hover:bg-login-50/10 transition-colors rounded-md flex items-center justify-between'
                     >
                         <div className='flex items-center justify-between gap-2'>
-                            {
-                                addition.action === 'created' ? (
-                                    <Plus className='w-4 h-4 shrink-0 text-green-500' />
-                                ) : (
-                                    <RefreshCw className='w-4 h-4 shrink-0 text-login' />
-                                )
-                            }
+                            {addition.action === 'created' ? (
+                                <Plus className='w-4 h-4 shrink-0 text-green-500' />
+                            ) : (
+                                <RefreshCw className='w-4 h-4 shrink-0 text-login' />
+                            )}
                             <div>
                                 <div className='font-medium'>
                                     <span>{addition.name_en}</span>

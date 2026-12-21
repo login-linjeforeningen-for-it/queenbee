@@ -7,8 +7,8 @@ export default async function deleteService(id: number) {
         const response = await fetch(`${config.beekeeper.api}/${config.beekeeper.status.services.delete}/${id}`, {
             method: 'DELETE',
             headers: {
-                'Authorization': `Bearer ${token}`
-            },
+                Authorization: `Bearer ${token}`
+            }
         })
 
         if (!response.ok) {

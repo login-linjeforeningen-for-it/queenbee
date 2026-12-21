@@ -3,7 +3,7 @@ import getLogs from '@utils/api/internal/system/getLogs'
 
 const defaultLogParams = {
     level: 'error',
-    tail: 200,
+    tail: 200
 } as const
 
 export default async function Page() {

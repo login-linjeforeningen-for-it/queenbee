@@ -8,10 +8,7 @@ export default function SidebarVersion() {
 
     return (
         <div className='w-full flex justify-center py-2'>
-            <VersionTag
-                version={config.version}
-                url={`${config.url.git}/tekkom/web/beehive/queenbee/-/tags/${config.version}`}
-            />
+            <VersionTag version={config.version} url={`${config.url.git}/tekkom/web/beehive/queenbee/-/tags/${config.version}`} />
         </div>
     )
 }

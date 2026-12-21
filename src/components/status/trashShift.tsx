@@ -22,7 +22,9 @@ export default function TrashShift({ handleDelete }: { handleDelete: (e: React.F
         }
     }, [])
 
-    return shift
-        ? <Trash2 onClick={handleDelete} className='w-6 h-6 hover:stroke-red-500 cursor-pointer select-none' />
-        : <h1 className='text-white/30 select-none'>Press shift to delete</h1>
+    return shift ? (
+        <Trash2 onClick={handleDelete} className='w-6 h-6 hover:stroke-red-500 cursor-pointer select-none' />
+    ) : (
+        <h1 className='text-white/30 select-none'>Press shift to delete</h1>
+    )
 }

@@ -12,22 +12,31 @@ function fmtDate(iso: string | null) {
 }
 
 function initials(name: string) {
-    return name.split(' ').filter(Boolean).slice(0, 2).map(part => part[0]?.toUpperCase()).join('') || '?'
+    return (
+        name
+            .split(' ')
+            .filter(Boolean)
+            .slice(0, 2)
+            .map((part) => part[0]?.toUpperCase())
+            .join('') || '?'
+    )
 }
 
-function Stat({ label, value }: { label: string, value: string }) {
+function Stat({ label, value }: { label: string; value: string }) {
     return (
         <div className='flex min-w-0 flex-col gap-1'>
             <span className='text-sm text-login-200'>{label}</span>
-            <span className='truncate text-sm font-medium text-login-50' title={value}>{value}</span>
+            <span className='truncate text-sm font-medium text-login-50' title={value}>
+                {value}
+            </span>
         </div>
     )
 }
 
-export default function MemberProfile({ profile, authentikUrl }: { profile: Profile, authentikUrl: string }) {
+export default function MemberProfile({ profile, authentikUrl }: { profile: Profile; authentikUrl: string }) {
     // Aktiv, committees and roles are shown (and managed) by the membership panel
     // below, so only surface groups it does not already cover to avoid repeats.
-    const otherGroups = profile.groups.filter(group => !MANAGED_GROUP_SET.has(group))
+    const otherGroups = profile.groups.filter((group) => !MANAGED_GROUP_SET.has(group))
     const hasBadges = profile.inAktiv || profile.isBoard || profile.isSuperuser || profile.isService || !profile.isActive
 
     return (
@@ -39,9 +48,11 @@ export default function MemberProfile({ profile, authentikUrl }: { profile: Prof
                     {profile.avatar ? (
                         <img src={profile.avatar} alt='' className='h-12 w-12 rounded-full object-cover' />
                     ) : (
-                        <span className={
-                            'flex h-12 w-12 min-w-12 items-center justify-center rounded-full bg-login-500 font-medium text-login-100'
-                        }>
+                        <span
+                            className={
+                                'flex h-12 w-12 min-w-12 items-center justify-center rounded-full bg-login-500 font-medium text-login-100'
+                            }
+                        >
                             {initials(profile.name)}
                         </span>
                     )}
@@ -88,7 +99,9 @@ export default function MemberProfile({ profile, authentikUrl }: { profile: Prof
                 <section className='flex flex-col gap-3'>
                     <h2 className='font-semibold text-lg'>Other groups</h2>
                     <div className='flex flex-wrap gap-1.5'>
-                        {otherGroups.map(group => <Badge key={group} text={group} variant='default' />)}
+                        {otherGroups.map((group) => (
+                            <Badge key={group} text={group} variant='default' />
+                        ))}
                     </div>
                 </section>
             )}

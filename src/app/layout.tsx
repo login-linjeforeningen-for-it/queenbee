@@ -9,7 +9,7 @@ import { Toaster } from 'uibee/components'
 
 export const metadata: Metadata = {
     title: 'QueenBee',
-    description: 'Queenbee - Admintool',
+    description: 'Queenbee - Admintool'
 }
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
@@ -28,13 +28,11 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
                 )}
                 <div className='flex flex-1 overflow-hidden'>
                     <div className='hidden lg:block h-full shrink-0'>
-                        <Sidebar  initialHasToken={hasToken} initialExpanded={sidebarExpanded} />
+                        <Sidebar initialHasToken={hasToken} initialExpanded={sidebarExpanded} />
                     </div>
                     <main className='flex-1 h-full bg-login-800 overflow-hidden relative'>
                         <div className='relative p-4 pt-10 w-full h-full bg-login-800 overflow-auto'>
-                            <ViewTransition>
-                                {children}
-                            </ViewTransition>
+                            <ViewTransition>{children}</ViewTransition>
                         </div>
                     </main>
                 </div>

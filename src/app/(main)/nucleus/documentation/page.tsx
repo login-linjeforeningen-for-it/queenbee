@@ -10,7 +10,7 @@ const text = {
     descriptionAfter: ` i Discord, da vi kun trenger en feil før
         funksjonen blir slår av. Tenk alltid gjennom om en varsling
         virkelig er nødvendig.`,
-    intervals: '10m, 30m, 1h, 2h, 3h, 6h, 1d, 2d, 1w',
+    intervals: '10m, 30m, 1h, 2h, 3h, 6h, 1d, 2d, 1w'
 }
 
 export default function Page() {

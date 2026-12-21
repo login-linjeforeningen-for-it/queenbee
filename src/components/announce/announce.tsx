@@ -40,13 +40,7 @@ export default function Announce({ channels, roles, event, eventId, formData }: 
             {!available && <p className='col-span-2 text-sm text-red-400'>Could not reach the bot API.</p>}
             {enabled && available && (
                 <div className='col-span-2 grid lg:grid-cols-2 gap-x-8 gap-y-4'>
-                    <AnnouncementFields
-                        channels={channels}
-                        roles={roles}
-                        nested={true}
-                        eventLinked={!!event}
-                        formData={formData}
-                    />
+                    <AnnouncementFields channels={channels} roles={roles} nested={true} eventLinked={!!event} formData={formData} />
                     <DiscordPreview channels={channels} roles={roles} event={event} />
                     {event && <input type='hidden' name='announcement_event_linked' value='true' />}
                     {eventId && <input type='hidden' name='announcement_event_id' value={eventId} />}

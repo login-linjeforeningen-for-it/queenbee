@@ -32,28 +32,10 @@ export default function NotificationForm({ action, defaultValues }: Props) {
         <Form action={dispatch} className='flex flex-col gap-6 mt-6'>
             {defaultValues && <input type='hidden' name='id' value={defaultValues.id} />}
             <div className='grid grid-cols-1 gap-6 md:grid-cols-2'>
-                <Input
-                    name='name'
-                    label='Name'
-                    type='text'
-                    defaultValue={defaultValues?.name ?? ''}
-                    required
-                />
-                <Input
-                    name='message'
-                    label='Message'
-                    type='text'
-                    defaultValue={defaultValues?.message ?? ''}
-                    required
-                />
+                <Input name='name' label='Name' type='text' defaultValue={defaultValues?.name ?? ''} required />
+                <Input name='message' label='Message' type='text' defaultValue={defaultValues?.message ?? ''} required />
                 <div className='md:col-span-2'>
-                    <Input
-                        name='webhook'
-                        label='Webhook URL'
-                        type='url'
-                        defaultValue={defaultValues?.webhook ?? ''}
-                        required
-                    />
+                    <Input name='webhook' label='Webhook URL' type='url' defaultValue={defaultValues?.webhook ?? ''} required />
                 </div>
             </div>
             <div>

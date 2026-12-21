@@ -12,7 +12,7 @@ export default function Activity({ stats }: { stats: GetStatisticsYearlyActivity
     const weeks = 53
 
     const countMap = new Map<string, number>()
-    stats.forEach(item => {
+    stats.forEach((item) => {
         countMap.set(item.insert_date, item.inserted_count)
     })
 

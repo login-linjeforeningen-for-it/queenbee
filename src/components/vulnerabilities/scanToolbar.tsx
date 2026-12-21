@@ -32,9 +32,11 @@ export default function ScanToolbar(props: Props) {
                     Showing {props.sorting.images.length} of {props.data?.images.length || 0} images
                 </div>
                 {props.data && getScoutUpdateNotice(props.data.images) && (
-                    <div className='flex h-10 max-w-72 items-center gap-1.5 rounded-xl border border-login-100/10
+                    <div
+                        className='flex h-10 max-w-72 items-center gap-1.5 rounded-xl border border-login-100/10
                         bg-login-50/5 px-3 text-xs text-login-300'
-                    title={getScoutUpdateNotice(props.data.images) || undefined}>
+                        title={getScoutUpdateNotice(props.data.images) || undefined}
+                    >
                         <ExternalLink className='h-3.5 w-3.5 shrink-0 text-login-200' />
                         <span className='truncate'>{getScoutUpdateNotice(props.data.images)}</span>
                     </div>
@@ -55,12 +57,12 @@ export default function ScanToolbar(props: Props) {
                     left={{
                         value: false,
                         icon: <Rows3 className='h-4.5 w-4.5' />,
-                        label: 'Compact vulnerability list',
+                        label: 'Compact vulnerability list'
                     }}
                     right={{
                         value: true,
                         icon: <LayoutGrid className='h-4.5 w-4.5' />,
-                        label: 'Expanded vulnerability cards',
+                        label: 'Expanded vulnerability cards'
                     }}
                 />
                 <Button
@@ -68,9 +70,13 @@ export default function ScanToolbar(props: Props) {
                     onClick={handleRunScan}
                     disabled={props.scanStatus.isRunning || props.isRefreshing}
                     text={props.scanStatus.isRunning ? 'Scanning…' : 'Run scan'}
-                    icon={(props.scanStatus.isRunning || props.isRefreshing)
-                        ? <LoaderCircle className='h-4 w-4 animate-spin' />
-                        : <Play className='h-4 w-4' />}
+                    icon={
+                        props.scanStatus.isRunning || props.isRefreshing ? (
+                            <LoaderCircle className='h-4 w-4 animate-spin' />
+                        ) : (
+                            <Play className='h-4 w-4' />
+                        )
+                    }
                 />
             </div>
         </div>

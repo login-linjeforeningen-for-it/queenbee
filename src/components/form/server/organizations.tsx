@@ -6,16 +6,11 @@ export default async function OrganizationForm({ defaultValues }: { defaultValue
     const imagesResponse = await getImages('organizations')
     const images = Array.isArray(imagesResponse)
         ? imagesResponse.map((image) => ({
-            label: image,
-            value: image,
-            image: `${config.url.cdn}/img/organizations/${image}`,
-        }))
+              label: image,
+              value: image,
+              image: `${config.url.cdn}/img/organizations/${image}`
+          }))
         : []
 
-    return (
-        <OrganizationFields
-            defaultValues={defaultValues}
-            defaultImages={images}
-        />
-    )
+    return <OrganizationFields defaultValues={defaultValues} defaultImages={images} />
 }
