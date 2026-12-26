@@ -50,10 +50,7 @@ export async function proxy(req: NextRequest) {
         }
     }
 
-    const theme = req.cookies.get('theme')?.value || 'dark'
-    const res = NextResponse.next()
-    res.headers.set('x-theme', theme)
-    return res
+    return NextResponse.next()
 }
 
 async function tokenIsValid(token: string, pathname?: string): Promise<{ valid: boolean; groups?: string[] }> {

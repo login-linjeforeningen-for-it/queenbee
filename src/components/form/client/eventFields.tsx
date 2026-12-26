@@ -1,66 +1,40 @@
 'use client'
 
-import Announce from '@components/announce/announce'
+import Announce from '@components/form/announce'
+import Example from '@components/form/example'
+import Section from '@components/form/section'
+import useFields from '@components/form/useFields'
+import useImages from '@components/form/useImages'
 import Upload from '@components/image/upload'
-import postImage from '@utils/api/workerbee/images/postImage'
 import apiRequestClient from '@utils/api/client/request'
-import { useEffect, useRef, useState } from 'react'
 import { toLocalTimeString } from '@utils/timeZone'
-import { toast, Button, Input, Switch, Select, Textarea } from 'uibee/components'
-import config from '@config'
+import { useEffect, useState } from 'react'
+import { Input, Select, Switch, Textarea, toast } from 'uibee/components'
 
-type PublicSignupFormMeta = {
+type SignupForm = {
     published_at: string
     expires_at: string
     limit: number | null
 }
 
-function parseFormsLoginSlug(url: string | null | undefined): string | null {
-    if (!url || typeof url !== 'string') {
-        return null
-    }
-
-    const normalizedUrl = url.startsWith('http://') || url.startsWith('https://') ? url : `https://${url}`
-
-    try {
-        const parsedUrl = new URL(normalizedUrl)
-        if (!['forms.login.no'].includes(parsedUrl.hostname)) {
-            return null
-        }
-
-        const match = parsedUrl.pathname.match(/^\/f\/([a-z0-9-_]+)\/?$/)
-        return match?.[1] || null
-    } catch {
-        return null
-    }
+function getSignupSlug(link?: string | null) {
+    return link?.match(/^(?:https?:\/\/)?forms\.login\.no\/f\/([a-z0-9-_]+)\/?(?:[?#].*)?$/)?.[1]
 }
 
-function toInputDateString(date: string): string {
-    const isoDateMatch = date.match(/^(\d{4}-\d{2}-\d{2})T/)
-    if (isoDateMatch?.[1]) {
-        return isoDateMatch[1]
-    }
+const dateTime = (date?: string, time?: string) => (date ? `${date}T${time || '00:00'}:00` : null)
 
-    const localDate = new Date(date)
-    if (Number.isNaN(localDate.getTime())) {
-        return ''
-    }
-
-    return localDate.toISOString().split('T')[0]
-}
-
-function toInputTimeString(date: string): string {
-    const isoTimeMatch = date.match(/T(\d{2}:\d{2})/)
-    if (isoTimeMatch?.[1]) {
-        return isoTimeMatch[1]
-    }
-
-    const parsedDate = new Date(date)
-    if (Number.isNaN(parsedDate.getTime())) {
-        return ''
-    }
-
-    return parsedDate.toISOString().slice(11, 16)
+type EventFieldsProps = {
+    defaultValues?: GetEventProps
+    defaultImages: Option[]
+    categories: (Option & { color: string })[]
+    audiences: Option[]
+    organizations: Option[]
+    timeTypes: Option[]
+    rules: Option[]
+    locations: (Option & { name_no: string; name_en: string })[]
+    channels: Channel[]
+    roles: Role[]
+    type: 'create' | 'update'
 }
 
 export default function EventFields({
@@ -75,705 +49,234 @@ export default function EventFields({
     channels,
     roles,
     type
-}: {
-    defaultValues?: GetEventProps
-    defaultImages: Option[]
-    categories: (OptionsProps & { color: string })[]
-    audiences: OptionsProps[]
-    organizations: Option[]
-    timeTypes: OptionsProps[]
-    rules: Option[]
-    locations: (Option & { nameNo: string; nameEn: string })[]
-    channels: Channel[]
-    roles: Role[]
-    type: 'create' | 'update'
-}) {
-    const [images, setImages] = useState<Option[]>(defaultImages)
-    const [lastFetchedSignupSlug, setLastFetchedSignupSlug] = useState(() => parseFormsLoginSlug(defaultValues?.link_signup))
-    const latestSignupRequest = useRef(0)
-    const [formValues, setFormValues] = useState({
-        name_no: defaultValues?.name_no || '',
-        name_en: defaultValues?.name_en || '',
-        informational_no: defaultValues?.informational_no || '',
-        informational_en: defaultValues?.informational_en || '',
-        description_no: defaultValues?.description_no || '',
-        description_en: defaultValues?.description_en || '',
+}: EventFieldsProps) {
+    const { values, set, input, select } = useFields({
+        name_no: defaultValues?.name_no ?? '',
+        name_en: defaultValues?.name_en ?? '',
+        informational_no: defaultValues?.informational_no ?? '',
+        informational_en: defaultValues?.informational_en ?? '',
+        description_no: defaultValues?.description_no ?? '',
+        description_en: defaultValues?.description_en ?? '',
         category: defaultValues?.category?.id,
         organization: defaultValues?.organization?.id,
         rule: defaultValues?.rule?.id,
         location: defaultValues?.location?.id,
         audience_id: defaultValues?.audience?.id,
-        time_type: defaultValues?.time_type || ('default' as time_type),
+        time_type: defaultValues?.time_type ?? 'default',
         start_date: defaultValues?.time_start.split('T')[0],
         end_date: defaultValues?.time_end.split('T')[0],
         start_time: toLocalTimeString(defaultValues?.time_start),
         end_time: toLocalTimeString(defaultValues?.time_end),
         publish_date: defaultValues?.time_publish.split('T')[0],
-        default_start_time: toLocalTimeString(defaultValues?.time_start),
-        default_end_time: toLocalTimeString(defaultValues?.time_end),
-        no_end_start_time: toLocalTimeString(defaultValues?.time_start),
-        whole_day: '' as string,
-        tbd: '' as string,
+        publish_time: toLocalTimeString(defaultValues?.time_publish),
         capacity: defaultValues?.capacity,
+        release_date: defaultValues?.time_signup_release?.split('T')[0],
+        release_time: toLocalTimeString(defaultValues?.time_signup_release ?? undefined),
         deadline_date: defaultValues?.time_signup_deadline?.split('T')[0],
         deadline_time: toLocalTimeString(defaultValues?.time_signup_deadline ?? undefined),
         image_banner: defaultValues?.image_banner,
         image_small: defaultValues?.image_small,
-        publish_time: toLocalTimeString(defaultValues?.time_publish),
         highlight: defaultValues?.highlight,
+        visible: defaultValues ? Boolean(defaultValues.visible) : true,
+        canceled: defaultValues?.canceled,
+        is_full: defaultValues?.is_full,
         link_signup: defaultValues?.link_signup,
-        release_date: defaultValues?.time_signup_release ? defaultValues.time_signup_release.split('T')[0] : '',
-        release_time: toLocalTimeString(defaultValues?.time_signup_release ?? undefined),
         link_facebook: defaultValues?.link_facebook,
         link_discord: defaultValues?.link_discord,
         link_stream: defaultValues?.link_stream,
         repeat_type: '',
         repeat_until: ''
     })
+    const { images, upload } = useImages('events', defaultImages, (name) =>
+        set(({ image_banner, image_small }) => ({ image_banner: image_banner || name, image_small: image_small || name }))
+    )
 
-    const signupSlug = parseFormsLoginSlug(formValues.link_signup)
+    const signupSlug = getSignupSlug(values.link_signup)
+    const [fetchedSlug, setFetchedSlug] = useState(signupSlug)
 
-    const hasSignupLink = !!formValues.link_signup && formValues.link_signup.trim() !== ''
-    const hasReleaseDate = !!formValues.release_date && formValues.release_date.trim() !== ''
-    const hasReleaseTime = !!formValues.release_time && formValues.release_time.trim() !== ''
-    const hasDeadlineDate = !!formValues.deadline_date && formValues.deadline_date.trim() !== ''
-    const hasDeadlineTime = !!formValues.deadline_time && formValues.deadline_time.trim() !== ''
-
-    const shouldRequireSignupLink = hasReleaseDate || hasReleaseTime || hasDeadlineDate || hasDeadlineTime
-    const shouldRequireSignupFields = hasSignupLink || hasReleaseDate || hasReleaseTime || hasDeadlineDate || hasDeadlineTime
+    const hasSignupTime = Boolean(values.release_date || values.release_time || values.deadline_date || values.deadline_time)
+    const hasSignup = hasSignupTime || Boolean(values.link_signup?.trim())
 
     useEffect(() => {
-        if (!signupSlug) {
-            setLastFetchedSignupSlug(null)
-            return
-        }
+        if (!signupSlug || signupSlug === fetchedSlug) return
 
-        if (signupSlug === lastFetchedSignupSlug) {
-            return
-        }
-
-        const timeoutHandle = setTimeout(async () => {
-            const requestId = latestSignupRequest.current + 1
-            latestSignupRequest.current = requestId
-
+        let cancelled = false
+        const timeout = setTimeout(async () => {
             try {
-                const formMeta = await apiRequestClient<PublicSignupFormMeta>({
-                    method: 'GET',
-                    path: `api/forms/${encodeURIComponent(signupSlug)}`
+                const form = await apiRequestClient<SignupForm>({ method: 'GET', path: `api/forms/${signupSlug}` })
+                if (cancelled) return
+                const [release_date, releaseClock] = form.published_at.split('T')
+                const [deadline_date, deadlineClock] = form.expires_at.split('T')
+                set({
+                    release_date,
+                    release_time: releaseClock.slice(0, 5),
+                    deadline_date,
+                    deadline_time: deadlineClock.slice(0, 5),
+                    capacity: form.limit
                 })
-
-                if (typeof formMeta.published_at !== 'string' || typeof formMeta.expires_at !== 'string') {
-                    throw new Error('forms.login.no returned incomplete signup metadata')
-                }
-
-                if (latestSignupRequest.current !== requestId) {
-                    return
-                }
-
-                setFormValues((currentValues) => ({
-                    ...currentValues,
-                    release_date: toInputDateString(formMeta.published_at),
-                    release_time: toInputTimeString(formMeta.published_at),
-                    deadline_date: toInputDateString(formMeta.expires_at),
-                    deadline_time: toInputTimeString(formMeta.expires_at),
-                    capacity: formMeta.limit
-                }))
-
-                toast.success('Signup release and deadline were auto-filled from forms.login.no.')
+                toast.success('Filled in signup times and capacity from forms.login.no')
             } catch {
-                if (latestSignupRequest.current === requestId) {
-                    toast.error('Could not fetch signup details from forms.login.no.')
-                }
+                if (!cancelled) toast.error('Could not get the signup times from forms.login.no. Fill them in yourself.')
             } finally {
-                if (latestSignupRequest.current === requestId) {
-                    setLastFetchedSignupSlug(signupSlug)
-                }
+                if (!cancelled) setFetchedSlug(signupSlug)
             }
         }, 500)
 
-        return () => clearTimeout(timeoutHandle)
-    }, [lastFetchedSignupSlug, signupSlug])
-
-    function retrySignupFetch() {
-        if (!signupSlug) {
-            return
+        return () => {
+            cancelled = true
+            clearTimeout(timeout)
         }
+    }, [signupSlug, fetchedSlug])
 
-        setLastFetchedSignupSlug(null)
-    }
-
-    function example() {
-        setFormValues(sampleEvent)
-    }
-
-    async function handleFile(file: File): Promise<void> {
-        toast.info(`Uploading ${file.name}...`, 6000)
-
-        try {
-            const result = await postImage('events', file)
-            if (typeof result === 'string') {
-                toast.error(`Image upload failed: ${result}`, 8000)
-                return
-            }
-
-            toast.success(`Uploaded ${result.name}. It is now available in both image selectors.`, 8000)
-            const existingImage = images.find((img) => img.value === result.name)
-            if (!existingImage) {
-                const uploadedImage = {
-                    label: result.name,
-                    value: result.name,
-                    image: `${config.url.cdn}/${result.image}`
-                }
-
-                setImages((currentImages) => [...currentImages, uploadedImage])
-
-                setFormValues((currentValues) => ({
-                    ...currentValues,
-                    image_banner: currentValues.image_banner || result.name,
-                    image_small: currentValues.image_small || result.name
-                }))
-            } else {
-                setImages((currentImages) =>
-                    currentImages.map((image) =>
-                        image.value === result.name
-                            ? {
-                                  ...image,
-                                  image: `${config.url.cdn}/${result.image}`
-                              }
-                            : image
-                    )
-                )
-            }
-        } catch (error) {
-            toast.error(`Image upload failed: ${error instanceof Error ? error.message : 'Unknown error'}`, 8000)
-        }
-    }
-
-    const location = locations.find((loc) => loc.value === formValues.location)
-    const dateTime = (date?: string, time?: string) => (date ? `${date}T${time || '00:00'}:00` : null)
+    const location = locations.find(({ value }) => value === values.location)
+    const allDay = values.time_type === 'whole_day' || values.time_type === 'tbd'
+    const noEnd = values.time_type === 'no_end'
+    const startTime = allDay ? '00:00' : values.start_time
+    const endTime = allDay ? '23:59' : noEnd ? '23:00' : values.end_time
     const previewEvent = {
         id: defaultValues?.id,
-        name_no: formValues.name_no || formValues.name_en || 'Navn på arrangement',
-        name_en: formValues.name_en,
-        description_no: formValues.description_no,
-        description_en: formValues.description_en,
-        informational_no: formValues.informational_no,
-        time_type: formValues.time_type,
-        time_start: dateTime(formValues.start_date, formValues.start_time) ?? new Date().toISOString().slice(0, 19),
-        time_end: dateTime(formValues.end_date || formValues.start_date, formValues.end_time) ?? new Date().toISOString().slice(0, 19),
-        time_signup_release: dateTime(formValues.release_date, formValues.release_time),
-        time_signup_deadline: dateTime(formValues.deadline_date, formValues.deadline_time),
-        link_signup: formValues.link_signup,
-        link_discord: formValues.link_discord,
-        link_stream: formValues.link_stream,
-        image_banner: formValues.image_banner,
-        capacity: formValues.capacity,
-        category: { color: categories.find((category) => category.value === formValues.category)?.color },
-        location: location ? { name_no: location.nameNo, name_en: location.nameEn } : null,
-        organization: { name_no: organizations.find((org) => org.value === formValues.organization)?.label }
+        name_no: values.name_no || values.name_en || 'Event name',
+        name_en: values.name_en,
+        description_no: values.description_no,
+        description_en: values.description_en,
+        informational_no: values.informational_no,
+        time_type: values.time_type,
+        time_start: dateTime(values.start_date, startTime) ?? new Date().toISOString().slice(0, 19),
+        time_end: dateTime(values.end_date || values.start_date, endTime) ?? new Date().toISOString().slice(0, 19),
+        time_signup_release: dateTime(values.release_date, values.release_time),
+        time_signup_deadline: dateTime(values.deadline_date, values.deadline_time),
+        link_signup: values.link_signup,
+        link_discord: values.link_discord,
+        link_stream: values.link_stream,
+        image_banner: values.image_banner,
+        capacity: values.capacity,
+        category: { color: categories.find(({ value }) => value === values.category)?.color },
+        location: location ? { name_no: location.name_no, name_en: location.name_en } : null,
+        organization: { name_no: organizations.find(({ value }) => value === values.organization)?.label }
     }
 
     return (
-        <div className='lg:grid lg:grid-cols-2 gap-x-8'>
-            <div className='absolute top-0 right-0'>
-                <Button variant='secondary' text='Example' icon='+' onClick={example} />
-            </div>
-            <Input
-                name='name_no'
-                type='text'
-                label='Name (Norwegian)'
-                value={formValues.name_no}
-                onChange={(e) =>
-                    setFormValues({
-                        ...formValues,
-                        name_no: e.target.value
-                    })
-                }
-                required
-            />
-            <Input
-                name='name_en'
-                type='text'
-                label='Name (English)'
-                value={formValues.name_en}
-                onChange={(e) =>
-                    setFormValues({
-                        ...formValues,
-                        name_en: e.target.value
-                    })
-                }
-                required
-            />
-            <Input
-                name='informational_no'
-                type='text'
-                label='Informational (Norwegian)'
-                value={formValues.informational_no}
-                onChange={(e) =>
-                    setFormValues({
-                        ...formValues,
-                        informational_no: e.target.value
-                    })
-                }
-            />
-            <Input
-                name='informational_en'
-                type='text'
-                label='Informational (English)'
-                value={formValues.informational_en}
-                onChange={(e) =>
-                    setFormValues({
-                        ...formValues,
-                        informational_en: e.target.value
-                    })
-                }
-            />
-            <Textarea
-                name='description_no'
-                label='Description (Norwegian)'
-                type='markdown'
-                value={formValues.description_no}
-                onChange={(e) =>
-                    setFormValues({
-                        ...formValues,
-                        description_no: e.target.value
-                    })
-                }
-                required
-            />
-            <Textarea
-                name='description_en'
-                label='Description (English)'
-                type='markdown'
-                value={formValues.description_en}
-                onChange={(e) =>
-                    setFormValues({
-                        ...formValues,
-                        description_en: e.target.value
-                    })
-                }
-                required
-            />
-            <div className='flex flex-col'>
-                <Select
-                    name='category'
-                    label='Category'
-                    options={categories}
-                    value={formValues.category || ''}
-                    onChange={(value) =>
-                        setFormValues({
-                            ...formValues,
-                            category: Number(value)
-                        })
-                    }
-                    required
-                />
-                <Select
-                    name='organization'
-                    label='Organization'
-                    options={organizations}
-                    value={formValues.organization || ''}
-                    onChange={(value) =>
-                        setFormValues({
-                            ...formValues,
-                            organization: Number(value)
-                        })
-                    }
-                />
-                <Select
-                    name='rule'
-                    label='Rule'
-                    options={rules}
-                    value={formValues.rule || ''}
-                    onChange={(value) =>
-                        setFormValues({
-                            ...formValues,
-                            rule: Number(value)
-                        })
-                    }
-                />
-                <Select
-                    name='location'
-                    label='Location'
-                    options={locations}
-                    value={formValues.location || ''}
-                    onChange={(value) =>
-                        setFormValues({
-                            ...formValues,
-                            location: Number(value)
-                        })
-                    }
-                />
-                <Select
-                    name='audience_id'
-                    label='Audience'
-                    options={audiences}
-                    value={formValues.audience_id || ''}
-                    onChange={(value) =>
-                        setFormValues({
-                            ...formValues,
-                            audience_id: Number(value)
-                        })
-                    }
-                />
-            </div>
-            <div className='flex flex-col sm:grid sm:grid-cols-2 gap-x-4'>
-                <Select
-                    name='time_type'
-                    label='Time Type'
-                    options={timeTypes}
-                    value={formValues.time_type || ''}
-                    onChange={(value) =>
-                        setFormValues({
-                            ...formValues,
-                            time_type: value as time_type
-                        })
-                    }
-                    required
-                    className='col-span-2'
-                />
-                <Input
-                    type='date'
-                    name='start_date'
-                    label='Start Date'
-                    value={formValues.start_date || ''}
-                    onChange={(e) =>
-                        setFormValues({
-                            ...formValues,
-                            start_date: e.target.value
-                        })
-                    }
-                    required
-                />
-                {!formValues.time_type && (
+        <div className='flex flex-col gap-4'>
+            {defaultValues?.digital && <input type='hidden' name='digital' value='true' />}
+            {defaultValues?.parent_id && <input type='hidden' name='parent' value={defaultValues.parent_id} />}
+            {!defaultValues && <Example onClick={() => set(sampleEvent)} />}
+            <Section id='text' title='Text'>
+                <Input {...input('name_no')} label='Name (Norwegian)' required />
+                <Input {...input('name_en')} label='Name (English)' required />
+                <Textarea {...input('description_no')} label='Description (Norwegian)' type='markdown' rows={6} required />
+                <Textarea {...input('description_en')} label='Description (English)' type='markdown' rows={6} required />
+                <Input {...input('informational_no')} label='Extra info (Norwegian)' />
+                <Input {...input('informational_en')} label='Extra info (English)' />
+            </Section>
+            <Section id='details' title='Details'>
+                <Select {...select('category')} label='Category' options={categories} required />
+                <Select {...select('location')} label='Location' options={locations} />
+                <Select {...select('organization')} label='Organization' options={organizations} />
+                <Select {...select('audience_id')} label='Audience' options={audiences} />
+                <Select {...select('rule')} label='Rule' options={rules} />
+            </Section>
+            <Section id='time' title='Time'>
+                <Select {...select('time_type')} label='Time type' options={timeTypes} required className='md:col-span-2' />
+                <div className='grid grid-cols-2 gap-x-4'>
+                    <Input {...input('start_date')} type='date' label='Start date' required />
                     <Input
+                        {...input('start_time')}
+                        value={startTime ?? ''}
                         type='time'
-                        name='start_time'
-                        label='Start Time'
-                        value={formValues.start_time || ''}
-                        onChange={(e) =>
-                            setFormValues({
-                                ...formValues,
-                                start_time: e.target.value
-                            })
-                        }
-                        required
+                        label='Start time'
+                        disabled={allDay}
+                        required={!allDay}
                     />
-                )}
-                {formValues.time_type === 'default' && (
+                </div>
+                <div className='grid grid-cols-2 gap-x-4'>
+                    <Input {...input('end_date')} type='date' label='End date' required />
                     <Input
+                        {...input('end_time')}
+                        value={endTime ?? ''}
                         type='time'
-                        name='start_time'
-                        label='Start Time'
-                        value={formValues.default_start_time || ''}
-                        onChange={(input) =>
-                            setFormValues({
-                                ...formValues,
-                                default_start_time: input.target.value
-                            })
-                        }
-                        required
+                        label='End time'
+                        disabled={allDay || noEnd}
+                        required={!(allDay || noEnd)}
                     />
-                )}
-                {formValues.time_type === 'no_end' && (
-                    <Input
-                        type='time'
-                        name='start_time'
-                        label='Start Time'
-                        value={formValues.no_end_start_time || ''}
-                        onChange={(input) =>
-                            setFormValues({
-                                ...formValues,
-                                no_end_start_time: input.target.value
-                            })
-                        }
-                        required
-                    />
-                )}
-                {(formValues.time_type === 'whole_day' || formValues.time_type === 'tbd') && (
-                    <Input type='time' name='start_time' label='Start Time' value='00:00' disabled />
-                )}
-                <Input
-                    type='date'
-                    name='end_date'
-                    label='End Date'
-                    value={formValues.end_date || ''}
-                    onChange={(e) =>
-                        setFormValues({
-                            ...formValues,
-                            end_date: e.target.value
-                        })
-                    }
-                    required
-                />
-                {!formValues.time_type && (
-                    <Input
-                        type='time'
-                        name='end_time'
-                        label='End Time'
-                        value={formValues.end_time || ''}
-                        onChange={(e) =>
-                            setFormValues({
-                                ...formValues,
-                                end_time: e.target.value
-                            })
-                        }
-                        required
-                    />
-                )}
-                {formValues.time_type === 'default' && (
-                    <Input
-                        type='time'
-                        name='end_time'
-                        label='End Time'
-                        value={formValues.default_end_time || ''}
-                        onChange={(input) =>
-                            setFormValues({
-                                ...formValues,
-                                default_end_time: input.target.value
-                            })
-                        }
-                        required
-                    />
-                )}
-                {formValues.time_type === 'no_end' && <Input type='time' name='end_time' label='End Time' value='23:00' disabled />}
-                {(formValues.time_type === 'whole_day' || formValues.time_type === 'tbd') && (
-                    <Input type='time' name='end_time' label='End Time' value='23:59' disabled />
-                )}
-                <Input
-                    type='date'
-                    name='publish_date'
-                    label='Publish Date'
-                    value={formValues.publish_date || ''}
-                    onChange={(input) =>
-                        setFormValues({
-                            ...formValues,
-                            publish_date: input.target.value
-                        })
-                    }
-                    required
-                />
-                <Input
-                    type='time'
-                    name='publish_time'
-                    label='Publish Time'
-                    value={formValues.publish_time || ''}
-                    onChange={(input) =>
-                        setFormValues({
-                            ...formValues,
-                            publish_time: input.target.value
-                        })
-                    }
-                    required
+                </div>
+            </Section>
+            <Section id='publish' title='Publishing' description='Students see the event from this time.'>
+                <div className='grid grid-cols-2 gap-x-4'>
+                    <Input {...input('publish_date')} type='date' label='Publish date' required />
+                    <Input {...input('publish_time')} type='time' label='Publish time' required />
+                </div>
+                <Switch
+                    name='visible'
+                    label='Show on login.no'
+                    checked={values.visible ?? false}
+                    onChange={(e) => set({ visible: e.target.checked })}
                 />
                 <Switch
                     name='highlight'
                     label='Highlight'
-                    checked={formValues.highlight || false}
-                    onChange={(e) =>
-                        setFormValues({
-                            ...formValues,
-                            highlight: e.target.checked
-                        })
-                    }
-                    className='col-span-2 md:h-24'
+                    checked={values.highlight ?? false}
+                    onChange={(e) => set({ highlight: e.target.checked })}
                 />
-            </div>
-            {type === 'create' && (
-                <>
-                    <h2 className='font-semibold pt-10 pb-4 col-span-2'>Repeat</h2>
-                    <Select
-                        name='repeat_type'
-                        options={[
-                            { label: 'Weekly', value: 'weekly' },
-                            { label: 'Biweekly', value: 'biweekly' }
-                        ]}
-                        value={formValues.repeat_type || ''}
-                        onChange={(value) =>
-                            setFormValues({
-                                ...formValues,
-                                repeat_type: value as string
-                            })
-                        }
-                        className='col-span-2'
+                {type === 'update' && (
+                    <Switch
+                        name='canceled'
+                        label='Cancelled'
+                        checked={values.canceled ?? false}
+                        onChange={(e) => set({ canceled: e.target.checked })}
                     />
-                    {formValues.repeat_type && (
-                        <Input
-                            type='date'
-                            name='repeat_until'
-                            label='Repeat Until'
-                            value={formValues.repeat_until || ''}
-                            onChange={(e) =>
-                                setFormValues({
-                                    ...formValues,
-                                    repeat_until: e.target.value as string
-                                })
-                            }
-                            className='col-span-2'
-                            required
-                        />
-                    )}
-                </>
-            )}
-            <h2 className='font-semibold pt-10 pb-4 col-span-2'>Signup</h2>
-            <Input
-                name='link_signup'
-                type='text'
-                label='Signup Link'
-                value={formValues.link_signup ?? ''}
-                onChange={(e) =>
-                    setFormValues({
-                        ...formValues,
-                        link_signup: e.target.value
-                    })
-                }
-                onBlur={retrySignupFetch}
-                required={shouldRequireSignupLink}
-            />
-            <div className='flex flex-col sm:flex-row gap-x-4'>
-                <Input
-                    type='date'
-                    name='release_date'
-                    label='Release Date'
-                    value={formValues.release_date || ''}
-                    onChange={(input) =>
-                        setFormValues({
-                            ...formValues,
-                            release_date: input.target.value
-                        })
-                    }
-                    required={shouldRequireSignupFields}
-                />
-                <Input
-                    type='time'
-                    name='release_time'
-                    label='Release Time'
-                    value={formValues.release_time || ''}
-                    onChange={(input) =>
-                        setFormValues({
-                            ...formValues,
-                            release_time: input.target.value
-                        })
-                    }
-                    required={shouldRequireSignupFields}
-                />
-            </div>
-            <Input
-                name='capacity'
-                type='number'
-                label='Capacity'
-                value={formValues.capacity ?? ''}
-                onChange={(e) =>
-                    setFormValues({
-                        ...formValues,
-                        capacity: Number(e.target.value)
-                    })
-                }
-            />
-            <div className='flex flex-col sm:flex-row gap-x-4'>
-                <Input
-                    type='date'
-                    name='deadline_date'
-                    label='Deadline Date'
-                    value={formValues.deadline_date || ''}
-                    onChange={(input) =>
-                        setFormValues({
-                            ...formValues,
-                            deadline_date: input.target.value
-                        })
-                    }
-                    required={shouldRequireSignupFields}
-                />
-                <Input
-                    type='time'
-                    name='deadline_time'
-                    label='Deadline Time'
-                    value={formValues.deadline_time || ''}
-                    onChange={(input) =>
-                        setFormValues({
-                            ...formValues,
-                            deadline_time: input.target.value
-                        })
-                    }
-                    required={shouldRequireSignupFields}
-                />
-            </div>
-            <h2 className='font-semibold pt-10 pb-4 col-span-2'>Image</h2>
-            <Upload handleFile={handleFile} showTag={true} />
-            <div className='col-span-2 grid md:grid-cols-2 gap-x-4'>
-                <Select
-                    name='image_banner'
-                    label='Banner Image'
-                    options={images}
-                    value={formValues.image_banner || ''}
-                    onChange={(value) =>
-                        setFormValues({
-                            ...formValues,
-                            image_banner: value as string
-                        })
-                    }
-                />
-                <Select
-                    name='image_small'
-                    label='Small Image'
-                    options={images}
-                    value={formValues.image_small || ''}
-                    onChange={(value) =>
-                        setFormValues({
-                            ...formValues,
-                            image_small: value as string
-                        })
-                    }
-                />
-            </div>
-            <h2 className='font-semibold pt-10 pb-4 col-span-2'>Social Links</h2>
-            <div className='col-span-2 grid md:grid-cols-3 gap-x-4'>
-                <Input
-                    name='link_facebook'
-                    type='text'
-                    label='Facebook Link'
-                    value={formValues.link_facebook ?? ''}
-                    onChange={(e) =>
-                        setFormValues({
-                            ...formValues,
-                            link_facebook: e.target.value
-                        })
-                    }
-                />
-                <Input
-                    name='link_discord'
-                    type='text'
-                    label='Discord Link'
-                    value={formValues.link_discord ?? ''}
-                    onChange={(e) =>
-                        setFormValues({
-                            ...formValues,
-                            link_discord: e.target.value
-                        })
-                    }
-                />
-                <Input
-                    name='link_stream'
-                    type='text'
-                    label='Stream Link'
-                    value={formValues.link_stream ?? ''}
-                    onChange={(e) =>
-                        setFormValues({
-                            ...formValues,
-                            link_stream: e.target.value
-                        })
-                    }
-                />
-            </div>
+                )}
+                {type === 'create' && (
+                    <Select
+                        {...select('repeat_type')}
+                        label='Repeat'
+                        placeholder='Does not repeat'
+                        options={[
+                            { label: 'Every week', value: 'weekly' },
+                            { label: 'Every other week', value: 'biweekly' }
+                        ]}
+                    />
+                )}
+                {values.repeat_type && <Input {...input('repeat_until')} type='date' label='Repeat until' required />}
+            </Section>
+            <Section id='signup' title='Signup' description='Leave this empty if students do not need to sign up.'>
+                <Input {...input('link_signup')} label='Signup link' required={hasSignupTime} onBlur={() => setFetchedSlug(undefined)} />
+                <Input {...input('capacity')} type='number' label='Capacity' />
+                <div className='grid grid-cols-2 gap-x-4'>
+                    <Input {...input('release_date')} type='date' label='Opens date' required={hasSignup} />
+                    <Input {...input('release_time')} type='time' label='Opens time' required={hasSignup} />
+                </div>
+                <div className='grid grid-cols-2 gap-x-4'>
+                    <Input {...input('deadline_date')} type='date' label='Closes date' required={hasSignup} />
+                    <Input {...input('deadline_time')} type='time' label='Closes time' required={hasSignup} />
+                </div>
+                {type === 'update' && (
+                    <Switch
+                        name='is_full'
+                        label='Full'
+                        checked={values.is_full ?? false}
+                        onChange={(e) => set({ is_full: e.target.checked })}
+                    />
+                )}
+            </Section>
+            <Section id='images' title='Images'>
+                <Upload handleFile={upload} showTag />
+                <Select {...select('image_banner')} label='Banner image' options={images} />
+                <Select {...select('image_small')} label='Small image' options={images} />
+            </Section>
+            <Section id='links' title='Links'>
+                <Input {...input('link_facebook')} label='Facebook link' />
+                <Input {...input('link_discord')} label='Discord link' />
+                <Input {...input('link_stream')} label='Stream link' />
+            </Section>
             <Announce
                 channels={channels}
                 roles={roles}
-                event={previewEvent}
-                eventId={type === 'update' ? defaultValues?.id : undefined}
-                formData={{
-                    publishDate: formValues.publish_date,
-                    publishTime: formValues.publish_time || '00:00'
+                source={{
+                    event: previewEvent,
+                    publishDate: values.publish_date,
+                    publishTime: values.publish_time || '00:00'
                 }}
+                eventId={type === 'update' ? defaultValues?.id : undefined}
             />
         </div>
     )
@@ -804,13 +307,8 @@ const sampleEvent = {
     end_date: new Date(today.getTime() + 2 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
     start_time: '09:00',
     end_time: '19:00',
-    default_start_time: '09:00',
-    default_end_time: '19:00',
-    no_end_start_time: '09:00',
     publish_date: today.toISOString().split('T')[0],
     publish_time: '04:00',
-    whole_day: 'false',
-    tbd: 'false',
     capacity: 50,
     release_date: today.toISOString().split('T')[0],
     release_time: '12:00',
@@ -822,7 +320,5 @@ const sampleEvent = {
     link_signup: 'https://login.no/signup/studentlunsj',
     link_facebook: 'https://www.facebook.com/loginlinjeforeningen/events/',
     link_discord: 'https://discord.gg/login',
-    link_stream: 'https://login.no/stream',
-    repeat_type: '',
-    repeat_until: ''
+    link_stream: 'https://login.no/stream'
 }

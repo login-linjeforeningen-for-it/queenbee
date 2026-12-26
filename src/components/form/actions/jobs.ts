@@ -1,25 +1,20 @@
 'use server'
 
-import {
-    getOptionalBoolean,
-    getRequiredNumber,
-    getOptionalString,
-    getRequiredString,
-    getRequiredDateTime,
-    getOptionalArray
-} from '@utils/validate'
-import { extractAnnouncementProps, isEnabled } from './announcements'
 import postAnnouncement from '@utils/api/bot/announcements/postAnnouncement'
 import postJob from '@utils/api/workerbee/jobs/postJob'
 import putJob from '@utils/api/workerbee/jobs/putJob'
+import {
+    getOptionalArray,
+    getOptionalBoolean,
+    getOptionalString,
+    getRequiredDateTime,
+    getRequiredNumber,
+    getRequiredString
+} from '@utils/validate'
+import { enabledAnnouncementProps } from '../announcementProps'
+import save from '../save'
 
-type FormState = null | string
-
-type PostFormState = FormState | PostJobProps
-
-type PutFormState = FormState | PutJobProps
-
-function extractJobsProps<T extends PostJobProps | PutJobProps>(formData: FormData): T {
+function jobProps(formData: FormData) {
     return {
         application_url: getOptionalString(formData, 'application_url'),
         banner_image: getOptionalString(formData, 'banner_image'),
@@ -36,43 +31,23 @@ function extractJobsProps<T extends PostJobProps | PutJobProps>(formData: FormDa
         time_publish: getRequiredDateTime(formData, 'publish_date', 'publish_time', '00:00'),
         title_en: getRequiredString(formData, 'title_en'),
         title_no: getRequiredString(formData, 'title_no'),
-        visible: true,
+        visible: getOptionalBoolean(formData, 'visible') || false,
         cities: getOptionalArray(formData, 'cities'),
         skills: getOptionalArray(formData, 'skills')
-    } as T
+    } as PostJobProps
 }
 
-export async function createJob(_: PostFormState, formData: FormData): Promise<PostFormState> {
-    try {
-        const jobProps = extractJobsProps<PostJobProps>(formData)
+export async function createJob(_: unknown, formData: FormData) {
+    return save(async () => {
+        const job = jobProps(formData)
+        const announcement = enabledAnnouncementProps(formData)
 
-        const isAnnouncementEnabled = await isEnabled(formData)
-        let announcementProps: PostAnnouncementPropsUnparsed | undefined = undefined
-        if (isAnnouncementEnabled) {
-            announcementProps = await extractAnnouncementProps<PostAnnouncementPropsUnparsed>(formData)
-        }
-
-        const response = await postJob(jobProps)
-
-        if (isAnnouncementEnabled && announcementProps !== undefined) {
-            await postAnnouncement({ ...announcementProps, roles: announcementProps.roles?.split(' ') || [] })
-        }
-
-        return response
-    } catch (error) {
-        return error instanceof Error ? error.message : 'Unknown error'
-    }
+        const response = await postJob(job)
+        if (typeof response === 'string' || !announcement) return response
+        return { ...response, announcementFailed: typeof (await postAnnouncement(announcement)) === 'string' }
+    })
 }
 
-export async function updateJob(_: PutFormState, formData: FormData): Promise<PutFormState> {
-    try {
-        const jobProps = extractJobsProps<PutJobProps>(formData)
-
-        const id = Number(formData.get('id'))
-
-        const response = await putJob(id, jobProps)
-        return response
-    } catch (error) {
-        return error instanceof Error ? error.message : 'Unknown error'
-    }
+export async function updateJob(_: unknown, formData: FormData) {
+    return save(() => putJob(Number(formData.get('id')), jobProps(formData)))
 }

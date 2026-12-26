@@ -8,13 +8,13 @@ type MarkdownProps = {
     className?: string
 }
 
-export function Markdown({ markdown, className }: MarkdownProps) {
+export function Markdown({ markdown, className = '' }: MarkdownProps) {
     const processedMarkdown = markdown.replace(/^(\s*)$/gm, '\u00A0')
 
     return (
         <MarkdownRender
             MDstr={processedMarkdown}
-            className={`markdown-preview text-foreground text-md h-full wrap-break-word ${className}`}
+            className={`markdown-preview text-foreground wrap-break-word ${className}`}
             components={{
                 img({ src, alt }) {
                     return <img src={src} alt={alt ?? ''} width={300} />

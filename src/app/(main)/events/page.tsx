@@ -1,51 +1,63 @@
-import ListPage, { listResult } from '@components/table/listPage'
+import EventStatus from '@components/events/eventStatus'
+import Signup from '@components/events/signup'
+import ListPage, { listParams, listResult, type SearchParams } from '@components/table/listPage'
 import ManagedTable from '@components/table/managedTable'
+import RowTitle from '@components/table/rowTitle'
 import HistoricalSwitch from '@components/inputs/historical'
 import deleteEvent from '@utils/api/workerbee/events/deleteEvent'
 import getEvents from '@utils/api/workerbee/events/getEvents'
+import shortDate from '@utils/date/shortDate'
 
-const columns = [{ key: 'id' }, { key: 'name_no' }, { key: 'name_en' }, { key: 'time_start' }, { key: 'updated_at' }]
+const columns = [
+    { key: 'name_no', label: 'Name' },
+    { key: 'status', sortable: false },
+    { key: 'time_start', label: 'Starts' },
+    { key: 'signup', sortable: false },
+    { key: 'updated_at' }
+]
 
-async function deleteAction(id: string) {
-    'use server'
-    return await deleteEvent(Number(id))
-}
-
-export default async function Page({ searchParams }: { searchParams: Promise<{ [key: string]: string | undefined }> }) {
-    const filters = await searchParams
-    const search = typeof filters.q === 'string' ? filters.q : ''
-    const offset = typeof filters.page === 'string' ? Number(filters.page) - 1 : 0
-    const limit = 14
-    const orderBy = typeof filters.column === 'string' ? filters.column : 'id'
-    const sort = typeof filters.order === 'string' && (filters.order === 'asc' || filters.order === 'desc') ? filters.order : 'asc'
-    const historical = filters.historical === 'true'
-
-    const events = await getEvents({
-        search,
-        offset,
-        limit,
-        orderBy,
-        sort,
-        historical
-    })
-
-    const { data, totalRows, error } = listResult(events, 'events')
+export default async function Page({ searchParams }: { searchParams: SearchParams }) {
+    const { historical, column, order } = await searchParams
+    const params = {
+        ...(await listParams(searchParams)),
+        historical: historical === 'true',
+        orderBy: column ?? 'time_start',
+        ...(historical === 'true' && !column && !order && { sort: 'desc' as const })
+    }
+    const { data, ...result } = listResult(await getEvents(params), 'events')
+    const rows = (data as GetEventProps[]).map((event) => ({
+        id: event.id,
+        name: event.name_no,
+        name_no: (
+            <RowTitle title={event.name_no}>
+                <div className='text-login-200 max-md:hidden'>{event.name_en}</div>
+                <div className='mt-0.5 flex flex-wrap gap-x-3 text-login-200 md:hidden'>
+                    {shortDate(event.time_start)}
+                    <EventStatus event={event} />
+                </div>
+            </RowTitle>
+        ),
+        status: <EventStatus event={event} />,
+        time_start: <span className='whitespace-nowrap'>{shortDate(event.time_start)}</span>,
+        signup: <Signup event={event} />,
+        updated_at: event.updated_at
+    }))
 
     return (
         <ListPage
             title='Events'
-            aside={<HistoricalSwitch name='historical' label='Historical' />}
+            aside={<HistoricalSwitch name='historical' label='Past events' />}
             createText='New event'
             createPath='events/create'
         >
             <ManagedTable
-                error={error}
-                data={data}
+                {...result}
+                data={rows}
                 columns={columns}
-                deleteAction={deleteAction}
+                rawKeys={['name_no', 'status', 'time_start', 'signup']}
+                deleteAction={deleteEvent}
                 redirectPath='/events/update'
-                totalRows={totalRows}
-                pageSize={limit}
+                pageSize={params.limit}
             />
         </ListPage>
     )

@@ -4,15 +4,15 @@ import { ArrowLeft } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { Button } from 'uibee/components'
 
-export default function BackButton({ pushURL, onClick }: { pushURL?: string; onClick?: () => void }) {
+export default function BackButton({ pushURL, previous }: { pushURL: string; previous?: boolean }) {
     const router = useRouter()
     return (
         <Button
-            type='button'
-            icon={<ArrowLeft className='size-4.5' />}
+            icon={<ArrowLeft />}
             text='Back'
             variant='secondary'
-            onClick={onClick ?? (() => (pushURL ? router.push(pushURL) : router.back()))}
+            className='h-11'
+            onClick={() => (previous && window.navigation?.canGoBack ? router.back() : router.push(pushURL))}
         />
     )
 }

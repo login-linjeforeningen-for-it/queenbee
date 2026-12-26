@@ -2,9 +2,9 @@
 
 import { deleteWrapper } from '@utils/apiWrapper'
 
-export default async function deleteHoney(id: number) {
+export default async function deleteHoney(id: string) {
     return await deleteWrapper({
-        path: `honeys/${id}`,
+        path: `honeys/${Number(id)}`,
         service: 'workerbee'
     })
 }

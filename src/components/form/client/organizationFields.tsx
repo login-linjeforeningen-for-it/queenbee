@@ -1,188 +1,55 @@
 'use client'
 
+import Example from '@components/form/example'
+import Section from '@components/form/section'
+import useFields from '@components/form/useFields'
+import useImages from '@components/form/useImages'
 import Upload from '@components/image/upload'
-import config from '@config'
-import postImage from '@utils/api/workerbee/images/postImage'
-import { useState } from 'react'
-import { toast, Button, Input, Textarea, Select } from 'uibee/components'
+import { Input, Select, Textarea } from 'uibee/components'
 
-export default function OrganizationFields({
-    defaultValues,
-    defaultImages
-}: {
+type OrganizationFieldsProps = {
     defaultValues?: GetOrganizationProps
     defaultImages: Option[]
-}) {
-    const [images, setImages] = useState<Option[]>(defaultImages)
-    const [formValues, setFormValues] = useState({
-        name_no: defaultValues?.name_no ?? '',
-        name_en: defaultValues?.name_en ?? '',
-        description_no: defaultValues?.description_no ?? '',
-        description_en: defaultValues?.description_en ?? '',
-        link_homepage: defaultValues?.link_homepage ?? '',
-        link_linkedin: defaultValues?.link_linkedin ?? '',
-        link_facebook: defaultValues?.link_facebook ?? '',
-        link_instagram: defaultValues?.link_instagram ?? '',
-        logo: defaultValues?.logo ?? ''
-    })
+}
 
-    function example() {
-        setFormValues(sampleOrganization)
-    }
+export default function OrganizationFields({ defaultValues, defaultImages }: OrganizationFieldsProps) {
+    const { set, input, select } = useFields({
+        name_no: defaultValues?.name_no,
+        name_en: defaultValues?.name_en,
+        description_no: defaultValues?.description_no,
+        description_en: defaultValues?.description_en,
+        link_homepage: defaultValues?.link_homepage,
+        link_linkedin: defaultValues?.link_linkedin,
+        link_facebook: defaultValues?.link_facebook,
+        link_instagram: defaultValues?.link_instagram,
+        logo: defaultValues?.logo
+    })
+    const { images, upload } = useImages('organizations', defaultImages, (name) => set(({ logo }) => ({ logo: logo || name })))
 
     return (
-        <div className='grid lg:grid-cols-2 gap-x-8'>
-            <div className='absolute top-0 right-0'>
-                <Button variant='secondary' text='Example' icon='+' onClick={example} />
-            </div>
-            <Input
-                name='name_no'
-                type='text'
-                label='Name (Norwegian)'
-                value={formValues.name_no}
-                onChange={(e) =>
-                    setFormValues({
-                        ...formValues,
-                        name_no: e.target.value
-                    })
-                }
-                required
-            />
-            <Input
-                name='name_en'
-                type='text'
-                label='Name (English)'
-                value={formValues.name_en}
-                onChange={(e) =>
-                    setFormValues({
-                        ...formValues,
-                        name_en: e.target.value
-                    })
-                }
-                required
-            />
-            <Textarea
-                name='description_no'
-                label='Description (Norwegian)'
-                type='markdown'
-                value={formValues.description_no}
-                onChange={(e) =>
-                    setFormValues({
-                        ...formValues,
-                        description_no: e.target.value
-                    })
-                }
-                required
-            />
-            <Textarea
-                name='description_en'
-                label='Description (English)'
-                type='markdown'
-                value={formValues.description_en}
-                onChange={(e) =>
-                    setFormValues({
-                        ...formValues,
-                        description_en: e.target.value
-                    })
-                }
-                required
-            />
-            <h2 className='font-semibold pt-10 pb-4 col-span-2'>Social Links</h2>
-            <Input
-                name='link_homepage'
-                type='text'
-                label='Homepage Link'
-                value={formValues.link_homepage}
-                onChange={(e) =>
-                    setFormValues({
-                        ...formValues,
-                        link_homepage: e.target.value
-                    })
-                }
-                className='col-span-2'
-                required
-            />
-            <Input
-                name='link_linkedin'
-                type='text'
-                label='Linkedin Link'
-                value={formValues.link_linkedin}
-                onChange={(e) =>
-                    setFormValues({
-                        ...formValues,
-                        link_linkedin: e.target.value
-                    })
-                }
-                className='col-span-2'
-            />
-            <Input
-                name='link_facebook'
-                type='text'
-                label='Facebook Link'
-                value={formValues.link_facebook}
-                onChange={(e) =>
-                    setFormValues({
-                        ...formValues,
-                        link_facebook: e.target.value
-                    })
-                }
-                className='col-span-2'
-            />
-            <Input
-                name='link_instagram'
-                type='text'
-                label='Instagram Link'
-                value={formValues.link_instagram}
-                onChange={(e) =>
-                    setFormValues({
-                        ...formValues,
-                        link_instagram: e.target.value
-                    })
-                }
-                className='col-span-2'
-            />
-            <h2 className='font-semibold pt-10 pb-4 col-span-2'>Logo</h2>
-            <Upload
-                handleFile={async function (file: File): Promise<void> {
-                    const result = await postImage('organizations', file)
-                    if (typeof result === 'string') {
-                        toast.error(result)
-                    } else {
-                        toast.success('Image uploaded successfully')
-                        const existingImage = images.find((img) => img.value === result.name)
-                        if (!existingImage) {
-                            setImages([
-                                ...images,
-                                {
-                                    label: result.name,
-                                    value: result.name,
-                                    image: `${config.url.cdn}/${result.image}`
-                                }
-                            ])
-                        }
-                    }
-                }}
-                showTag={false}
-            />
-            <Select
-                name='logo'
-                label='Organization Logo'
-                options={images}
-                value={formValues.logo}
-                onChange={(value) =>
-                    setFormValues({
-                        ...formValues,
-                        logo: String(value || '')
-                    })
-                }
-                className='col-span-2'
-            />
+        <div className='flex flex-col gap-4'>
+            {!defaultValues && <Example onClick={() => set(sampleOrganization)} />}
+            <Section id='text' title='Text'>
+                <Input {...input('name_no')} label='Name (Norwegian)' required />
+                <Input {...input('name_en')} label='Name (English)' required />
+                <Textarea {...input('description_no')} label='Description (Norwegian)' type='markdown' required />
+                <Textarea {...input('description_en')} label='Description (English)' type='markdown' required />
+            </Section>
+            <Section id='links' title='Links'>
+                <Input {...input('link_homepage')} label='Homepage link' required />
+                <Input {...input('link_linkedin')} label='LinkedIn link' />
+                <Input {...input('link_facebook')} label='Facebook link' />
+                <Input {...input('link_instagram')} label='Instagram link' />
+            </Section>
+            <Section id='logo' title='Logo'>
+                <Upload handleFile={upload} />
+                <Select {...select('logo')} label='Organization logo' options={images} />
+            </Section>
         </div>
     )
 }
 
 const sampleOrganization = {
-    shortname: 'Login',
     name_no: 'Login - Linjeforeningen for IT',
     name_en: 'Login - Student Organization for IT',
     description_no: `🎓 Login er linjeforeningen for IT- og teknologistudenter

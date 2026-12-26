@@ -58,7 +58,7 @@ export function installJsonConsoleLogger() {
             write({
                 time: new Date().toISOString(),
                 level,
-                service: 'beehive',
+                service: 'queenbee',
                 runtime: 'web',
                 environment: process.env.NODE_ENV ?? 'development',
                 pid: process.pid,

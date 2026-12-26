@@ -1,147 +1,75 @@
-'use client'
-
 import Image from 'next/image'
-import { useEffect, useState } from 'react'
 import { Markdown } from './markdown'
 import DiscordCardPreview from './card'
 
 type DiscordPreviewProps = {
-    channels: Channel[]
+    channel?: string
     roles: Role[]
-    event?: Record<string, unknown> | null
+    selected: string[]
+    event?: Record<string, unknown>
     eventId?: number | null
+    title: string[]
+    description: string[]
+    color: string
+    embed: boolean
 }
 
-export default function DiscordPreview({ channels, roles, event, eventId }: DiscordPreviewProps) {
-    const [titleNo, setTitleNo] = useState('')
-    const [titleEn, setTitleEn] = useState('')
-    const [descriptionNo, setDescriptionNo] = useState('')
-    const [descriptionEn, setDescriptionEn] = useState('')
-    const [channel, setChannel] = useState('')
-    const [Roles, setRoles] = useState([] as string[])
-    const [embed, setEmbed] = useState(true)
-    const [color, setColor] = useState('')
-
-    useEffect(() => {
-        setTitleNo(localStorage.getItem('title_no') || '')
-        setTitleEn(localStorage.getItem('title_en') || '')
-        setDescriptionNo(localStorage.getItem('description_no') || '')
-        setDescriptionEn(localStorage.getItem('description_en') || '')
-        setChannel(localStorage.getItem('channel') || '')
-        setRoles((localStorage.getItem('roles') || '').split(' '))
-        setEmbed(localStorage.getItem('embed') === 'true')
-        setColor(localStorage.getItem('color') || '')
-    }, [])
-
-    useEffect(() => {
-        function handleStorageChange(e: Event) {
-            const event = e as CustomEvent
-            event.detail.key === 'title_no' && setTitleNo(event.detail.value)
-            event.detail.key === 'title_en' && setTitleEn(event.detail.value)
-            event.detail.key === 'description_no' && setDescriptionNo(event.detail.value)
-            event.detail.key === 'description_en' && setDescriptionEn(event.detail.value)
-            event.detail.key === 'channel' && setChannel(event.detail.value)
-            event.detail.key === 'roles' && setRoles((event.detail.value || '').split(' '))
-            event.detail.key === 'embed' && setEmbed(event.detail.value === 'true')
-            event.detail.key === 'color' && setColor(event.detail.value)
-        }
-
-        window.addEventListener('customStorageChange', handleStorageChange)
-
-        return () => {
-            window.removeEventListener('customStorageChange', handleStorageChange)
-        }
-    }, [])
-
-    const channelName = channels?.find((c) => c.value === channel)?.label
-    const selectedRoles = Roles.filter(Boolean)
-
+export default function DiscordPreview({
+    channel = 'channel',
+    roles,
+    selected,
+    event,
+    eventId,
+    title,
+    description,
+    color,
+    embed
+}: DiscordPreviewProps) {
     if (event || eventId) {
-        return <DiscordCardPreview channelName={channelName} roles={roles} input={{ roles: selectedRoles, event, event_id: eventId }} />
+        return <DiscordCardPreview channel={channel} roles={roles} input={{ roles: selected, event, event_id: eventId }} />
     }
 
-    if (!titleNo && !titleEn) {
-        return <></>
-    }
+    const heading = title.some(Boolean) ? title : ['Title', '']
 
     if (embed) {
-        return (
-            <DiscordCardPreview
-                channelName={channelName}
-                roles={roles}
-                input={{ roles: selectedRoles, color, title: [titleNo, titleEn], description: [descriptionNo, descriptionEn] }}
-            />
-        )
+        return <DiscordCardPreview channel={channel} roles={roles} input={{ roles: selected, color, title: heading, description }} />
     }
 
-    const roleNames = selectedRoles
-        .map((role) => roles?.find((r) => r.value === role)?.label)
-        .filter(Boolean)
-        .map((name) => `@${name}`)
-    const ping = roleNames.length > 0
+    const pings = roles.filter(({ value }) => selected.includes(value)).map(({ label }) => `@${label}`)
+    const [norwegian, english] = [0, 1].map((i) => [heading[i], description[i]])
 
     return (
-        <div className='bg-[#2b2b2b] rounded-md p-4 text-foreground font-sans shadow-lg'>
-            <p className='text-[#72767d] text-sm mb-2'># {channelName}</p>
-
-            <div
-                className={`flex rounded-md p-3 gap-2 ${ping && 'border-l-2 border-login bg-login/15'}`}
-                style={{
-                    borderLeft: ping ? '4px solid #fd8738' : 'none',
-                    borderTop: 'none',
-                    borderRight: '12px solid #00000000',
-                    borderBottom: 'none'
-                }}
-            >
-                <div className='w-12 h-12 aspect-square relative'>
-                    <Image
-                        src='/images/tekkom.png'
-                        alt='TekKom Discord Logo'
-                        className='rounded-full object-cover'
-                        fill
-                        sizes='48px'
-                        quality={100}
-                    />
-                </div>
-                <div className='flex flex-col'>
-                    <div className='flex gap-2'>
-                        <span className='font-semibold text-blue-400 text-sm'>TekKom</span>
-                        <span className={'font-semibold text-foreground text-sm ' + 'bg-[#5865F2] rounded-md px-2'}>APP</span>
-                        <span className='text-[#5f5f5f] text-sm'>Yesterday at 15:13</span>
+        <div className='h-fit rounded-md bg-[#2b2b2b] p-4 text-foreground'>
+            <p className='mb-2 text-sm text-[#949ba4]'># {channel}</p>
+            <div className={`flex gap-2 rounded-md p-3 ${pings.length ? 'border-l-4 border-login bg-login/15' : ''}`}>
+                <Image src='/images/tekkom.png' alt='' width={48} height={48} className='size-12 shrink-0 rounded-full' />
+                <div className='min-w-0'>
+                    <div className='flex gap-2 text-sm font-semibold'>
+                        <span className='text-blue-400'>TekKom</span>
+                        <span className='rounded-md bg-[#5865F2] px-2'>APP</span>
                     </div>
-                    <div className='grid'>
-                        {ping && <span className='text-[#c9cdfb]'>{roleNames.join(' ')}</span>}
-                        {titleNo && (
-                            <span className='font-semibold text-foreground'>
-                                <Markdown markdown={format(titleNo, roles)} />
-                            </span>
-                        )}
-                        {descriptionNo && (
-                            <span className='text-[#dcddde] max-w-100 wrap-break-word overflow-hidden'>
-                                <Markdown markdown={format(descriptionNo, roles)} />
-                            </span>
-                        )}
-                        {(titleNo || descriptionNo) && (titleEn || descriptionEn) && <div className='h-4' />}
-                        {titleEn && (
-                            <span className='font-semibold text-foreground'>
-                                <Markdown markdown={format(titleEn, roles)} />
-                            </span>
-                        )}
-                        {descriptionEn && (
-                            <span className='text-[#dcddde] max-w-100 wrap-break-word overflow-hidden'>
-                                <Markdown markdown={format(descriptionEn, roles)} />
-                            </span>
-                        )}
-                    </div>
+                    {pings.length > 0 && <div className='text-[#c9cdfb]'>{pings.join(' ')}</div>}
+                    <Message title={norwegian[0]} description={norwegian[1]} roles={roles} />
+                    {norwegian.some(Boolean) && english.some(Boolean) && <div className='h-4' />}
+                    <Message title={english[0]} description={english[1]} roles={roles} />
                 </div>
             </div>
         </div>
     )
 }
 
-function format(text: string, roles: Role[]): string {
+function Message({ title, description, roles }: { title: string; description: string; roles: Role[] }) {
+    return (
+        <>
+            {title && <Markdown markdown={format(title, roles)} className='font-semibold' />}
+            {description && <Markdown markdown={format(description, roles)} className='max-w-100 text-[#dcddde]!' />}
+        </>
+    )
+}
+
+function format(text: string, roles: Role[]) {
     return text.replace(/<@&(\d+)>/g, (match, id) => {
-        const role = roles.find((item) => item.value === id)
+        const role = roles.find(({ value }) => value === id)
         return role ? `@${role.label}` : match
     })
 }

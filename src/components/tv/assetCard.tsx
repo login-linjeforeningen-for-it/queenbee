@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { Film, Globe, Image, Tv } from 'lucide-react'
 import { Button, ExpandableCard, Input, toast } from 'uibee/components'
 
-type Asset = {
+export type Asset = {
     asset_id: string
     name: string
     uri: string
@@ -50,7 +50,7 @@ export default function AssetCard({ asset, show, edit }: Props) {
                 !asset.is_enabled && (
                     <form action={show}>
                         <input type='hidden' name='id' value={asset.asset_id} />
-                        <Button type='submit' text='Show' variant='secondary' icon={<Tv className='h-4 w-4' />} />
+                        <Button type='submit' text='Show' variant='secondary' icon={<Tv />} className='h-11' />
                     </form>
                 )
             }
@@ -61,7 +61,7 @@ export default function AssetCard({ asset, show, edit }: Props) {
                 <input type='hidden' name='id' value={asset.asset_id} />
                 <Input name='name' label='Name' defaultValue={asset.name} required />
                 {asset.mimetype === 'webpage' && <Input name='uri' label='URL' type='url' defaultValue={asset.uri} required />}
-                <Button type='submit' text='Save' className='self-end' />
+                <Button type='submit' text='Save' className='h-11 self-end' />
             </form>
         </ExpandableCard>
     )

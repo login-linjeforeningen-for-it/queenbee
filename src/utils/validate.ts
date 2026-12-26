@@ -1,6 +1,11 @@
+function label(key: string) {
+    const words = key.replace(/^announcement_|_id$/g, '').replaceAll('_', ' ')
+    return words[0].toUpperCase() + words.slice(1)
+}
+
 export function getRequiredString(formData: FormData, key: string): string {
     const value = formData.get(key)
-    if (value === null || value === '' || value === undefined) throw new Error(`${key} is required`)
+    if (value === null || value === '' || value === undefined) throw new Error(`${label(key)} is required`)
     return value as string
 }
 
@@ -12,9 +17,9 @@ export function getOptionalString(formData: FormData, key: string): string | nul
 
 export function getRequiredNumber(formData: FormData, key: string): number {
     const value = formData.get(key)
-    if (value === null || value === '' || value === undefined) throw new Error(`${key} is required`)
+    if (value === null || value === '' || value === undefined) throw new Error(`${label(key)} is required`)
     const num = Number(value)
-    if (isNaN(num)) throw new Error(`${key} must be a number`)
+    if (isNaN(num)) throw new Error(`${label(key)} must be a number`)
     return num
 }
 
@@ -37,7 +42,7 @@ export function getRequiredDateTime(formData: FormData, dateKey: string, timeKey
     if (date && time) {
         return `${date}T${time}:00`
     }
-    throw new Error(`${dateKey} and ${timeKey} are required`)
+    throw new Error(`${label(dateKey)} and time are required`)
 }
 
 export function getOptionalDateTime(formData: FormData, dateKey: string, timeKey: string, defaultTime?: string): string | null {
@@ -51,7 +56,7 @@ export function getOptionalDateTime(formData: FormData, dateKey: string, timeKey
 
 export function getRequiredDate(formData: FormData, key: string): string {
     const value = formData.get(key)
-    if (value === null || value === '' || value === undefined) throw new Error(`${key} is required`)
+    if (value === null || value === '' || value === undefined) throw new Error(`${label(key)} is required`)
     return value as string
 }
 
@@ -66,10 +71,10 @@ export function getOptionalArray(formData: FormData, key: string): string[] | nu
 
 export function getRequiredJSON(formData: FormData, key: string): object {
     const value = formData.get(key)
-    if (value === null || value === '' || value === undefined) throw new Error(`${key} is required`)
+    if (value === null || value === '' || value === undefined) throw new Error(`${label(key)} is required`)
     try {
         return JSON.parse(value as string)
     } catch (error) {
-        throw new Error(`${key} must be valid JSON`, { cause: error })
+        throw new Error(`${label(key)} must be valid JSON`, { cause: error })
     }
 }

@@ -1,78 +1,26 @@
 'use client'
 
-import { useState } from 'react'
-import { Button, Input, Textarea } from 'uibee/components'
+import Example from '@components/form/example'
+import Section from '@components/form/section'
+import useFields from '@components/form/useFields'
+import { Input, Textarea } from 'uibee/components'
 
 export default function RuleFields({ defaultValues }: { defaultValues?: GetRuleProps }) {
-    const [formValues, setFormValues] = useState({
-        name_no: defaultValues?.name_no ?? '',
-        name_en: defaultValues?.name_en ?? '',
-        description_no: defaultValues?.description_no ?? '',
-        description_en: defaultValues?.description_en ?? ''
+    const { set, input } = useFields({
+        name_no: defaultValues?.name_no,
+        name_en: defaultValues?.name_en,
+        description_no: defaultValues?.description_no,
+        description_en: defaultValues?.description_en
     })
 
-    function example() {
-        setFormValues(sampleRule)
-    }
-
     return (
-        <div className='grid lg:grid-cols-2 gap-x-8'>
-            <div className='absolute top-0 right-0'>
-                <Button variant='secondary' text='Example' icon='+' onClick={example} />
-            </div>
-            <Input
-                name='name_no'
-                type='text'
-                label='Name (Norwegian)'
-                required
-                value={formValues.name_no}
-                onChange={(input) =>
-                    setFormValues({
-                        ...formValues,
-                        name_no: input.target.value
-                    })
-                }
-            />
-            <Input
-                name='name_en'
-                type='text'
-                label='Name (English)'
-                required
-                value={formValues.name_en}
-                onChange={(input) =>
-                    setFormValues({
-                        ...formValues,
-                        name_en: input.target.value
-                    })
-                }
-            />
-            <Textarea
-                name='description_no'
-                label='Description (Norwegian)'
-                type='markdown'
-                value={formValues.description_no}
-                onChange={(e) =>
-                    setFormValues({
-                        ...formValues,
-                        description_no: e.target.value
-                    })
-                }
-                required
-            />
-            <Textarea
-                name='description_en'
-                label='Description (English)'
-                type='markdown'
-                value={formValues.description_en}
-                onChange={(e) =>
-                    setFormValues({
-                        ...formValues,
-                        description_en: e.target.value
-                    })
-                }
-                required
-            />
-        </div>
+        <Section id='content'>
+            {!defaultValues && <Example onClick={() => set(sampleRule)} />}
+            <Input {...input('name_no')} label='Name (Norwegian)' required />
+            <Input {...input('name_en')} label='Name (English)' required />
+            <Textarea {...input('description_no')} label='Description (Norwegian)' type='markdown' required />
+            <Textarea {...input('description_en')} label='Description (English)' type='markdown' required />
+        </Section>
     )
 }
 

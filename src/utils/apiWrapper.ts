@@ -3,10 +3,9 @@ import { cookies } from 'next/headers'
 
 const baseUrl = config.url.api
 const tekkomBotApiUrl = config.url.bot
-const beekeeperUrl = config.url.beekeeper
 
 type APIRequestProps = {
-    service: 'bot' | 'beekeeper' | 'workerbee'
+    service: 'bot' | 'workerbee'
     method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE' | 'OPTIONS' | 'HEAD'
     path: string
     options?: RequestInit
@@ -20,18 +19,6 @@ function getTimeoutMs(service: APIRequestProps['service'], method: APIRequestPro
         return 60000
     }
 
-    if (service !== 'beekeeper') {
-        return 3000
-    }
-
-    if (path.startsWith('docker/logs') || path.startsWith('vulnerabilities')) {
-        return 30000
-    }
-
-    if (path.startsWith('backup') || path.startsWith('docker/') || path === 'docker' || path === 'db') {
-        return 15000
-    }
-
     return 3000
 }
 
@@ -39,7 +26,7 @@ async function apiRequest({ service, method, path, options, data }: APIRequestPr
     const Cookies = await cookies()
     const token = Cookies.get('access_token')?.value || ''
 
-    const url = service === 'bot' ? tekkomBotApiUrl : service === 'beekeeper' ? beekeeperUrl : baseUrl
+    const url = service === 'bot' ? tekkomBotApiUrl : baseUrl
 
     const isFormData = data instanceof FormData
 

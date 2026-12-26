@@ -1,39 +1,42 @@
 import type { Metadata } from 'next'
+import 'uibee/styles'
 import './globals.css'
 import { ViewTransition } from 'react'
-import 'uibee/styles'
 import { cookies } from 'next/headers'
+import { Poppins } from 'next/font/google'
 import Nav from '@/components/navbar/nav'
 import Sidebar from '@/components/sidebar/sidebar'
 import { Toaster } from 'uibee/components'
 
+const poppins = Poppins({ subsets: ['latin', 'latin-ext'], weight: ['400', '500', '600'], variable: '--font-poppins' })
+
 export const metadata: Metadata = {
     title: 'QueenBee',
-    description: 'Queenbee - Admintool'
+    description: 'The internal tool for Login'
 }
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
     const Cookies = await cookies()
-    const theme = Cookies.get('theme')?.value || 'dark'
     const hasToken = !!Cookies.get('access_token')?.value
+    const groups = Cookies.get('user_groups')?.value ?? ''
     const sidebarExpanded = Cookies.get('sidebar_expanded')?.value !== 'false'
 
     return (
-        <html test-id='root' lang='en' className={`${theme} h-full`}>
-            <body className='bg-login-700 h-full flex flex-col'>
+        <html lang='en' className={`dark ${poppins.variable} h-full`}>
+            <body className='flex h-full flex-col'>
                 {hasToken && (
-                    <header className='h-(--h-navbar) lg:hidden'>
-                        <Nav />
+                    <header className='lg:hidden'>
+                        <Nav groups={groups} />
                     </header>
                 )}
                 <div className='flex flex-1 overflow-hidden'>
-                    <div className='hidden lg:block h-full shrink-0'>
-                        <Sidebar initialHasToken={hasToken} initialExpanded={sidebarExpanded} />
-                    </div>
-                    <main className='flex-1 h-full bg-login-800 overflow-hidden relative'>
-                        <div className='relative p-4 pt-10 w-full h-full bg-login-800 overflow-auto'>
-                            <ViewTransition>{children}</ViewTransition>
+                    {hasToken && (
+                        <div className='hidden h-full shrink-0 lg:block'>
+                            <Sidebar groups={groups} initialExpanded={sidebarExpanded} />
                         </div>
+                    )}
+                    <main className='relative h-full min-w-0 flex-1 overflow-auto scroll-pb-24 px-4 py-6 md:px-8 md:py-8'>
+                        <ViewTransition>{children}</ViewTransition>
                     </main>
                 </div>
                 <Toaster />

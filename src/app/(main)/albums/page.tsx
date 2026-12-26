@@ -1,43 +1,36 @@
-import ListPage, { listResult } from '@components/table/listPage'
+import ListPage, { listParams, listResult, type SearchParams } from '@components/table/listPage'
 import ManagedTable from '@components/table/managedTable'
-import getAlbums from '@utils/api/workerbee/albums/getAlbums'
+import RowTitle from '@components/table/rowTitle'
 import deleteAlbum from '@utils/api/workerbee/albums/deleteAlbum'
+import getAlbums from '@utils/api/workerbee/albums/getAlbums'
 
-async function deleteAction(id: string) {
-    'use server'
-    return await deleteAlbum(Number(id))
-}
+const columns = [{ key: 'name_no', label: 'Name' }, { key: 'year' }, { key: 'created_at' }]
 
-const columns = [{ key: 'id' }, { key: 'name_no' }, { key: 'year' }, { key: 'created_at' }]
-
-export default async function Page({ searchParams }: { searchParams: Promise<{ [key: string]: string | undefined }> }) {
-    const filters = await searchParams
-    const search = typeof filters.q === 'string' ? filters.q : ''
-    const offset = typeof filters.page === 'string' ? Number(filters.page) - 1 : 0
-    const limit = 14
-    const orderBy = typeof filters.column === 'string' ? filters.column : 'id'
-    const sort = typeof filters.order === 'string' && (filters.order === 'asc' || filters.order === 'desc') ? filters.order : 'asc'
-
-    const albums = await getAlbums({
-        search,
-        offset,
-        limit,
-        orderBy,
-        sort
-    })
-
-    const { data, totalRows, error } = listResult(albums, 'albums')
+export default async function Page({ searchParams }: { searchParams: SearchParams }) {
+    const params = await listParams(searchParams)
+    const { data, ...result } = listResult(await getAlbums(params), 'albums')
+    const rows = (data as GetAlbumProps[]).map(({ id, name_no, year, created_at }) => ({
+        id,
+        name: name_no,
+        name_no: (
+            <RowTitle title={name_no}>
+                <div className='text-login-200 md:hidden'>{year}</div>
+            </RowTitle>
+        ),
+        year,
+        created_at
+    }))
 
     return (
         <ListPage title='Albums' createText='New album' createPath='albums/create'>
             <ManagedTable
-                error={error}
-                data={data}
+                {...result}
+                data={rows}
                 columns={columns}
-                deleteAction={deleteAction}
+                rawKeys={['name_no']}
+                deleteAction={deleteAlbum}
                 redirectPath='/albums/update'
-                totalRows={totalRows}
-                pageSize={limit}
+                pageSize={params.limit}
             />
         </ListPage>
     )

@@ -2,9 +2,9 @@
 
 import { deleteWrapper } from '@utils/apiWrapper'
 
-export default async function deleteLocation(id: number) {
+export default async function deleteLocation(id: string) {
     return await deleteWrapper({
-        path: `locations/${id}`,
+        path: `locations/${Number(id)}`,
         service: 'workerbee'
     })
 }

@@ -2,10 +2,6 @@
 @source '../../node_modules/uibee/dist';
 
 @theme {
-    --breakpoint-xs: 30rem;
-    --breakpoint-lg75: 75rem;
-    --breakpoint-2xl: 100rem;
-    --breakpoint-3xl: 120rem;
     --color-login: #fd8738;
     --color-login-950: #0e0e0e;
     --color-login-900: #121212;
@@ -18,74 +14,130 @@
     --color-login-200: #727272;
     --color-login-100: #b0b0b0;
     --color-login-50: #ededed;
+    --color-panel: #252525;
+    --color-activity-1: #653616;
+    --color-activity-2: #985122;
+    --color-activity-3: #ca6c2d;
+    --color-activity-4: #fd8738;
 }
 
-@utility noscroll {
-    -ms-overflow-style: none;
-    scrollbar-width: none;
-    &::-webkit-scrollbar {
-        display: none;
+@custom-variant tall (@media (min-height: 32rem));
+
+@utility page-title {
+    position: relative;
+    width: fit-content;
+    padding: 0.55rem 0 0 0.95rem;
+    font-size: 1.5rem;
+    font-weight: 600;
+    line-height: 1.2;
+
+    &::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 1.4rem;
+        height: 1.4rem;
+        border: solid var(--color-corner);
+        border-width: 0.4rem 0 0 0.4rem;
+    }
+
+    @media (min-width: 800px) {
+        font-size: 1.75rem;
     }
 }
 
-@utility no-calendar {
-    &::-webkit-calendar-picker-indicator {
-        -webkit-appearance: textfield;
+@utility panel {
+    @apply rounded-lg bg-panel p-5 md:p-7;
+}
+
+@utility section-title {
+    font-size: 1.25rem;
+    line-height: 1.4;
+}
+
+@utility corner {
+    position: relative;
+
+    &::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 2rem;
+        height: 2rem;
+        border: solid var(--color-login);
+        border-width: 0.6rem 0.6rem 0 0;
+        border-top-right-radius: 0.3rem;
+        pointer-events: none;
     }
 }
 
 :root {
-    --w-sidebar: 13rem;
-    --h-navbar: 3.5rem;
-    --h-pageInfo: 5rem;
-    transition:
-        background 0.4s,
-        color 0.4s;
+    --h-navbar: 4rem;
+    --radius-md: 0.2rem;
+    --radius-lg: 0.3rem;
+    --radius-xl: 0.4rem;
+    --radius-2xl: 0.4rem;
 }
 
 .dark {
-    --background: #0e0e0e;
+    color-scheme: dark;
+    --background: #181818;
     --foreground: #ededed;
 
-    --color-login: #fd8738;
     --color-login-950: #0e0e0e;
     --color-login-900: #121212;
     --color-login-800: #181818;
     --color-login-700: #1a1a1a;
-    --color-login-600: #212121;
-    --color-login-500: #323232;
-    --color-login-400: #424242;
-    --color-login-300: #5e5e5e;
-    --color-login-200: #8a8a8a;
-    --color-login-100: #b0b0b0;
-    --color-login-50: #ededed;
-}
-
-.light {
-    --background: #ededed;
-    --foreground: #0e0e0e;
-
-    --color-login: #fd8738;
-    --color-login-950: #ededed;
-    --color-login-900: #b0b0b0;
-    --color-login-800: #cfcfcf;
-    --color-login-700: #d9d9d9;
-    --color-login-600: #e3e3e3;
-    --color-login-500: #ebebeb;
-    --color-login-400: #f3f3f3;
-    --color-login-300: #f7f7f7;
-    --color-login-200: #fafafa;
-    --color-login-100: #fcfcfc;
+    --color-login-600: #2f2f2f;
+    --color-login-500: #383838;
+    --color-login-400: #484848;
+    --color-login-300: #949494;
+    --color-login-200: #a6a6a6;
+    --color-login-100: #c4c4c4;
+    --color-login-75: #e6e6e6;
     --color-login-50: #ffffff;
+    --color-login-text: #ffffff;
+    --color-panel: #252525;
+    --color-control: #787878;
+    --color-corner: #484848;
 }
 
 body {
     color: var(--foreground);
     background: var(--background);
-    font-family: Arial, Helvetica, sans-serif;
-    transition:
-        background 0.4s,
-        color 0.4s;
+    font-family: var(--font-poppins), sans-serif;
+}
+
+:is(.bg-login.text-white, a.bg-login) {
+    color: #000000;
+}
+
+.text-red-500 {
+    color: var(--color-red-400);
+}
+
+.bg-login-500\/50,
+.bg-login-50\/5 {
+    background-color: var(--color-panel);
+}
+
+.border-login-500\/30 {
+    border-color: transparent;
+}
+
+:is(input, textarea, button[aria-haspopup='listbox'], .focus-within\:border-login\/60).border-login-500:not(:focus, .border-red-500\/70) {
+    border-color: var(--color-control);
+}
+
+.group\/sw > div {
+    box-shadow: inset 0 0 0 1px var(--color-control);
+}
+
+:focus-visible {
+    outline: 2px solid var(--color-login);
+    outline-offset: 2px;
 }
 
 button:not(:disabled) {
@@ -106,33 +158,4 @@ button:not(:disabled) {
     ::view-transition-new(*) {
         animation: none !important;
     }
-}
-
-@keyframes marquee {
-    0% {
-        transform: translateX(0);
-    }
-
-    20% {
-        transform: translateX(0);
-    }
-
-    70% {
-        transform: translateX(calc(-1 * var(--scroll-distance)));
-    }
-
-    90% {
-        transform: translateX(calc(-1 * var(--scroll-distance)));
-    }
-
-    100% {
-        transform: translateX(0);
-    }
-}
-
-.dark {
-    color-scheme: dark;
-}
-.light {
-    color-scheme: light;
 }

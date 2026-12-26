@@ -12,19 +12,17 @@ type ListPageProps = {
 
 export default function ListPage({ title, aside, toolbar, createText, createPath, children }: ListPageProps) {
     return (
-        <div className='h-full overflow-hidden flex flex-col'>
-            <div className='flex-none flex flex-col gap-3 pb-4'>
-                <div className='flex min-h-9 items-center justify-between gap-2'>
-                    <h1 className='font-semibold text-lg'>{title}</h1>
-                    {aside && <div>{aside}</div>}
-                </div>
-                <div className='flex flex-wrap items-center gap-2'>
-                    <SearchInput />
-                    {toolbar}
-                    {createPath && <Button text={createText} icon='+' path={createPath} className='ml-auto h-10' />}
-                </div>
+        <div className='flex h-full flex-col gap-4 overflow-hidden'>
+            <div className='flex flex-wrap items-center justify-between gap-x-6 gap-y-3'>
+                <h1 className='page-title'>{title}</h1>
+                {createPath && <Button text={createText} icon='+' path={createPath} className='h-11' />}
             </div>
-            <div className='flex-1 flex flex-col overflow-hidden'>{children}</div>
+            <div className='flex flex-wrap items-center gap-x-6 gap-y-2'>
+                <SearchInput />
+                {toolbar}
+                {aside}
+            </div>
+            <div className='flex min-h-0 flex-1 flex-col'>{children}</div>
         </div>
     )
 }
@@ -35,4 +33,17 @@ export function listResult<K extends string>(result: string | ({ [P in K]: unkno
     return Array.isArray(rows)
         ? { data: rows as Record<string, unknown>[], totalRows: Number(result.total_count) || 0, error: undefined }
         : { data: [], totalRows: 0, error: undefined }
+}
+
+export type SearchParams = Promise<{ [key: string]: string | undefined }>
+
+export async function listParams(searchParams: SearchParams) {
+    const { q, page, column, order } = await searchParams
+    return {
+        search: q,
+        offset: page ? Number(page) - 1 : 0,
+        limit: 14,
+        orderBy: column ?? 'id',
+        sort: order === 'desc' ? ('desc' as const) : ('asc' as const)
+    }
 }

@@ -1,7 +1,7 @@
 'use client'
 
 import { usePathname, useSearchParams, useRouter } from 'next/navigation'
-import { useState } from 'react'
+import { startTransition, useOptimistic } from 'react'
 import { Switch } from 'uibee/components'
 
 type HistoricalSwitchProps = {
@@ -13,10 +13,9 @@ export default function HistoricalSwitch({ name, label }: HistoricalSwitchProps)
     const router = useRouter()
     const pathname = usePathname()
     const searchParams = useSearchParams()
-    const [value, setValue] = useState(searchParams?.get(name) === 'true')
+    const [value, setValue] = useOptimistic(searchParams.get(name) === 'true')
 
     function handleChange(newValue: boolean) {
-        setValue(newValue)
         const params = new URLSearchParams(searchParams.toString())
 
         if (newValue) {
@@ -26,7 +25,10 @@ export default function HistoricalSwitch({ name, label }: HistoricalSwitchProps)
         }
 
         params.set('page', '1')
-        router.push(`${pathname}?${params.toString()}`)
+        startTransition(() => {
+            setValue(newValue)
+            router.push(`${pathname}?${params.toString()}`)
+        })
     }
 
     return (
@@ -37,7 +39,7 @@ export default function HistoricalSwitch({ name, label }: HistoricalSwitchProps)
             onChange={(e) => handleChange(e.target.checked)}
             switchOnly
             reserveError={false}
-            className='flex-row items-center gap-2 [&>div]:mb-0'
+            className='min-h-11 w-fit! flex-row items-center gap-2 [&>div]:mb-0'
         />
     )
 }

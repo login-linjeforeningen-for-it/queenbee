@@ -8,10 +8,10 @@ import { Markdown } from './markdown'
 type CardPreviewProps = {
     input: CardPreviewInput
     roles: Role[]
-    channelName?: string
+    channel: string
 }
 
-export default function DiscordCardPreview({ input, roles, channelName }: CardPreviewProps) {
+export default function DiscordCardPreview({ input, roles, channel }: CardPreviewProps) {
     const [preview, setPreview] = useState<CardPreview | null>(null)
     const [error, setError] = useState<string | null>(null)
     const [loading, setLoading] = useState(false)
@@ -39,10 +39,10 @@ export default function DiscordCardPreview({ input, roles, channelName }: CardPr
     }, [key])
 
     return (
-        <div className='bg-[#323339] rounded-md p-4 text-[#dbdee1] font-sans shadow-lg h-fit'>
+        <div className='dark bg-[#323339] rounded-md p-4 text-[#dbdee1] h-fit'>
             <div className='flex justify-between text-sm mb-3'>
-                <span className='text-[#949ba4]'># {channelName || 'kanal'}</span>
-                {loading && <span className='text-[#949ba4]'>Oppdaterer forhåndsvisning…</span>}
+                <span className='text-[#949ba4]'># {channel}</span>
+                {loading && <span className='text-[#949ba4]'>Updating preview…</span>}
             </div>
             {error && <p className='text-sm text-red-400 mb-2'>{error}</p>}
             {preview && (

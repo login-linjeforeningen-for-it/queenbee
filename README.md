@@ -20,14 +20,14 @@
 
 QueenBee is the admin interface for [Login](https://login.no). It gives the organization a single place to manage Beehive content such as events, jobs, and announcements, while also providing internal tooling for monitoring infrastructure and inspecting traffic.
 
-The application connects to several internal APIs including Workerbee, Beekeeper, TekKom-Bot, and the Internal API, and uses Authentik for authentication.
+The application connects to several internal APIs including Workerbee, Beekeeper and TekKom-Bot, and uses Authentik for authentication.
 
 ## Features
 
 - **Log in via Authentik** (OAuth2)
 - **CMS** for events, jobs, announcements, albums, organizations, locations, and more
 - **Internal tooling** for monitoring, traffic, logs, and vulnerability tracking
-- **Integrates with** Workerbee, Beekeeper, TekKom-Bot, and the Internal API
+- **Integrates with** Workerbee, Beekeeper and TekKom-Bot
 
 ## Getting Started
 
@@ -67,12 +67,13 @@ All variables go in the root `.env` file.
 | `AUTHENTIK_CLIENT_SECRET`       |                                     | OAuth2 client secret from Authentik  |
 | `AUTHENTIK_API_TOKEN`           |                                     | Authentik API token                  |
 | `WORKERBEE_API_URL`             | `https://workerbee.login.no/api/v2` | Workerbee API base URL               |
-| `BEEKEEPER_API_URL`             | `https://beekeeper.login.no/api`    | Beekeeper API base URL               |
-| `NEXT_PUBLIC_BEEKEEPER_API_URL` | `https://beekeeper.login.no/api`    | Beekeeper API URL (client-side)      |
+| `PLATFORM_API_URL`              |                                     | Beekeeper, for the Platform pages    |
 | `TEKKOM_BOT_API_URL`            | `https://bot.login.no/api`          | TekKom-Bot API base URL              |
-| `APP_API_URL`                   | `https://app.login.no/api`          | Internal app API base URL            |
-| `CDN_URL`                       | `https://s3.login.no/beehive`       | CDN base URL for media assets        |
-| `GIT_URL`                       | `https://gitlab.login.no`           | GitLab instance URL                  |
+| `CDN_URL`                       | `https://cdn.login.no`              | CDN base URL for media assets        |
+| `ANTHIAS_URL`                   | `http://10.53.90.224`               | Anthias, runs the TV                 |
+| `ANTHIAS_USER`                  |                                     | Anthias user                         |
+| `ANTHIAS_PASSWORD`              |                                     | Anthias password                     |
+| `PLATFORM_DEMO`                 | `false`                             | Labels Platform pages as demo data   |
 
 ## Project Structure
 

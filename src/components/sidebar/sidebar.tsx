@@ -2,341 +2,161 @@
 
 import Link from 'next/link'
 import Image from 'next/image'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { usePathname } from 'next/navigation'
-import {
-    BriefcaseBusiness,
-    Building2,
-    Calendar,
-    ClipboardList,
-    Contact,
-    Gavel,
-    Icon,
-    Images,
-    LayoutDashboard,
-    LogOut,
-    MapPin,
-    Megaphone,
-    Network,
-    Shield,
-    Activity,
-    Database,
-    Logs,
-    TriangleAlert,
-    Tv,
-    Waypoints,
-    ShieldAlert,
-    type LucideIcon,
-    type LucideProps
-} from 'lucide-react'
-import { hexagons7 } from '@lucide/lab'
-import { getCookie, setCookie } from 'utilbee/utils'
-import { Sidebar as SidebarLayout, type SidebarItem } from 'uibee/components'
-import SidebarVersion from './sidebarVersion'
+import { ChevronDown, ChevronLeft, ChevronRight, LogOut } from 'lucide-react'
+import { setCookie } from 'utilbee/utils'
+import { VersionTag } from 'uibee/components'
+import { getAreas } from './areas'
 import config from '@config'
 
-function Hexagons7(props: LucideProps) {
-    return <Icon iconNode={hexagons7} {...props} />
-}
+const row = 'flex h-11 shrink-0 items-center gap-3 rounded-md px-3 transition-colors'
+const idle = 'text-login-100 hover:bg-login-600 hover:text-login-50'
+const current = 'bg-login/10 font-medium text-login'
 
-type Section = 'content' | 'internal' | 'org'
-
-function getSection(pathname: string): Section {
-    if (pathname.startsWith('/internal')) return 'internal'
-    if (pathname === '/org' || pathname.startsWith('/org/')) return 'org'
-    return 'content'
-}
-
-const SECTION_LABEL: Record<Section, string> = {
-    content: 'Content',
-    internal: 'Internal',
-    org: 'Org Management'
-}
-
-function BottomLink({
-    href,
-    icon: Icon,
-    label,
-    expanded,
-    active
-}: {
-    href: string
-    icon: LucideIcon
-    label: string
-    expanded: boolean
-    active: boolean
-}) {
-    return (
-        <Link
-            href={href}
-            aria-current={active ? 'page' : undefined}
-            className={`
-                flex items-center p-3 rounded-lg w-full overflow-hidden transition-colors group
-                ${active ? 'bg-login/10 text-login' : 'hover:bg-login-800 text-login-200 hover:text-login-100'}
-            `}
-            title={!expanded ? label : ''}
-        >
-            <div
-                className={`
-                min-w-6 w-6 flex items-center justify-center transition-all duration-300
-                ${expanded ? '' : 'translate-x-1'}
-            `}
-            >
-                <Icon className='w-6 min-w-6' />
-            </div>
-            <span
-                className={`
-                whitespace-nowrap overflow-hidden transition-all duration-300
-                ${expanded ? 'opacity-100 max-w-48 ml-3' : 'opacity-0 max-w-0 ml-0'}
-            `}
-            >
-                {label}
-            </span>
-        </Link>
-    )
-}
-
-type SidebarProps = {
+export type SidebarProps = {
+    groups: string
     mobile?: boolean
     initialExpanded?: boolean
-    initialHasToken?: boolean
 }
 
-export default function Sidebar({ mobile, initialExpanded = true, initialHasToken = false }: SidebarProps) {
-    const [hasToken] = useState(initialHasToken)
+export default function Sidebar({ groups, mobile, initialExpanded = true }: SidebarProps) {
+    const [open, setOpen] = useState(initialExpanded)
+    const pathname = usePathname().replace(/^\/org\/member\/.*/, '/org/directory')
+    const [opened, setOpened] = useState({ pathname, group: '' })
+    const expanded = mobile || open
+    const areas = getAreas(groups)
+    const area = areas.find((item) => pathname.split('/')[1] === item.path.split('/')[1]) ?? areas[0]
 
-    const [groups, setGroups] = useState<string | undefined>(undefined)
-    const pathname = usePathname()
-    const section = getSection(pathname)
-    const lowerGroups = (groups ?? '').toLowerCase()
-    const hasTekkom = lowerGroups.includes('tekkom')
-    const canManageOrg = lowerGroups.includes('styret') || lowerGroups.includes('authentik admins')
-
-    useEffect(() => {
-        setGroups(getCookie('user_groups') || undefined)
-    }, [])
-
-    if (!hasToken) {
-        return null
+    function toggle() {
+        setCookie('sidebar_expanded', String(!open))
+        setOpen(!open)
     }
 
-    const mainPaths: SidebarItem[] = [
-        {
-            name: 'Dashboard',
-            path: '/dashboard',
-            icon: LayoutDashboard
-        },
-        {
-            name: 'Announcements',
-            path: '/announcements',
-            icon: Megaphone
-        },
-        {
-            name: 'Albums',
-            path: '/albums',
-            icon: Images
-        },
-        {
-            name: 'Events',
-            path: '/events',
-            icon: Calendar
-        },
-        {
-            name: 'Honey',
-            path: '/honey',
-            icon: Hexagons7
-        },
-        {
-            name: 'Jobs',
-            path: '/jobs',
-            icon: BriefcaseBusiness
-        },
-        {
-            name: 'Locations',
-            path: '/locations?type=address',
-            icon: MapPin,
-            items: [
-                { name: 'Address', path: '/locations?type=address' },
-                { name: 'Coordinate', path: '/locations?type=coordinate' },
-                { name: 'Mazemap', path: '/locations?type=mazemap' },
-                { name: 'Digital', path: '/locations?type=digital' }
-            ]
-        },
-        {
-            name: 'Organizations',
-            path: '/organizations',
-            icon: Building2
-        },
-        {
-            name: 'Rules',
-            path: '/rules',
-            icon: Gavel
-        },
-        {
-            name: 'TV',
-            path: '/tv',
-            icon: Tv
-        }
-    ]
+    function toggleGroup(path: string, isOpen: boolean) {
+        if (!expanded) toggle()
+        setOpened({ pathname, group: isOpen && expanded ? 'none' : path })
+    }
 
-    const internalPaths: SidebarItem[] = [
-        {
-            name: 'Dashboard',
-            path: '/internal',
-            icon: LayoutDashboard
-        },
-        {
-            name: 'Alerts',
-            path: '/internal/alerts',
-            icon: TriangleAlert
-        },
-        {
-            name: 'Databases',
-            path: '/internal/db',
-            icon: Database,
-            items: [
-                { name: 'Overview', path: '/internal/db' },
-                { name: 'Backup', path: '/internal/db/backups' }
-            ]
-        },
-        {
-            name: 'Logs',
-            path: '/internal/logs',
-            icon: Logs
-        },
-        {
-            name: 'Monitoring',
-            path: '/internal/monitoring',
-            icon: Activity,
-            items: [
-                { name: 'Services', path: '/internal/monitoring' },
-                { name: 'Notifications', path: '/internal/monitoring/notifications' }
-            ]
-        },
-        {
-            name: 'Traffic',
-            path: '/internal/traffic',
-            icon: Waypoints,
-            items: [
-                { name: 'Metrics', path: '/internal/traffic' },
-                { name: 'Records', path: '/internal/traffic/records' },
-                { name: 'Map', path: '/internal/traffic/map' }
-            ]
-        },
-        {
-            name: 'Vulnerabilities',
-            path: '/internal/vulnerabilities',
-            icon: ShieldAlert
-        }
-    ]
-
-    const orgPaths: SidebarItem[] = [
-        {
-            name: 'Org Chart',
-            path: '/org/chart',
-            icon: Network
-        },
-        {
-            name: 'Directory',
-            path: '/org/directory',
-            icon: Contact
-        },
-        {
-            name: 'Report',
-            path: '/org/report',
-            icon: ClipboardList
-        }
-    ]
-
-    const items = section === 'internal' ? internalPaths : section === 'org' ? orgPaths : mainPaths
-
-    const sections: { key: Section; label: string; href: string; icon: LucideIcon; show: boolean }[] = [
-        { key: 'content', label: SECTION_LABEL.content, href: '/dashboard', icon: LayoutDashboard, show: true },
-        { key: 'internal', label: SECTION_LABEL.internal, href: '/internal', icon: Shield, show: hasTekkom },
-        { key: 'org', label: SECTION_LABEL.org, href: '/org/chart', icon: Network, show: canManageOrg }
-    ]
+    const hint = (name: string) => (expanded ? {} : { title: name, 'aria-label': name })
 
     return (
-        <SidebarLayout
-            items={items}
-            mobile={mobile}
-            initialExpanded={initialExpanded}
-            onExpandedChange={(next) => setCookie('sidebar_expanded', String(next))}
-            className={mobile ? 'h-[calc(100vh-var(--h-navbar))]' : ''}
-            header={(expanded) => (
-                <>
-                    <div className='relative h-8 w-8 min-w-8'>
-                        <Image src='/images/queenbee-logo.png' alt='QueenBee' fill sizes='32px' className='object-contain' priority />
-                    </div>
-                    <div
-                        className={`
-                        flex flex-col overflow-hidden transition-all duration-300
-                        ${expanded ? 'opacity-100 max-w-48' : 'opacity-0 max-w-0'}
-                    `}
-                    >
-                        <span className='font-bold text-lg leading-tight tracking-wide text-login-50 whitespace-nowrap'>QueenBee</span>
-                        <span className='text-[10px] font-medium uppercase tracking-wider text-login whitespace-nowrap'>
-                            {SECTION_LABEL[section]}
-                        </span>
-                    </div>
-                </>
-            )}
-            bottomAction={(expanded) => (
-                <div className='flex flex-col gap-2'>
-                    <div className='flex flex-col gap-1'>
-                        {sections
-                            .filter((item) => item.show)
-                            .map((item) => (
-                                <BottomLink
-                                    key={item.key}
-                                    href={item.href}
-                                    icon={item.icon}
-                                    label={item.label}
-                                    expanded={expanded}
-                                    active={section === item.key}
-                                />
-                            ))}
-                    </div>
-
-                    <div className='h-px bg-login-600' />
-
+        <aside
+            className={`flex flex-col gap-4 overflow-y-auto bg-login-900 p-3 noscroll ${
+                mobile ? 'h-[calc(100dvh-var(--h-navbar))]' : `h-full motion-safe:transition-[width] ${expanded ? 'w-64' : 'w-17'}`
+            }`}
+        >
+            {!mobile && (
+                <div className={`flex shrink-0 items-center gap-1 ${expanded ? 'justify-between' : 'flex-col'}`}>
+                    <Link href='/dashboard' className='flex h-11 items-center gap-3 rounded-md px-1.5'>
+                        <Image src='/images/queenbee-logo.png' alt='QueenBee dashboard' width={32} height={32} priority />
+                        {expanded && <span className='text-lg font-semibold'>QueenBee</span>}
+                    </Link>
                     <button
-                        onClick={() => (window.location.href = config.authPath.logout)}
-                        className={`
-                            flex items-center p-3 rounded-lg w-full overflow-hidden
-                            hover:bg-red-500/10 text-login-200 hover:text-red-400
-                            transition-colors group
-                        `}
-                        title={!expanded ? 'Logout' : ''}
+                        type='button'
+                        onClick={toggle}
+                        aria-label={expanded ? 'Collapse sidebar' : 'Expand sidebar'}
+                        aria-expanded={expanded}
+                        className={`grid size-11 place-items-center rounded-md ${idle}`}
                     >
-                        <div
-                            className={`
-                            min-w-6 w-6 flex items-center justify-center transition-all duration-300
-                            ${expanded ? '' : 'translate-x-1'}
-                        `}
-                        >
-                            <LogOut className='w-6 min-w-6' />
-                        </div>
-                        <span
-                            className={`
-                                whitespace-nowrap overflow-hidden transition-all duration-300
-                                ${expanded ? 'opacity-100 max-w-48 ml-3' : 'opacity-0 max-w-0 ml-0'}
-                            `}
-                        >
-                            Logout
-                        </span>
+                        {expanded ? <ChevronLeft className='size-5' /> : <ChevronRight className='size-5' />}
                     </button>
-
-                    <div
-                        className={`
-                            transition-all duration-300 ease-in-out overflow-hidden
-                            ${expanded ? 'max-h-20 opacity-100 mt-2' : 'max-h-0 opacity-0 mt-0'}
-                        `}
-                    >
-                        <SidebarVersion />
-                    </div>
                 </div>
             )}
-        />
+
+            {areas.length > 1 && (
+                <nav aria-label='Areas' className={`flex shrink-0 rounded-lg bg-login-800 p-1 ${expanded ? '' : 'flex-col'}`}>
+                    {areas.map(({ name, path, icon: Icon }) => (
+                        <Link
+                            key={name}
+                            href={path}
+                            {...hint(name)}
+                            aria-current={name === area.name ? 'true' : undefined}
+                            className={`flex h-10 flex-1 items-center justify-center rounded-md px-2 text-sm transition-colors ${
+                                name === area.name ? 'bg-login-500 font-medium text-login-50' : idle
+                            } ${expanded ? '' : 'min-h-10'}`}
+                        >
+                            {expanded ? name : <Icon className='size-5' />}
+                        </Link>
+                    ))}
+                </nav>
+            )}
+
+            <nav aria-label={area.name} className='flex min-h-40 flex-1 flex-col gap-1 overflow-y-auto noscroll'>
+                {area.items.map((item) => {
+                    const active = pathname === item.path || (item.path !== '/internal' && pathname.startsWith(`${item.path}/`))
+                    const face = (
+                        <>
+                            <item.icon className='size-5 shrink-0' />
+                            {expanded && item.name}
+                        </>
+                    )
+                    if (item.items) {
+                        const isOpen = opened.pathname === pathname && opened.group ? opened.group === item.path : active
+                        return (
+                            <div key={item.path} className='shrink-0'>
+                                <button
+                                    type='button'
+                                    onClick={() => toggleGroup(item.path, isOpen)}
+                                    {...hint(item.name)}
+                                    aria-expanded={expanded && isOpen}
+                                    className={`${row} w-full ${active && !(expanded && isOpen) ? current : idle}`}
+                                >
+                                    {face}
+                                    {expanded && (
+                                        <ChevronDown
+                                            className={`ml-auto size-4 motion-safe:transition-transform ${isOpen ? 'rotate-180' : ''}`}
+                                        />
+                                    )}
+                                </button>
+                                {expanded && isOpen && (
+                                    <ul className='ml-5 border-l border-login-500 pl-3'>
+                                        {item.items.map((sub) => (
+                                            <li key={sub.path}>
+                                                <Link
+                                                    href={sub.path}
+                                                    aria-current={pathname === sub.path ? 'page' : undefined}
+                                                    className={`flex h-9 items-center rounded-md px-3 transition-colors [@media(max-height:52rem)]:h-8 pointer-coarse:h-11 ${
+                                                        pathname === sub.path ? current : idle
+                                                    }`}
+                                                >
+                                                    {sub.name}
+                                                </Link>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                )}
+                            </div>
+                        )
+                    }
+                    return (
+                        <Link
+                            key={item.path}
+                            href={item.path}
+                            {...hint(item.name)}
+                            aria-current={active ? 'page' : undefined}
+                            className={`${row} ${active ? current : idle}`}
+                        >
+                            {face}
+                        </Link>
+                    )
+                })}
+            </nav>
+
+            <div className='flex shrink-0 items-center gap-1'>
+                <button
+                    type='button'
+                    onClick={() => (window.location.href = config.authPath.logout)}
+                    {...hint('Log out')}
+                    className={`${row} flex-1 ${idle}`}
+                >
+                    <LogOut className='size-5 shrink-0' />
+                    {expanded && 'Log out'}
+                </button>
+                {expanded && (
+                    <VersionTag version={config.version} url='https://github.com/login-linjeforeningen-for-it/queenbee/commits/main' />
+                )}
+            </div>
+        </aside>
     )
 }

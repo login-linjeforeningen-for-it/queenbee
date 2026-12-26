@@ -1,106 +1,30 @@
 'use client'
 
-import { useState } from 'react'
-import { Button, Input, Textarea } from 'uibee/components'
+import Example from '@components/form/example'
+import Section from '@components/form/section'
+import useFields from '@components/form/useFields'
+import { Input, Textarea } from 'uibee/components'
 
 export default function AlertFields({ defaultValues }: { defaultValues?: GetAlertProps }) {
-    const [formValues, setFormValues] = useState({
-        title_no: defaultValues?.title_no ?? '',
-        title_en: defaultValues?.title_en ?? '',
-        description_no: defaultValues?.description_no ?? '',
-        description_en: defaultValues?.description_en ?? '',
-        service: defaultValues?.service ?? '',
-        page: defaultValues?.page ?? ''
+    const { set, input } = useFields({
+        title_no: defaultValues?.title_no,
+        title_en: defaultValues?.title_en,
+        description_no: defaultValues?.description_no,
+        description_en: defaultValues?.description_en,
+        service: defaultValues?.service,
+        page: defaultValues?.page
     })
 
-    function example() {
-        setFormValues(sampleAlert)
-    }
-
     return (
-        <div className='grid lg:grid-cols-2 gap-x-8'>
-            <div className='absolute top-0 right-0'>
-                <Button variant='secondary' text='Example' icon='+' onClick={example} />
-            </div>
-            <Input
-                name='title_no'
-                type='text'
-                label='Title (Norwegian)'
-                required
-                value={formValues.title_no}
-                onChange={(e) =>
-                    setFormValues({
-                        ...formValues,
-                        title_no: e.target.value
-                    })
-                }
-            />
-            <Input
-                name='title_en'
-                type='text'
-                label='Title (English)'
-                required
-                value={formValues.title_en}
-                onChange={(e) =>
-                    setFormValues({
-                        ...formValues,
-                        title_en: e.target.value
-                    })
-                }
-            />
-            <Textarea
-                name='description_no'
-                label='Description (Norwegian)'
-                type='markdown'
-                value={formValues.description_no}
-                onChange={(e) =>
-                    setFormValues({
-                        ...formValues,
-                        description_no: e.target.value
-                    })
-                }
-                required
-            />
-            <Textarea
-                name='description_en'
-                label='Description (English)'
-                type='markdown'
-                value={formValues.description_en}
-                onChange={(e) =>
-                    setFormValues({
-                        ...formValues,
-                        description_en: e.target.value
-                    })
-                }
-                required
-            />
-            <Input
-                name='service'
-                type='text'
-                label='Service'
-                required
-                value={formValues.service}
-                onChange={(e) =>
-                    setFormValues({
-                        ...formValues,
-                        service: e.target.value
-                    })
-                }
-            />
-            <Input
-                name='page'
-                type='text'
-                label='Page'
-                required
-                value={formValues.page}
-                onChange={(e) =>
-                    setFormValues({
-                        ...formValues,
-                        page: e.target.value
-                    })
-                }
-            />
-        </div>
+        <Section id='content'>
+            {!defaultValues && <Example onClick={() => set(sampleAlert)} />}
+            <Input {...input('title_no')} label='Title (Norwegian)' required />
+            <Input {...input('title_en')} label='Title (English)' required />
+            <Textarea {...input('description_no')} label='Description (Norwegian)' type='markdown' required />
+            <Textarea {...input('description_en')} label='Description (English)' type='markdown' required />
+            <Input {...input('service')} label='Service' required />
+            <Input {...input('page')} label='Page' required />
+        </Section>
     )
 }
 

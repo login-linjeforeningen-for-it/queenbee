@@ -18,5 +18,5 @@ export default function formatDate(dateString: string) {
         return `${diffDays} days ago`
     }
 
-    return date.toLocaleDateString('nb-NO')
+    return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
 }

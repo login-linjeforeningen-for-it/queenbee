@@ -1,36 +1,12 @@
-import FormWrapper from '@components/form/wrapper'
-import AlertForm from '@components/form/server/alerts'
-import getAlert from '@utils/api/workerbee/alerts/getAlert'
+import FormPage from '@components/form/formPage'
 import { createAlert, updateAlert } from '@components/form/actions/alerts'
-import { notFound } from 'next/navigation'
+import AlertFields from '@components/form/client/alertFields'
+import getAlert from '@utils/api/workerbee/alerts/getAlert'
 
-export default async function Page({ params }: { params: Promise<{ slug: string; id?: string[] }> }) {
-    const { id, slug } = await params
-
-    if (id) {
-        const alert = await getAlert(Number(id[0]))
-        if (typeof alert === 'object' && Object.keys(alert).length > 0) {
-            if (slug === 'create') {
-                return (
-                    <FormWrapper name='alert' path='internal/alerts' type='create' formAction={createAlert}>
-                        <AlertForm defaultValues={alert} />
-                    </FormWrapper>
-                )
-            } else if (slug === 'update') {
-                return (
-                    <FormWrapper name='alert' path='internal/alerts' type='update' id={id[0]} formAction={updateAlert}>
-                        <AlertForm defaultValues={alert} />
-                    </FormWrapper>
-                )
-            }
-        }
-    } else if (slug === 'create') {
-        return (
-            <FormWrapper name='alert' path='internal/alerts' type='create' formAction={createAlert}>
-                <AlertForm />
-            </FormWrapper>
-        )
-    }
-
-    notFound()
+export default function Page({ params }: { params: Promise<{ slug: string; id?: string[] }> }) {
+    return (
+        <FormPage params={params} name='alert' path='internal/alerts' load={getAlert} create={createAlert} update={updateAlert}>
+            {(_, values) => <AlertFields defaultValues={values} />}
+        </FormPage>
+    )
 }

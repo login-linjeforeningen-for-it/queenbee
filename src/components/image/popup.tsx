@@ -2,7 +2,7 @@
 
 import { X } from 'lucide-react'
 import { Button, Input, Modal, Range } from 'uibee/components'
-import { useState, useRef, useEffect, MouseEvent, ChangeEvent } from 'react'
+import { useState, useRef, useEffect, PointerEvent, ChangeEvent } from 'react'
 
 type UploadPopupProps = {
     file: File
@@ -75,14 +75,15 @@ export default function UploadPopup({ file, handleFileAction, onCloseAction, sho
         setPosition({ x: initialX, y: initialY })
     }
 
-    function handleMouseDown(e: MouseEvent) {
+    function handlePointerDown(e: PointerEvent) {
         e.preventDefault()
+        e.currentTarget.setPointerCapture(e.pointerId)
         setIsDragging(true)
         dragStartRef.current = { x: e.clientX, y: e.clientY }
         posStartRef.current = { ...position }
     }
 
-    function handleMouseMove(e: MouseEvent) {
+    function handlePointerMove(e: PointerEvent) {
         if (!isDragging) return
         e.preventDefault()
         const dx = e.clientX - dragStartRef.current.x
@@ -92,10 +93,6 @@ export default function UploadPopup({ file, handleFileAction, onCloseAction, sho
         const newY = posStartRef.current.y + dy
 
         setPosition(clampPosition(newX, newY, scale))
-    }
-
-    function handleMouseUp() {
-        setIsDragging(false)
     }
 
     function handleZoom(e: ChangeEvent<HTMLInputElement>) {
@@ -139,7 +136,7 @@ export default function UploadPopup({ file, handleFileAction, onCloseAction, sho
         <Modal
             isOpen
             onClose={onCloseAction}
-            title='Upload Preview'
+            title='Crop image'
             size='lg'
             footer={
                 <div className='flex justify-end gap-3'>
@@ -151,18 +148,18 @@ export default function UploadPopup({ file, handleFileAction, onCloseAction, sho
             <div className='space-y-6'>
                 <div className='flex justify-center bg-login-900/20 py-6 rounded-lg border border-login-500/20 border-dashed'>
                     <div
-                        className='relative w-83 aspect-5/2 rounded-md overflow-hidden mx-auto cursor-move touch-none'
+                        className='relative w-83 max-w-full aspect-5/2 rounded-md overflow-hidden mx-auto cursor-move touch-none'
                         ref={containerRef}
-                        onMouseDown={handleMouseDown}
-                        onMouseMove={handleMouseMove}
-                        onMouseUp={handleMouseUp}
-                        onMouseLeave={handleMouseUp}
+                        onPointerDown={handlePointerDown}
+                        onPointerMove={handlePointerMove}
+                        onPointerUp={() => setIsDragging(false)}
+                        onPointerCancel={() => setIsDragging(false)}
                     >
                         {imageSrc && (
                             <img
                                 ref={imgRef}
                                 src={imageSrc}
-                                alt='Preview'
+                                alt=''
                                 className='max-w-none origin-top-left pointer-events-none select-none'
                                 style={{
                                     transform: `translate3d(${position.x}px, ${position.y}px, 0) scale(${scale})`,

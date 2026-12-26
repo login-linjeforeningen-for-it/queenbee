@@ -1,111 +1,52 @@
-'use server'
-
-import config from '@config'
-import { authentikApiWrapper, fetchAllPages } from '@utils/apiAuthentik'
+import { getGroups, getUsers } from '@utils/apiAuthentik'
 import { AKTIV_GROUP, BOARD_GROUP, COMMITTEE_GROUPS, FONDET_GROUP, HR_GROUP, LEADER_GROUPS } from './orgGroups'
-
-export type OrgMember = {
-    pk: number
-    name: string
-    username: string
-    email: string
-    joined: string
-}
 
 export type OrgUnit = {
     name: string
-    members: OrgMember[]
+    members: { pk: number; name: string; email: string }[]
     leaderPks: number[]
 }
 
-export type OrgChart = {
-    activeCount: number
-    board: OrgUnit
-    fondet: OrgUnit
-    hr: OrgUnit
-    committees: OrgUnit[]
-}
+export default async function getOrgChart() {
+    const [groups, users] = await Promise.all([getGroups(), getUsers()])
+    const joined = new Map(users.map((user) => [user.pk, user.date_joined]))
+    const joinedAt = (pk: number) => joined.get(pk) || '9999'
 
-type AuthentikUser = {
-    pk: number
-    name: string
-    username: string
-    email: string
-    is_active: boolean
-    date_joined?: string
-}
+    const usersOf = (name: string) => groups.get(name)?.users_obj ?? []
+    const activePks = new Set(
+        usersOf(AKTIV_GROUP)
+            .filter((user) => user.is_active)
+            .map((user) => user.pk)
+    )
 
-type AuthentikGroup = {
-    name: string
-    users_obj?: AuthentikUser[]
-}
+    const membersOf = (name: string) =>
+        usersOf(name)
+            .filter((user) => activePks.has(user.pk))
+            .map((user) => ({ pk: user.pk, name: user.name || user.username, email: user.email || user.username }))
+            .sort((a, b) => joinedAt(a.pk).localeCompare(joinedAt(b.pk)) || a.name.localeCompare(b.name))
+    const pksOf = (name: string) => membersOf(name).map((member) => member.pk)
 
-async function fetchJoinDates(token: string): Promise<Map<number, string>> {
-    const users = (await fetchAllPages('/core/users/?page_size=100', token)) as AuthentikUser[]
-    return new Map(users.filter((user) => user?.pk != null).map((user) => [user.pk, user.date_joined ?? '']))
-}
-
-export default async function getOrgChart(): Promise<OrgChart> {
-    const token = config.authentik.token ?? ''
-
-    const [data, joinDates] = await Promise.all([
-        authentikApiWrapper({ path: '/core/groups/?page_size=200', token }),
-        fetchJoinDates(token)
-    ])
-
-    const groups: AuthentikGroup[] = data?.results ?? []
-    const byName = new Map(groups.map((group) => [group.name, group]))
-
-    const activeIds = new Set((byName.get(AKTIV_GROUP)?.users_obj ?? []).filter((user) => user.is_active).map((user) => user.pk))
-
-    const memberPks = (name: string): number[] => [
-        ...new Set((byName.get(name)?.users_obj ?? []).filter((user) => activeIds.has(user.pk)).map((user) => user.pk))
-    ]
-
-    const buildMembers = (name: string): OrgMember[] =>
-        (byName.get(name)?.users_obj ?? [])
-            .filter((user) => activeIds.has(user.pk))
-            .map((user) => ({
-                pk: user.pk,
-                name: user.name || user.username,
-                username: user.username,
-                email: user.email,
-                joined: joinDates.get(user.pk) ?? ''
-            }))
-            .sort((a, b) => (a.joined || '9999').localeCompare(b.joined || '9999') || a.name.localeCompare(b.name))
-
-    const leadersFirst = (members: OrgMember[], leaderPks: number[]): OrgMember[] => {
-        const leaders = new Set(leaderPks)
-        return [...members].sort((a, b) => Number(leaders.has(b.pk)) - Number(leaders.has(a.pk)))
-    }
-
-    const boardPks = new Set(memberPks(BOARD_GROUP))
-    const orgLeaderPks = new Set(LEADER_GROUPS.flatMap(memberPks))
-
-    const boardLeaderPks = memberPks(BOARD_GROUP).filter((pk) => orgLeaderPks.has(pk))
-    const board: OrgUnit = {
-        name: BOARD_GROUP,
-        members: leadersFirst(buildMembers(BOARD_GROUP), boardLeaderPks),
-        leaderPks: boardLeaderPks
-    }
-
-    const committees: OrgUnit[] = COMMITTEE_GROUPS.map((name) => {
-        const members = buildMembers(name)
-        const boardInCommittee = members.map((m) => m.pk).filter((pk) => boardPks.has(pk))
-        const withoutOrgLeaders = boardInCommittee.filter((pk) => !orgLeaderPks.has(pk))
-        const leaderPks = withoutOrgLeaders.length > 0 ? withoutOrgLeaders : boardInCommittee
-        return {
-            name,
-            members: leadersFirst(members, leaderPks),
-            leaderPks
-        }
+    const unit = (name: string, leaderPks: number[] = []): OrgUnit => ({
+        name,
+        leaderPks,
+        members: membersOf(name).sort((a, b) => Number(leaderPks.includes(b.pk)) - Number(leaderPks.includes(a.pk)))
     })
 
+    const boardPks = pksOf(BOARD_GROUP)
+    const orgLeaderPks = LEADER_GROUPS.flatMap(pksOf)
+    const committeeCount = (pk: number) => COMMITTEE_GROUPS.filter((name) => pksOf(name).includes(pk)).length
+
     return {
-        activeCount: activeIds.size,
-        board,
-        fondet: { name: FONDET_GROUP, members: buildMembers(FONDET_GROUP), leaderPks: [] },
-        hr: { name: HR_GROUP, members: buildMembers(HR_GROUP), leaderPks: [] },
-        committees
+        activeCount: activePks.size,
+        board: unit(
+            BOARD_GROUP,
+            boardPks.filter((pk) => orgLeaderPks.includes(pk))
+        ),
+        fondet: unit(FONDET_GROUP),
+        hr: unit(HR_GROUP),
+        committees: COMMITTEE_GROUPS.map((name) => {
+            const candidates = pksOf(name).filter((pk) => boardPks.includes(pk) && !orgLeaderPks.includes(pk))
+            return unit(name, candidates.sort((a, b) => committeeCount(a) - committeeCount(b)).slice(0, 1))
+        })
     }
 }

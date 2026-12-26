@@ -3,14 +3,9 @@
 import postOrganization from '@utils/api/workerbee/organizations/postOrganization'
 import putOrganization from '@utils/api/workerbee/organizations/putOrganization'
 import { getOptionalString, getRequiredString } from '@utils/validate'
+import save from '../save'
 
-type FormState = null | string
-
-type PostFormState = FormState | PostOrganizationProps
-
-type PutFormState = FormState | PutOrganizationProps
-
-function extractOrganizationProps<T extends PostOrganizationProps | PutOrganizationProps>(formData: FormData): T {
+function organizationProps(formData: FormData) {
     return {
         description_en: getRequiredString(formData, 'description_en'),
         description_no: getRequiredString(formData, 'description_no'),
@@ -21,29 +16,13 @@ function extractOrganizationProps<T extends PostOrganizationProps | PutOrganizat
         logo: getOptionalString(formData, 'logo'),
         name_en: getRequiredString(formData, 'name_en'),
         name_no: getRequiredString(formData, 'name_no')
-    } as T
+    } as PostOrganizationProps
 }
 
-export async function createOrganization(_: PostFormState, formData: FormData): Promise<PostFormState> {
-    try {
-        const organizationProps = extractOrganizationProps<PostOrganizationProps>(formData)
-
-        const response = await postOrganization(organizationProps)
-        return response
-    } catch (error) {
-        return error instanceof Error ? error.message : 'Unknown error'
-    }
+export async function createOrganization(_: unknown, formData: FormData) {
+    return save(() => postOrganization(organizationProps(formData)))
 }
 
-export async function updateOrganization(_: PutFormState, formData: FormData): Promise<PutFormState> {
-    try {
-        const organizationProps = extractOrganizationProps<PutOrganizationProps>(formData)
-
-        const id = Number(formData.get('id'))
-
-        const response = await putOrganization(id, organizationProps)
-        return response
-    } catch (error) {
-        return error instanceof Error ? error.message : 'Unknown error'
-    }
+export async function updateOrganization(_: unknown, formData: FormData) {
+    return save(() => putOrganization(Number(formData.get('id')), organizationProps(formData)))
 }

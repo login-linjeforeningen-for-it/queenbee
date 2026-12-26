@@ -2,19 +2,9 @@
 
 import { getWrapper } from '@utils/apiWrapper'
 
-type APIProps = {
-    limit?: number
-}
-
-export default async function getStatisticsNewAdditions({ limit }: APIProps): Promise<GetStatisticsNewAdditionsProps | string> {
-    const queryParts = new URLSearchParams()
-
-    if (limit) {
-        queryParts.append('limit', String(limit))
-    }
-
+export default async function getStatisticsNewAdditions(limit: number): Promise<GetStatisticsNewAdditionsProps | string> {
     return await getWrapper({
-        path: `stats/new-additions?${queryParts.toString()}`,
+        path: `stats/new-additions?limit=${limit}`,
         service: 'workerbee'
     })
 }

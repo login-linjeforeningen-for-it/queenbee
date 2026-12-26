@@ -1,9 +1,10 @@
 'use client'
 
 import { Table, MenuButton, ConfirmPopup, Alert, toast, type Column } from 'uibee/components'
-import { usePathname, useRouter } from 'next/navigation'
+import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { BoxesIcon, Edit, X } from 'lucide-react'
-import React, { useState } from 'react'
+import { useState, type ReactNode } from 'react'
+import formatDate from '@utils/date/formatDate'
 
 type Props = {
     data: Record<string, unknown>[]
@@ -13,12 +14,12 @@ type Props = {
     idKey?: string
     deleteAction?: (id: string) => Promise<unknown>
     redirectPath?: string
-    expandKey?: string
     rawKeys?: string[]
-    onRowClick?: (id: string) => void
     hidePagination?: boolean
     error?: string
 }
+
+const dateLabels: Record<string, string> = { created_at: 'Created', updated_at: 'Updated' }
 
 function languageLabel(key: string) {
     const match = key.match(/^(.+)_(no|en)$/)
@@ -35,30 +36,41 @@ export default function ManagedTable({
     idKey,
     deleteAction,
     redirectPath,
-    expandKey,
     rawKeys,
-    onRowClick,
     hidePagination,
     error
 }: Props) {
     const router = useRouter()
     const pathname = usePathname()
+    const search = useSearchParams().get('q')
     const [pendingDelete, setPendingDelete] = useState<string | null>(null)
 
     const processedColumns: Column<Record<string, unknown>>[] = columns.map((col) => ({
         ...col,
-        label: col.label ?? languageLabel(col.key),
-        ...(rawKeys?.includes(col.key) && { render: (v: unknown) => v as React.ReactNode })
+        label: col.label ?? dateLabels[col.key] ?? languageLabel(col.key),
+        ...(dateLabels[col.key] && {
+            render: (v: unknown) => <span className='whitespace-nowrap'>{v ? formatDate(String(v)) : '-'}</span>
+        }),
+        ...(rawKeys?.includes(col.key) && { render: (v: unknown) => v as ReactNode })
     }))
+
+    const pendingRow = data.find((row) => String(row[idKey ?? 'id']) === pendingDelete)
+    const pendingName = [
+        pendingRow?.name,
+        pendingRow?.name_no,
+        pendingRow?.title_no,
+        pendingRow?.title,
+        pendingRow?.title_en,
+        pendingRow?.page
+    ].find((name) => typeof name === 'string')
 
     async function confirmDelete() {
         if (!deleteAction || !pendingDelete) return
         const id = pendingDelete
         setPendingDelete(null)
-        // apiWrapper reports failures as 'Error: ...' strings
         const result = await deleteAction(id).catch((err: unknown) => `Error: ${err instanceof Error ? err.message : err}`)
         if (typeof result === 'string' && result.startsWith('Error')) {
-            toast.error(result)
+            toast.error(result.replace(/^Error: /, ''))
             return
         }
         toast.success('Deleted')
@@ -70,7 +82,7 @@ export default function ManagedTable({
               <>
                   <MenuButton icon={<Edit />} text='Edit' onClick={() => router.push(`${pathname}/update/${id}`)} />
                   <MenuButton icon={<BoxesIcon />} text='Duplicate' onClick={() => router.push(`${pathname}/create/${id}`)} />
-                  <MenuButton icon={<X />} text='Delete' onClick={() => setPendingDelete(id)} className='text-red-400' />
+                  <MenuButton icon={<X />} text='Delete' onClick={() => setPendingDelete(id)} className='[&,&_span]:text-red-400' />
               </>
           )
         : undefined
@@ -83,18 +95,28 @@ export default function ManagedTable({
                 idKey={idKey}
                 redirectPath={redirectPath}
                 menuItems={menuItems}
-                onRowClick={onRowClick ? (_row, id) => onRowClick(id) : undefined}
                 totalRows={totalRows}
                 pageSize={pageSize}
                 urlState={Boolean(totalRows && pageSize)}
-                renderExpandedRow={expandKey ? (row) => row[expandKey] as React.ReactNode : undefined}
                 hidePagination={hidePagination}
-                emptyState={error ? <Alert>{error}</Alert> : undefined}
-                className='flex-1 h-full'
+                emptyState={
+                    error ? (
+                        <Alert>Could not load this list. Reload the page, or tell TekKom if it keeps happening.</Alert>
+                    ) : (
+                        <p className='text-login-100'>
+                            {search ? 'Nothing matches your search. Try a shorter word.' : 'Nothing here yet.'}
+                        </p>
+                    )
+                }
+                className={`max-h-full overflow-hidden border-0! shadow-none! [&_td]:px-2 min-[22rem]:[&_td]:px-3 md:[&_td]:px-4 [&_th]:px-2 min-[22rem]:[&_th]:px-3 md:[&_th]:px-4 ${
+                    deleteAction
+                        ? '[&_td:last-child]:sticky [&_td:last-child]:right-0 [&_td:last-child]:bg-panel [&_td_button]:size-11 [&_th:last-child]:right-0 [&_th:last-child]:z-20'
+                        : ''
+                }`}
             />
             <ConfirmPopup
                 isOpen={pendingDelete !== null}
-                header={`Delete #${pendingDelete}?`}
+                header={`Delete ${pendingName ?? `#${pendingDelete}`}?`}
                 description='This cannot be undone.'
                 confirmText='Delete'
                 variant='danger'

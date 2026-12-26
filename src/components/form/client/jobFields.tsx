@@ -1,376 +1,142 @@
 'use client'
 
-import Announce from '@components/announce/announce'
-import fallBackDate from '@utils/fallbackDate'
-import postImage from '@utils/api/workerbee/images/postImage'
+import Announce from '@components/form/announce'
+import Example from '@components/form/example'
+import Section from '@components/form/section'
+import useFields from '@components/form/useFields'
+import useImages from '@components/form/useImages'
 import Upload from '@components/image/upload'
-import { useState } from 'react'
 import { toLocalTimeString } from '@utils/timeZone'
-import { toast, Button, Input, Textarea, Select, Switch, TagInput } from 'uibee/components'
-import config from '@config'
+import { Input, Select, Switch, TagInput, Textarea } from 'uibee/components'
 
-export default function JobFields({
-    defaultValues,
-    organizations,
-    applicationTypes,
-    defaultImages,
-    channels,
-    roles
-}: {
+type NamedOption = { label: string; value: number; name_no: string }
+
+type JobFieldsProps = {
+    type: 'create' | 'update'
     defaultValues?: GetJobProps
-    organizations: { label: string; value: number; nameNo: string }[]
-    applicationTypes: { label: string; value: number; nameNo: string }[]
+    organizations: NamedOption[]
+    jobTypes: NamedOption[]
     defaultImages: Option[]
     channels: Channel[]
     roles: Role[]
-}) {
-    const [images, setImages] = useState<Option[]>(defaultImages)
-    const [formValues, setFormValues] = useState({
-        title_no: defaultValues?.title_no || '',
-        title_en: defaultValues?.title_en || '',
-        position_title_no: defaultValues?.position_title_no || '',
-        position_title_en: defaultValues?.position_title_en || '',
-        description_short_no: defaultValues?.description_short_no || '',
-        description_short_en: defaultValues?.description_short_en || '',
-        description_long_no: defaultValues?.description_long_no || '',
-        description_long_en: defaultValues?.description_long_en || '',
-        organization: defaultValues?.organization.id || '',
+}
+
+export default function JobFields({ type, defaultValues, organizations, jobTypes, defaultImages, channels, roles }: JobFieldsProps) {
+    const { values, set, input, select } = useFields({
+        title_no: defaultValues?.title_no,
+        title_en: defaultValues?.title_en,
+        position_title_no: defaultValues?.position_title_no,
+        position_title_en: defaultValues?.position_title_en,
+        description_short_no: defaultValues?.description_short_no,
+        description_short_en: defaultValues?.description_short_en,
+        description_long_no: defaultValues?.description_long_no,
+        description_long_en: defaultValues?.description_long_en,
+        organization: defaultValues?.organization.id,
         banner_image: defaultValues?.banner_image,
         cities: defaultValues?.cities,
         job_type_id: defaultValues?.job_type.id,
         skills: defaultValues?.skills,
-        publish_date: defaultValues?.time_publish?.split('T')[0] || '',
-        publish_time: toLocalTimeString(defaultValues?.time_publish) || '',
+        publish_date: defaultValues?.time_publish.split('T')[0],
+        publish_time: toLocalTimeString(defaultValues?.time_publish),
         highlight: defaultValues?.highlight,
-        expire_date: defaultValues?.time_expire?.split('T')[0] || '',
-        expire_time: toLocalTimeString(defaultValues?.time_expire) || '',
+        visible: defaultValues ? Boolean(defaultValues.visible) : true,
+        expire_date: defaultValues?.time_expire.split('T')[0],
+        expire_time: toLocalTimeString(defaultValues?.time_expire),
         application_url: defaultValues?.application_url
     })
+    const { images, upload } = useImages('jobs', defaultImages, (name) =>
+        set(({ banner_image }) => ({ banner_image: banner_image || name }))
+    )
 
-    function example() {
-        setFormValues(sampleJob)
+    const organization = organizations.find(({ value }) => value === values.organization)
+    const jobType = jobTypes.find(({ value }) => value === values.job_type_id)
+    const cities = values.cities?.join(', ')
+    const deadline = values.expire_date && `${values.expire_date.split('-').reverse().join('.')} ${values.expire_time ?? ''}`
+
+    function announcementText(text = '', details: Record<string, string | null | undefined>) {
+        const lines = Object.entries(details).map(([label, value]) => `**${label}:** ${value ?? ''}\n`)
+        return `${text}\n\n${lines.join('')}`
     }
-
-    function formatDate(dateString: string) {
-        const d = new Date(dateString)
-        const day = d.getDate().toString().padStart(2, '0')
-        const month = (d.getMonth() + 1).toString().padStart(2, '0')
-        const year = d.getFullYear()
-        return `${day}.${month}.${year}`
-    }
-
-    const citiesNo = `**Byer:** ${formValues.cities?.join(', ') || ''}\n`
-    const deadlineNo = `**Søknadsfrist:** ${
-        formValues.expire_date ? formatDate(formValues.expire_date) + ' ' + formValues.expire_time : ''
-    }\n`
-    const applicationNo = `**Søknad:** ${formValues.application_url || ''}\n`
-    const organizationNo = `**Organisasjon:** ${organizations.find((org) => org.value === Number(formValues.organization))?.nameNo || ''}\n`
-    const applicationTypeNo = `**Søknadstype:** ${applicationTypes.find((type) => type.value === formValues.job_type_id)?.nameNo || ''}\n`
-    const citiesEn = `**Cities:** ${formValues.cities?.join(', ') || ''}\n`
-    const deadlineEn = `**Application Deadline:** ${
-        formValues.expire_date ? formatDate(formValues.expire_date) + ' ' + formValues.expire_time : ''
-    }\n`
-    const applicationEn = `**Apply:** ${formValues.application_url || ''}\n`
-    const organizationEn = `**Organization:** ${organizations.find((org) => org.value === Number(formValues.organization))?.label || ''}\n`
-    const applicationTypeEn = `**Application Type:** ${applicationTypes.find((type) => type.value === formValues.job_type_id)?.label || ''}\n`
-
-    const announcementDescriptionNo = `${formValues.description_long_no}\n\n${organizationNo}${
-        applicationTypeNo
-    }${citiesNo}${deadlineNo}${applicationNo}`
-    const announcementDescriptionEn = `${formValues.description_long_en}\n\n${organizationEn}${
-        applicationTypeEn
-    }${citiesEn}${deadlineEn}${applicationEn}`
 
     return (
-        <div className='grid lg:grid-cols-2 gap-x-8'>
-            <div className='absolute top-0 right-0'>
-                <Button variant='secondary' text='Example' icon='+' onClick={example} />
-            </div>
-            <Input
-                name='title_no'
-                type='text'
-                label='Title (Norwegian)'
-                value={formValues.title_no}
-                onChange={(e) =>
-                    setFormValues({
-                        ...formValues,
-                        title_no: e.target.value
-                    })
-                }
-                required
-            />
-            <Input
-                name='title_en'
-                type='text'
-                label='Title (English)'
-                value={formValues.title_en}
-                onChange={(e) =>
-                    setFormValues({
-                        ...formValues,
-                        title_en: e.target.value
-                    })
-                }
-                required
-            />
-            <Input
-                name='position_title_no'
-                type='text'
-                label='Position (Norwegian)'
-                value={formValues.position_title_no}
-                onChange={(e) =>
-                    setFormValues({
-                        ...formValues,
-                        position_title_no: e.target.value
-                    })
-                }
-                required
-            />
-            <Input
-                name='position_title_en'
-                type='text'
-                label='Position (English)'
-                value={formValues.position_title_en}
-                onChange={(e) =>
-                    setFormValues({
-                        ...formValues,
-                        position_title_en: e.target.value
-                    })
-                }
-                required
-            />
-            <Input
-                name='description_short_no'
-                type='text'
-                label='Short Description (Norwegian)'
-                value={formValues.description_short_no}
-                onChange={(e) =>
-                    setFormValues({
-                        ...formValues,
-                        description_short_no: e.target.value
-                    })
-                }
-                required
-            />
-            <Input
-                name='description_short_en'
-                type='text'
-                label='Short Description (English)'
-                value={formValues.description_short_en}
-                onChange={(e) =>
-                    setFormValues({
-                        ...formValues,
-                        description_short_en: e.target.value
-                    })
-                }
-                required
-            />
-            <Textarea
-                name='description_long_no'
-                label='Description (Norwegian)'
-                type='markdown'
-                value={formValues.description_long_no}
-                onChange={(e) =>
-                    setFormValues({
-                        ...formValues,
-                        description_long_no: e.target.value
-                    })
-                }
-                required
-            />
-            <Textarea
-                name='description_long_en'
-                label='Description (English)'
-                type='markdown'
-                value={formValues.description_long_en}
-                onChange={(e) =>
-                    setFormValues({
-                        ...formValues,
-                        description_long_en: e.target.value
-                    })
-                }
-                required
-            />
-            <Select
-                name='organization'
-                label='Organization'
-                options={organizations}
-                value={formValues.organization || ''}
-                onChange={(value) =>
-                    setFormValues({
-                        ...formValues,
-                        organization: value as string
-                    })
-                }
-                required
-            />
-            <TagInput
-                name='cities'
-                label='Cities'
-                value={formValues.cities || []}
-                onChange={(input) =>
-                    setFormValues({
-                        ...formValues,
-                        cities: input
-                    })
-                }
-            />
-            <Select
-                name='job_type_id'
-                label='Application Type'
-                options={applicationTypes}
-                value={formValues.job_type_id || ''}
-                onChange={(value) =>
-                    setFormValues({
-                        ...formValues,
-                        job_type_id: Number(value)
-                    })
-                }
-                required
-            />
-            <TagInput
-                name='skills'
-                label='Skills'
-                value={formValues.skills || []}
-                onChange={(input) =>
-                    setFormValues({
-                        ...formValues,
-                        skills: input
-                    })
-                }
-            />
-            <div className='flex flex-row gap-x-4'>
-                <Input
-                    type='date'
-                    name='publish_date'
-                    label='Publish Date'
-                    value={formValues.publish_date}
-                    onChange={(e) =>
-                        setFormValues({
-                            ...formValues,
-                            publish_date: e.target.value
-                        })
-                    }
-                    required
+        <div className='flex flex-col gap-4'>
+            {!defaultValues && <Example onClick={() => set(sampleJob)} />}
+            <Section id='text' title='Text'>
+                <Input {...input('title_no')} label='Title (Norwegian)' required />
+                <Input {...input('title_en')} label='Title (English)' required />
+                <Input {...input('position_title_no')} label='Position (Norwegian)' required />
+                <Input {...input('position_title_en')} label='Position (English)' required />
+                <Input {...input('description_short_no')} label='Short description (Norwegian)' required />
+                <Input {...input('description_short_en')} label='Short description (English)' required />
+                <Textarea {...input('description_long_no')} label='Description (Norwegian)' type='markdown' rows={6} required />
+                <Textarea {...input('description_long_en')} label='Description (English)' type='markdown' rows={6} required />
+            </Section>
+            <Section id='details' title='Details' description='Is the company not in the list? Add it under Organizations first.'>
+                <Select {...select('organization')} label='Organization' options={organizations} required />
+                <Select {...select('job_type_id')} label='Job type' options={jobTypes} required />
+                <TagInput name='cities' label='Cities' value={values.cities ?? []} onChange={(cities) => set({ cities })} />
+                <TagInput name='skills' label='Skills' value={values.skills ?? []} onChange={(skills) => set({ skills })} />
+                <Input {...input('application_url')} label='Application link' required />
+            </Section>
+            <Section id='publish' title='Publishing' description='Students see the ad between these times.'>
+                <div className='grid grid-cols-2 gap-x-4'>
+                    <Input {...input('publish_date')} type='date' label='Publish date' required />
+                    <Input {...input('publish_time')} type='time' label='Publish time' required />
+                </div>
+                <div className='grid grid-cols-2 gap-x-4'>
+                    <Input {...input('expire_date')} type='date' label='Closes date' required />
+                    <Input {...input('expire_time')} type='time' label='Closes time' required />
+                </div>
+                <Switch
+                    name='visible'
+                    label='Show on login.no'
+                    checked={values.visible ?? false}
+                    onChange={(e) => set({ visible: e.target.checked })}
                 />
-                <Input
-                    type='time'
-                    name='publish_time'
-                    label='Publish Time'
-                    value={formValues.publish_time}
-                    onChange={(e) =>
-                        setFormValues({
-                            ...formValues,
-                            publish_time: e.target.value
-                        })
-                    }
-                    required
+                <Switch
+                    name='highlight'
+                    label='Highlight'
+                    checked={values.highlight ?? false}
+                    onChange={(e) => set({ highlight: e.target.checked })}
                 />
-            </div>
-            <Switch
-                name='highlight'
-                label='Highlight Ad'
-                checked={formValues.highlight || false}
-                onChange={(e) =>
-                    setFormValues({
-                        ...formValues,
-                        highlight: e.target.checked
-                    })
-                }
-            />
-            <div className='flex flex-row gap-x-4'>
-                <Input
-                    type='date'
-                    name='expire_date'
-                    label='Expire Date'
-                    value={formValues.expire_date}
-                    onChange={(e) =>
-                        setFormValues({
-                            ...formValues,
-                            expire_date: e.target.value
-                        })
-                    }
-                    required
+            </Section>
+            <Section id='image' title='Image'>
+                <Upload handleFile={upload} />
+                <Select {...select('banner_image')} label='Banner image' options={images} />
+            </Section>
+            {type === 'create' && (
+                <Announce
+                    channels={channels}
+                    roles={roles}
+                    source={{
+                        title: [values.title_no ?? '', values.title_en ?? ''],
+                        description: [
+                            announcementText(values.description_long_no, {
+                                Organisasjon: organization?.name_no,
+                                Søknadstype: jobType?.name_no,
+                                Byer: cities,
+                                Søknadsfrist: deadline,
+                                Søknad: values.application_url
+                            }),
+                            announcementText(values.description_long_en, {
+                                Organization: organization?.label,
+                                'Application Type': jobType?.label,
+                                Cities: cities,
+                                'Application Deadline': deadline,
+                                Apply: values.application_url
+                            })
+                        ],
+                        publishDate: values.publish_date,
+                        publishTime: values.publish_time
+                    }}
                 />
-                <Input
-                    type='time'
-                    name='expire_time'
-                    label='Expire Time'
-                    value={formValues.expire_time}
-                    onChange={(e) =>
-                        setFormValues({
-                            ...formValues,
-                            expire_time: e.target.value
-                        })
-                    }
-                    required
-                />
-            </div>
-            <h2 className='font-semibold pt-10 pb-4 col-span-2'>Application</h2>
-            <Input
-                name='application_url'
-                type='text'
-                label='URL'
-                value={formValues.application_url ?? ''}
-                onChange={(e) =>
-                    setFormValues({
-                        ...formValues,
-                        application_url: e.target.value
-                    })
-                }
-                className='col-span-2'
-                required
-            />
-            <h2 className='font-semibold pt-10 pb-4 col-span-2'>Image</h2>
-            <Upload
-                handleFile={async function (file: File): Promise<void> {
-                    const result = await postImage('jobs', file)
-                    if (typeof result === 'string') {
-                        toast.error(result)
-                    } else {
-                        toast.success('Image uploaded successfully')
-                        const existingImage = images.find((img) => img.value === result.name)
-                        if (!existingImage) {
-                            setImages([
-                                ...images,
-                                {
-                                    label: result.name,
-                                    value: result.name,
-                                    image: `${config.url.cdn}/${result.image}`
-                                }
-                            ])
-                        }
-                    }
-                }}
-                showTag={false}
-            />
-            <Select
-                name='banner_image'
-                label='Banner Image'
-                options={images}
-                value={formValues.banner_image || ''}
-                onChange={(value) =>
-                    setFormValues({
-                        ...formValues,
-                        banner_image: value as string
-                    })
-                }
-                className='col-span-2'
-            />
-            <Announce
-                channels={channels}
-                roles={roles}
-                formData={{
-                    titleNo: formValues.title_no,
-                    titleEn: formValues.title_en,
-                    descriptionNo: announcementDescriptionNo,
-                    descriptionEn: announcementDescriptionEn,
-                    publishDate: formValues.publish_date,
-                    publishTime: formValues.publish_time
-                }}
-            />
+            )}
         </div>
     )
 }
+
+const nextMonth = new Date()
+nextMonth.setMonth(nextMonth.getMonth() + 1)
 
 const sampleJob = {
     title_no: 'UI Designer',
@@ -395,7 +161,7 @@ const sampleJob = {
     publish_date: new Date().toISOString().split('T')[0],
     publish_time: '09:00',
     highlight: true,
-    expire_date: fallBackDate('one month').split('T')[0],
+    expire_date: nextMonth.toISOString().split('T')[0],
     expire_time: '23:59',
     application_url: 'https://login.no/jobs'
 }

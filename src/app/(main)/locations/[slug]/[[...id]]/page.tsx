@@ -1,36 +1,12 @@
-import FormWrapper from '@components/form/wrapper'
-import LocationForm from '@components/form/server/locations'
-import getLocation from '@utils/api/workerbee/locations/getLocation'
+import FormPage from '@components/form/formPage'
 import { createLocation, updateLocation } from '@components/form/actions/locations'
-import { notFound } from 'next/navigation'
+import LocationFields from '@components/form/client/locationFields'
+import getLocation from '@utils/api/workerbee/locations/getLocation'
 
-export default async function Page({ params }: { params: Promise<{ slug: string; id?: string[] }> }) {
-    const { id, slug } = await params
-
-    if (id) {
-        const location = await getLocation(Number(id[0]))
-        if (typeof location === 'object' && Object.keys(location).length > 0) {
-            if (slug === 'create') {
-                return (
-                    <FormWrapper name='location' path='locations' type='create' formAction={createLocation}>
-                        <LocationForm defaultValues={location} />
-                    </FormWrapper>
-                )
-            } else if (slug === 'update') {
-                return (
-                    <FormWrapper name='location' path='locations' type='update' id={id[0]} formAction={updateLocation}>
-                        <LocationForm defaultValues={location} />
-                    </FormWrapper>
-                )
-            }
-        }
-    } else if (slug === 'create') {
-        return (
-            <FormWrapper name='location' path='locations' type='create' formAction={createLocation}>
-                <LocationForm />
-            </FormWrapper>
-        )
-    }
-
-    notFound()
+export default function Page({ params }: { params: Promise<{ slug: string; id?: string[] }> }) {
+    return (
+        <FormPage params={params} name='location' path='locations' load={getLocation} create={createLocation} update={updateLocation}>
+            {(_, values) => <LocationFields defaultValues={values} />}
+        </FormPage>
+    )
 }

@@ -2,9 +2,9 @@
 
 import { deleteWrapper } from '@utils/apiWrapper'
 
-export default async function deleteAlbum(id: number) {
+export default async function deleteAlbum(id: string) {
     return await deleteWrapper({
-        path: `albums/${id}`,
+        path: `albums/${Number(id)}`,
         service: 'workerbee'
     })
 }

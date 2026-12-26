@@ -3,12 +3,10 @@
 import { cookies } from 'next/headers'
 import { revalidatePath } from 'next/cache'
 import config from '@config'
-import { authentikApiWrapper } from '@utils/apiAuthentik'
+import { authentikApiWrapper, getGroups } from '@utils/apiAuthentik'
 import { expandRemoval, isAddable, isRemovable, withAktivOnAdd } from './orgGroups'
 
 export type MembershipResult = { group: string; ok: boolean }
-
-type AuthentikGroup = { pk: string; name: string }
 
 // Caller must belong to one of these to mutate membership. Checked against the
 // live userinfo endpoint (not the client-readable user_groups cookie).
@@ -55,24 +53,10 @@ function assertRemovable(groups: string[]): void {
     }
 }
 
-// name -> pk for every group, so allowlisted names resolve to the UUID the
-// membership endpoints expect.
-async function resolveGroupIds(): Promise<Map<string, string>> {
-    const data = await authentikApiWrapper({
-        path: '/core/groups/?page_size=200',
-        token: config.authentik.token ?? ''
-    })
-    const results: AuthentikGroup[] = data?.results ?? []
-    return new Map(results.map((group) => [group.name, group.pk]))
-}
-
 // The writable groups the member currently belongs to (used to cascade the
 // committee⟺Aktiv invariant on removal).
 async function currentWritableGroups(userPk: number): Promise<string[]> {
-    const user = await authentikApiWrapper({
-        path: `/core/users/${userPk}/`,
-        token: config.authentik.token ?? ''
-    })
+    const user = await authentikApiWrapper(`/core/users/${userPk}/`)
     const names: string[] = (user?.groups_obj ?? []).map((group: { name: string }) => group.name)
     return names.filter(isRemovable)
 }
@@ -86,22 +70,17 @@ async function mutateMembership(userPk: number, groups: string[], action: 'add_u
         return []
     }
 
-    const groupIds = await resolveGroupIds()
+    const allGroups = await getGroups()
     const results: MembershipResult[] = []
 
     for (const group of groups) {
-        const groupId = groupIds.get(group)
+        const groupId = allGroups.get(group)?.pk
         if (!groupId) {
             results.push({ group, ok: false })
             continue
         }
         try {
-            await authentikApiWrapper({
-                path: `/core/groups/${groupId}/${action}/`,
-                token: config.authentik.token ?? '',
-                method: 'POST',
-                body: { pk: userPk }
-            })
+            await authentikApiWrapper(`/core/groups/${groupId}/${action}/`, { pk: userPk })
             results.push({ group, ok: true })
         } catch {
             results.push({ group, ok: false })

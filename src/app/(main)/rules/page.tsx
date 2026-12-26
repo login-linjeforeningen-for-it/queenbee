@@ -1,44 +1,17 @@
-import ListPage, { listResult } from '@components/table/listPage'
+import ListPage, { listParams, listResult, type SearchParams } from '@components/table/listPage'
 import ManagedTable from '@components/table/managedTable'
 import deleteRule from '@utils/api/workerbee/rules/deleteRule'
 import getRules from '@utils/api/workerbee/rules/getRules'
 
-async function deleteAction(id: string) {
-    'use server'
-    return await deleteRule(Number(id))
-}
+const columns = [{ key: 'name_no', label: 'Name' }, { key: 'updated_at' }]
 
-const columns = [{ key: 'id' }, { key: 'name_no' }, { key: 'name_en' }, { key: 'updated_at' }]
-
-export default async function Page({ searchParams }: { searchParams: Promise<{ [key: string]: string | undefined }> }) {
-    const filters = await searchParams
-    const search = typeof filters.q === 'string' ? filters.q : ''
-    const offset = typeof filters.page === 'string' ? Number(filters.page) - 1 : 0
-    const limit = 14
-    const orderBy = typeof filters.column === 'string' ? filters.column : 'id'
-    const sort = typeof filters.order === 'string' && (filters.order === 'asc' || filters.order === 'desc') ? filters.order : 'asc'
-
-    const rules = await getRules({
-        search,
-        offset,
-        limit,
-        orderBy,
-        sort
-    })
-
-    const { data, totalRows, error } = listResult(rules, 'rules')
+export default async function Page({ searchParams }: { searchParams: SearchParams }) {
+    const params = await listParams(searchParams)
+    const result = listResult(await getRules(params), 'rules')
 
     return (
         <ListPage title='Rules' createText='New rule' createPath='rules/create'>
-            <ManagedTable
-                error={error}
-                data={data}
-                columns={columns}
-                deleteAction={deleteAction}
-                redirectPath='/rules/update'
-                totalRows={totalRows}
-                pageSize={limit}
-            />
+            <ManagedTable {...result} columns={columns} deleteAction={deleteRule} redirectPath='/rules/update' pageSize={params.limit} />
         </ListPage>
     )
 }
