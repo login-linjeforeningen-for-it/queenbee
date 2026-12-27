@@ -47,8 +47,7 @@ export default async function Attention() {
         check<PlatformRow>('containers', 'apps', '/internal/code', (apps) =>
             badRows(apps).map(({ title }) => ({ title, text: 'The app is not running' }))
         ),
-        check<PlatformRow>('disks', 'disks', '/internal/servers/disks', badRows),
-        check<PlatformRow>('storage', 'storage', '/internal/servers/disks', badRows),
+        check<PlatformRow>('storage', 'storage', '/internal/servers/storage', badRows),
         check<Database>('databases', 'databases', '/internal/servers/databases', (databases) =>
             databases
                 .filter((database) => !database.running && hasOldBackup(database))
@@ -93,7 +92,7 @@ export default async function Attention() {
                 <p className='mt-2 text-login-200'>
                     {failed.length
                         ? 'Nothing urgent in what could be checked.'
-                        : 'Nothing critical in websites, servers, apps, disks, backups, addresses, ports, certificates, images or leaked keys.'}
+                        : 'Nothing critical in websites, servers, apps, storage, backups, addresses, ports, certificates, images or leaked keys.'}
                 </p>
             )}
             {!!failed.length && <p className='mt-2 text-login'>Could not check {failed.join(', ')}.</p>}

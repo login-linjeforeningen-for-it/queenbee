@@ -51,7 +51,7 @@ const platform: SidebarItem[] = [
         icon: Server,
         items: [
             { name: 'Machines', path: '/internal/servers' },
-            { name: 'Disks', path: '/internal/servers/disks' },
+            { name: 'Storage', path: '/internal/servers/storage' },
             { name: 'Databases', path: '/internal/servers/databases' },
             { name: 'Versions', path: '/internal/servers/versions' }
         ]

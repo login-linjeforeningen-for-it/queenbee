@@ -6,13 +6,10 @@ export type RowSection = {
 type PlatformPage = { title: string; text: string; sections: RowSection[] }
 
 const pages: Record<string, PlatformPage> = {
-    'servers/disks': {
-        title: 'Disks',
-        text: 'Disks that are failing or filling up, before they take data with them.',
-        sections: [
-            { kind: 'disks', title: 'Health', empty: 'No disks found.' },
-            { kind: 'storage', title: 'Space', empty: 'No storage found.' }
-        ]
+    'servers/storage': {
+        title: 'Storage',
+        text: 'How full it is. Proxmox shows the health of each disk.',
+        sections: [{ kind: 'storage', title: 'Space', empty: 'No storage found.' }]
     },
     'servers/versions': {
         title: 'Versions',
