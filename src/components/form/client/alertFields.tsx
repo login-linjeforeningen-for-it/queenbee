@@ -22,8 +22,8 @@ export default function AlertFields({ defaultValues }: { defaultValues?: GetAler
             <Input {...input('title_en')} label='Title (English)' required />
             <Textarea {...input('description_no')} label='Description (Norwegian)' type='markdown' required />
             <Textarea {...input('description_en')} label='Description (English)' type='markdown' required />
-            <Input {...input('service')} label='Service' required />
-            <Input {...input('page')} label='Page' required />
+            <Input {...input('service')} label='Service' description='For example beehive.' required />
+            <Input {...input('page')} label='Page' description='For example / or /events.' required />
         </Section>
     )
 }

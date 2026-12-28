@@ -1,6 +1,9 @@
 import type { ReactNode } from 'react'
 import { notFound } from 'next/navigation'
+import Unavailable from '@components/platform/unavailable'
 import FormWrapper, { type FormAction } from './wrapper'
+
+export const missing = ['Error: no row found', 'Error: did not find document']
 
 type FormPageProps<T> = {
     params: Promise<{ slug: string; id?: string[] }>
@@ -16,9 +19,14 @@ type FormPageProps<T> = {
 export default async function FormPage<T>({ params, name, path, load, create, update, customRedirect, children }: FormPageProps<T>) {
     const { slug, id } = await params
     if (slug !== 'create' && (slug !== 'update' || !id)) notFound()
+    if (id && !/^\d+$/.test(id[0])) notFound()
 
     const values = id && (await load(Number(id[0])))
-    if (typeof values === 'string' || (id && !Object.keys(values ?? {}).length)) notFound()
+    if (typeof values === 'string') {
+        if (missing.includes(values)) notFound()
+        return <Unavailable result={null} name={`this ${name}`} />
+    }
+    if (id && !Object.keys(values ?? {}).length) notFound()
 
     return (
         <FormWrapper

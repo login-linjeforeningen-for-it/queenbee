@@ -24,8 +24,8 @@ export default async function Page() {
                 {databases?.map((database) => {
                     const { id, name, size, connections, maxConnections, lastBackup, lastTest, running } = database
                     const facts = [
-                        ['Size', size],
-                        ['Connections', `${connections} of ${maxConnections}`],
+                        ['Size', size ?? 'Could not be read'],
+                        ['Connections', connections === null ? 'Could not be read' : `${connections} of ${maxConnections}`],
                         ['Last backup', running ? 'Running now' : lastBackup ? shortDate(lastBackup) : 'Never'],
                         ...(lastTest ? [['Last restore test', shortDate(lastTest)]] : [])
                     ]

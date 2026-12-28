@@ -22,9 +22,9 @@ export type PlatformAlert = {
 export type Database = {
     id: string
     name: string
-    size: string
-    connections: number
-    maxConnections: number
+    size: string | null
+    connections: number | null
+    maxConnections: number | null
     lastBackup: string | null
     lastTest: string | null
     running: boolean
